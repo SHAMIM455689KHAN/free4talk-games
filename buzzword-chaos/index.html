@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>BuzzWord Chaos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"
+    />
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body>
@@ -65,7 +71,23 @@
               </div>
 
               <div class="setting-group">
-                <label>Game Mode</label>
+                <label>Game Style</label>
+                <div class="mode-cards" id="opt-style">
+                  <button type="button" data-val="cipher" class="mode-card active">
+                    <span class="mc-icon">⚡</span>
+                    <span class="mc-title">Cipher 20</span>
+                    <span class="mc-sub">20 words, any order</span>
+                  </button>
+                  <button type="button" data-val="classic" class="mode-card">
+                    <span class="mc-icon">🃏</span>
+                    <span class="mc-title">Classic Card</span>
+                    <span class="mc-sub">1 card fast stack</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-group">
+                <label>Players Mode</label>
                 <div class="segmented" id="opt-mode">
                   <button type="button" data-val="party" class="seg-btn active">🎉 Party (All Guess)</button>
                   <button type="button" data-val="team" class="seg-btn">⚔️ Team Battle</button>
@@ -96,9 +118,16 @@
                 <div class="setting-group">
                   <label>Total Rounds</label>
                   <select id="opt-rounds" class="select-input">
+                    <option value="1">1 Round</option>
                     <option value="2">2 Rounds</option>
                     <option value="3" selected>3 Rounds</option>
+                    <option value="4">4 Rounds</option>
                     <option value="5">5 Rounds</option>
+                    <option value="6">6 Rounds</option>
+                    <option value="7">7 Rounds</option>
+                    <option value="8">8 Rounds</option>
+                    <option value="9">9 Rounds</option>
+                    <option value="10">10 Rounds</option>
                   </select>
                 </div>
               </div>
@@ -147,6 +176,11 @@
             <div class="hud-right">
               <button type="button" id="btn-end-early" class="btn btn-mini btn-ghost hidden">End</button>
             </div>
+          </div>
+
+          <!-- Shrinking Visual Timer Progress Bar -->
+          <div class="timer-bar-track">
+            <div id="timer-bar-fill" class="timer-bar-fill"></div>
           </div>
 
           <!-- Scoreboard -->
@@ -207,11 +241,12 @@
             <div id="guess-feed" class="guess-feed"></div>
           </div>
 
-          <!-- Speaker Controls -->
+          <!-- Speaker Controls (No Skip/Change Words allowed — pro Taboo rules!) -->
           <div id="speaker-controls" class="sticky-bottom-bar hidden">
             <div class="action-bar">
-              <button type="button" id="btn-skip" class="btn btn-skip">🔀 Fresh 20 Words</button>
-              <button type="button" id="btn-got-it" class="btn btn-success btn-glow">✅ Mark Selected Solved</button>
+              <button type="button" id="btn-got-it" class="btn btn-success btn-glow" style="width: 100%">
+                ✅ Mark Solved
+              </button>
             </div>
           </div>
 
@@ -255,6 +290,9 @@
         </section>
       </main>
     </div>
+
+    <!-- Fast Bottom-to-Top Floating Guess Toast -->
+    <div id="float-toast-layer" class="float-toast-layer" aria-live="polite"></div>
 
     <!-- FUNNY AWARD MODAL -->
     <div id="award-overlay" class="award-overlay hidden" role="dialog" aria-live="polite">

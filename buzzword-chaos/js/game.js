@@ -26,8 +26,12 @@
   ];
 
   function getCardPoints(card, isSuddenDeath) {
-    const base = DIFF_POINTS[(card && card.diff) || state.settings.diff] || 20;
-    return isSuddenDeath ? base * 2 : base;
+    const wordLen = card && card.word ? card.word.replace(/\s+/g, '').length : 5;
+    let pts = DIFF_POINTS[(card && card.diff) || state.settings.diff] || 20;
+    // Adjust individually by word length complexity so points vary naturally!
+    if (wordLen >= 10 && pts < 50) pts += 10;
+    else if (wordLen <= 4 && pts > 10) pts -= 10;
+    return isSuddenDeath ? pts * 2 : pts;
   }
 
   function levenshtein(a, b) {
@@ -82,6 +86,7 @@
   let state = {
     phase: 'lobby', // 'lobby' | 'playing' | 'round_end' | 'victory'
     settings: {
+      style: 'cipher', // 'cipher' (20-word board) | 'classic' (1-card stack)
       mode: 'party', // 'party' | 'team'
       diff: 'normal',
       roundTime: 90,
@@ -217,6 +222,10 @@
       listEl.appendChild(row);
     });
 
+    document.querySelectorAll('#opt-style .mode-card').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === state.settings.style);
+      b.disabled = !isOwner();
+    });
     document.querySelectorAll('#opt-mode .seg-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.val === state.settings.mode);
       b.disabled = !isOwner();
@@ -274,7 +283,7 @@
   }
 
   function renderPlaying() {
-    $('#hud-round').textContent = `R${state.round}/${state.settings.totalRounds}`;
+    $('#hud-round').textContent = `R${state.round}/${state.settings.totalRounds} · T${state.turnIdx + 1}/${Math.max(1, state.turnOrder.length)}`;
     const diffEl = $('#hud-diff');
     if (state.isSuddenDeath) {
       diffEl.textContent = '💀 2×';
@@ -285,9 +294,24 @@
     }
 
     const solvedNow = state.board.filter(c => c.solved).length;
-    $('#hud-solved').textContent = `${solvedNow}/${state.board.length} ✅`;
+    const isClassic = state.settings.style === 'classic';
+    $('#hud-solved').textContent = isClassic
+      ? `${state.solvedCount} ✅`
+      : `${solvedNow}/${state.board.length} ✅`;
     $('#hud-timer').textContent = state.timeLeft;
     $('#timer-box').classList.toggle('urgent', state.timeLeft <= 10);
+
+    const barFill = $('#timer-bar-fill');
+    if (barFill) {
+      const pct = Math.max(0, Math.min(100, (state.timeLeft / (state.settings.roundTime || 90)) * 100));
+      barFill.style.width = `${pct}%`;
+      barFill.classList.toggle('urgent', state.timeLeft <= 10);
+    }
+
+    const skipBtn = $('#btn-skip');
+    if (skipBtn) skipBtn.textContent = isClassic ? '⏭️ Skip Card' : '🔀 Fresh 20 Words';
+    $('#btn-got-it').textContent = isClassic ? '✅ Got It!' : '✅ Mark Selected Solved';
+    $('#word-board').classList.toggle('hidden', isClassic);
     $('#btn-end-early').classList.toggle('hidden', !isOwner());
 
     renderScoreboard($('#scoreboard-bar'));
@@ -369,7 +393,8 @@
 
       const top = document.createElement('div');
       top.className = 'tile-top';
-      top.innerHTML = `<span>#${i + 1} · ${card.category}</span><span class="tile-pts">+${card.pts}</span>`;
+      const ptsClass = `pts-badge-${Math.min(50, Math.round(card.pts / 10) * 10)}`;
+      top.innerHTML = `<span>#${i + 1} · ${card.category}</span><span class="tile-pts ${ptsClass}">+${card.pts}</span>`;
       tile.appendChild(top);
 
       const wordEl = document.createElement('div');
@@ -463,12 +488,18 @@
     }
   }
 
+  function spawnFloatChip(msg) {
+    const layer = $('#float-toast-layer');
+    if (!layer) return;
+    const chip = document.createElement('div');
+    chip.className = 'float-chip';
+    chip.textContent = msg;
+    layer.appendChild(chip);
+    setTimeout(() => chip.remove(), 1400);
+  }
+
   function showGuessToast(msg) {
-    const el = $('#guess-toast');
-    el.textContent = msg;
-    el.classList.remove('hidden');
-    clearTimeout(el._hideTimer);
-    el._hideTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    spawnFloatChip(msg);
   }
 
   function showAwardPopup(award) {
@@ -477,9 +508,9 @@
     $('#award-title').textContent = award.title;
     $('#award-desc').textContent = award.desc;
     $('#award-overlay').classList.remove('hidden');
-    sound.playAward(award.voice || '');
+    sound.playAward();
     window.AwardsEngine.launchConfetti(1800);
-    setTimeout(() => $('#award-overlay').classList.add('hidden'), 2600);
+    setTimeout(() => $('#award-overlay').classList.add('hidden'), 2400);
   }
 
   function triggerBuzzerEffect() {
@@ -503,9 +534,19 @@
   }
 
   function dealBoard() {
+    const count = state.settings.style === 'classic' ? 1 : BOARD_SIZE;
+    const tiers = ['easy', 'normal', 'hard', 'extreme'];
+    const baseIdx = Math.max(0, tiers.indexOf(state.settings.diff));
     const cards = [];
-    for (let i = 0; i < BOARD_SIZE; i++) {
-      const c = deck.drawCard(state.settings.diff, state.isSuddenDeath);
+    for (let i = 0; i < count; i++) {
+      // Mix nearby complexity tiers across the board so words have varied point values!
+      let pickDiff = state.settings.diff;
+      if (count > 1 && !state.isSuddenDeath) {
+        const roll = Math.random();
+        if (roll < 0.25 && baseIdx > 0) pickDiff = tiers[baseIdx - 1];
+        else if (roll > 0.72 && baseIdx < tiers.length - 1) pickDiff = tiers[baseIdx + 1];
+      }
+      const c = deck.drawCard(pickDiff, state.isSuddenDeath);
       cards.push({
         ...c,
         pts: getCardPoints(c, state.isSuddenDeath),
@@ -582,16 +623,14 @@
       saveStats(localStats);
     }
 
-    const hype = window.AwardsEngine.getRandomHype();
     sound.playGotIt(state.streak);
-    if (state.streak % 2 === 1) sound.speak(hype.voice, 1.2, 1.12);
-    broadcastEvent({ type: 'FX', fx: 'GOT_IT', streak: state.streak, voice: hype.voice });
+    broadcastEvent({ type: 'FX', fx: 'GOT_IT', streak: state.streak });
 
     const toastMsg = rawTyped
       ? wasCorrected
-        ? `✨ "${rawTyped}" → ${card.word} (+${pts} pts) — ${hype.text}`
-        : `🎯 ${card.word} (+${pts} pts) — ${hype.text}`
-      : `✅ ${card.word} (+${pts} pts) — ${hype.text}`;
+        ? `✨ "${rawTyped}" → ${card.word} (+${pts})`
+        : `✅ ${card.word} (+${pts})`
+      : `✅ ${card.word} (+${pts})`;
     showGuessToast(toastMsg);
     broadcastEvent({ type: 'GUESS_TOAST', msg: toastMsg });
 
@@ -604,15 +643,17 @@
     // Move selection to next unsolved word
     const nextIdx = state.board.findIndex(c => !c.solved);
     if (nextIdx === -1) {
-      // Cleared all 20 words! Deal a fresh 20-word board + chaos twist!
+      // Cleared the board (or Classic card)! Deal next
       dealBoard();
-      if (state.settings.chaos) {
-        state.activeChaos = CHAOS_MODIFIERS[Math.floor(Math.random() * CHAOS_MODIFIERS.length)];
-        sound.playChaos();
-        broadcastEvent({ type: 'FX', fx: 'CHAOS' });
+      if (state.settings.style !== 'classic') {
+        if (state.settings.chaos) {
+          state.activeChaos = CHAOS_MODIFIERS[Math.floor(Math.random() * CHAOS_MODIFIERS.length)];
+          sound.playChaos();
+          broadcastEvent({ type: 'FX', fx: 'CHAOS' });
+        }
+        showGuessToast('🎉 ALL 20 CLEARED! Fresh 20 words dealt!');
+        broadcastEvent({ type: 'GUESS_TOAST', msg: '🎉 ALL 20 CLEARED! Fresh 20 words dealt!' });
       }
-      showGuessToast('🎉 ALL 20 CLEARED! Fresh 20 words dealt!');
-      broadcastEvent({ type: 'GUESS_TOAST', msg: '🎉 ALL 20 CLEARED! Fresh 20 words dealt!' });
     } else if (state.selectedIdx === idx) {
       state.selectedIdx = nextIdx;
     }
@@ -678,6 +719,16 @@
   }
 
   // Event Bindings
+  document.querySelectorAll('#opt-style .mode-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!isOwner()) return;
+      sound.playClick();
+      state.settings.style = btn.dataset.val;
+      broadcastState();
+      renderLobby();
+    });
+  });
+
   document.querySelectorAll('#opt-mode .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       if (!isOwner()) return;
@@ -754,10 +805,12 @@
     else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'SOLVE_IDX', idx });
   });
 
-  $('#btn-skip').addEventListener('click', () => {
-    if (isOwner()) handleFreshBoard();
-    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'SKIP' });
-  });
+  const skipEl = $('#btn-skip');
+  if (skipEl) {
+    skipEl.addEventListener('click', () => {
+      // Skip disabled by game rules: speaker must explain their assigned words
+    });
+  }
 
   const triggerBuzzerClick = () => {
     if (isOwner()) handleBuzzer();
@@ -862,7 +915,6 @@
       if (data.fx === 'BUZZER') triggerBuzzerEffect();
       if (data.fx === 'GOT_IT') {
         sound.playGotIt(data.streak || 1);
-        if (data.voice && (data.streak || 1) % 2 === 1) sound.speak(data.voice, 1.2, 1.12);
       }
       if (data.fx === 'CHAOS') sound.playChaos();
     } else if (data.type === 'AWARD' && data.award) {
@@ -874,7 +926,6 @@
       $('#guess-feed').textContent = data.msg;
     } else if (data.type === 'ACTION' && isOwner()) {
       if (data.action === 'SOLVE_IDX' && from === state.speakerId) solveBoardIndex(data.idx);
-      if (data.action === 'SKIP' && from === state.speakerId) handleFreshBoard();
       if (data.action === 'BUZZER') handleBuzzer();
       if (data.action === 'GUESS' && data.text) handleTypedGuess(from, data.text);
       if (data.action === 'SWAP_TEAM' && data.targetId === from) {
