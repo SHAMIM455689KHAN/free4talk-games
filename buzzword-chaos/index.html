@@ -58,8 +58,9 @@
               </div>
               <div id="lobby-players" class="player-list"></div>
               <p class="hint-text">
-                Tip: <strong>Party Mode</strong> lets everyone guess &amp; type answers (great for 2+ players).
-                <strong>Team Battle</strong> splits into Red vs Blue!
+                <strong>Party:</strong> everyone except the speaker can guess. <strong>Team Battle:</strong>
+                the speaker's team guesses while the other team watches the secret words and can buzz.
+                Each player gets one speaking turn per round.
               </p>
             </div>
 
@@ -95,7 +96,7 @@
               </div>
 
               <div class="setting-group">
-                <label>Difficulty (10 / 20 / 30 / 40 pts)</label>
+                <label>Word difficulty (10–40 base points + word bonuses)</label>
                 <div class="segmented four-col" id="opt-diff">
                   <button type="button" data-val="easy" class="seg-btn">Easy<br/><small>10pt</small></button>
                   <button type="button" data-val="normal" class="seg-btn active">Normal<br/><small>20pt</small></button>
@@ -336,10 +337,11 @@
           <button type="button" id="btn-close-howto" class="icon-btn">✖</button>
         </div>
         <ul class="howto-list">
-          <li><strong>1. 20-Word Board (Any Order):</strong> The Speaker sees 20 words and explains any of them on mic without saying the forbidden words!</li>
-          <li><strong>2. Fast Typing + Typo Tolerance:</strong> Type guesses anytime and press <strong>Enter</strong>—even spelling mistakes like <code>elepant</code> count and auto-correct to <code>ELEPHANT</code>!</li>
-          <li><strong>3. Green Solved Tiles:</strong> Guessed words flip <strong>GREEN ✅</strong> immediately—guess 4, 5, or all 20 as fast as you can!</li>
-          <li><strong>4. -5s Buzzer &amp; Crazy Awards:</strong> Slip up and say a forbidden word? Anyone watching slams <strong>🚨 -5s</strong>! Streaks unlock funny Oscars &amp; voice callouts!</li>
+          <li><strong>1. Explain:</strong> The Speaker sees the 20 secret words and their five forbidden clues. Explain a word on voice without saying the answer or a forbidden clue. Words can be solved in any order.</li>
+          <li><strong>2. Party Mode:</strong> Everyone except the Speaker can type guesses. A correct answer turns its tile green and awards points to the guesser; the Speaker also earns a smaller assist bonus.</li>
+          <li><strong>3. Team Battle:</strong> The Speaker's teammates guess. The opposing team can see the secret words and use the buzzer if a forbidden clue is spoken.</li>
+          <li><strong>4. Buzzer:</strong> A valid buzzer deducts five seconds from the current turn. It has a short cooldown, so repeated clicks cannot drain the timer instantly.</li>
+          <li><strong>5. Rounds:</strong> Every player gets one speaking turn in each round. The host starts the next turn after the summary. Longer and more difficult words can earn more points.</li>
         </ul>
       </div>
     </div>

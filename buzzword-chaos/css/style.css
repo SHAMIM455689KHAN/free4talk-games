@@ -484,14 +484,6 @@ body {
   box-shadow: 0 4px 0 #14532d;
 }
 
-.btn-skip {
-  flex: 1;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid var(--card-border);
-  color: var(--text);
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
-}
-
 .btn-buzzer {
   width: 100%;
   min-height: 48px;
@@ -1018,6 +1010,7 @@ body {
 .pts-badge-30 { color: #d8b4fe !important; }
 .pts-badge-40 { color: #fdba74 !important; }
 .pts-badge-50 { color: #fca5a5 !important; }
+.pts-badge-60 { color: #f0abfc !important; }
 
 /* Award Overlay & Modals */
 .award-overlay,
