@@ -1,19 +1,12 @@
 /**
- * BuzzWord Chaos - Main Game Engine & Free4Talk Multiplayer Sync
+ * BuzzWord Chaos - 20-Word Board, Fuzzy Spelling Match & Free4Talk Sync
  */
 (function () {
   const bridge = window.Free4TalkBridge();
   const sound = new window.SoundFX();
   const deck = new window.WordDeck();
 
-  const CHAOS_MODIFIERS = [
-    { icon: '🤖', title: 'ROBOT MODE', desc: 'Speak like a monotone robot!' },
-    { icon: '⚡', title: '10s PANIC!', desc: 'Next card must be guessed in 10 seconds!' },
-    { icon: '🎓', title: 'PROFESSOR MODE', desc: 'Explain like a serious university lecture!' },
-    { icon: '🍼', title: '5-YEAR-OLD MODE', desc: 'Explain using super simple baby words!' },
-    { icon: '🎬', title: 'MOVIE TRAILER', desc: 'Speak in a dramatic epic movie voice!' },
-    { icon: '🚫', title: 'FORBIDDEN LETTER: E', desc: 'Try not to use words with the letter E!' },
-  ];
+  const BOARD_SIZE = 20;
 
   const DIFF_POINTS = {
     easy: 10,
@@ -22,6 +15,15 @@
     extreme: 40,
     custom: 20,
   };
+
+  const CHAOS_MODIFIERS = [
+    { icon: '🤖', title: 'ROBOT MODE', desc: 'Speak like a monotone robot!' },
+    { icon: '⚡', title: 'PANIC BOOST!', desc: 'Explain 3 words super fast!' },
+    { icon: '🎓', title: 'PROFESSOR MODE', desc: 'Explain like a serious university lecture!' },
+    { icon: '🍼', title: '5-YEAR-OLD MODE', desc: 'Explain using super simple baby words!' },
+    { icon: '🎬', title: 'MOVIE TRAILER', desc: 'Speak in a dramatic epic movie voice!' },
+    { icon: '🚫', title: 'FORBIDDEN LETTER: E', desc: 'Try not to use words with the letter E!' },
+  ];
 
   function getCardPoints(card, isSuddenDeath) {
     const base = DIFF_POINTS[(card && card.diff) || state.settings.diff] || 20;
@@ -77,33 +79,31 @@
   let participants = [];
   let timerHandle = null;
 
-  // Authoritative state (managed by OWNER, synced to GUESTs)
   let state = {
     phase: 'lobby', // 'lobby' | 'playing' | 'round_end' | 'victory'
     settings: {
       mode: 'party', // 'party' | 'team'
       diff: 'normal',
-      roundTime: 60,
+      roundTime: 90,
       totalRounds: 3,
       chaos: true,
       suddenDeath: true,
     },
-    teams: {}, // { [id]: 'red' | 'blue' }
-    scores: {}, // { [id]: number } or { red: number, blue: number }
+    teams: {},
+    scores: {},
     round: 1,
     turnOrder: [],
     turnIdx: 0,
     speakerId: '',
-    guardId: '', // Buzzer guard in party mode
-    timeLeft: 60,
+    timeLeft: 90,
     streak: 0,
-    cardsThisTurn: 0,
+    solvedCount: 0,
     isSuddenDeath: false,
-    currentCard: null,
+    board: [], // Array of 20 cards
+    selectedIdx: 0,
     activeChaos: null,
   };
 
-  // DOM helpers
   const $ = sel => document.querySelector(sel);
   const showScreen = name => {
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
@@ -112,6 +112,10 @@
 
   const isOwner = () => me.role === 'OWNER';
   const otherIds = () => participants.map(p => p.id).filter(id => id !== me.id);
+  const ownerIds = () => {
+    const owners = participants.filter(p => p.role === 'OWNER').map(p => p.id);
+    return owners.length > 0 ? owners : otherIds();
+  };
 
   function broadcastState() {
     if (!isOwner()) return;
@@ -122,7 +126,6 @@
     bridge.sendTcp(otherIds(), payload);
   }
 
-  // Ensure every participant has a team & score entry
   function syncRoster() {
     participants.forEach((p, idx) => {
       if (!state.teams[p.id]) {
@@ -134,8 +137,7 @@
     });
   }
 
-  // Profile rendering helper (cached to avoid unnecessary iframe reloads)
-  function renderProfileChip(container, id, size = 28) {
+  function renderProfileChip(container, id, size = 26) {
     container.innerHTML = '';
     const avWrap = document.createElement('div');
     avWrap.className = 'avatar-wrap';
@@ -149,11 +151,11 @@
     nmWrap.className = 'name-wrap';
     nmWrap.appendChild(
       bridge.createClientIframe('name', id, {
-        fontSize: '13px',
+        fontSize: '12.5px',
         fontWeight: '600',
         color: '#f8fafc',
-        width: '120px',
-        height: '20px',
+        width: '110px',
+        height: '18px',
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
@@ -179,7 +181,7 @@
 
       const ident = document.createElement('div');
       ident.className = 'player-identity';
-      renderProfileChip(ident, p.id, 30);
+      renderProfileChip(ident, p.id, 28);
       row.appendChild(ident);
 
       if (state.settings.mode === 'team') {
@@ -190,16 +192,19 @@
         teamBtn.textContent = t === 'red' ? '🔴 Red' : '🔵 Blue';
         teamBtn.disabled = !isOwner() && p.id !== me.id;
         teamBtn.addEventListener('click', () => {
+          sound.playClick();
           const next = t === 'red' ? 'blue' : 'red';
           if (isOwner()) {
             state.teams[p.id] = next;
             broadcastState();
             renderLobby();
           } else {
-            bridge.sendTcp(
-              participants.filter(x => x.role === 'OWNER').map(x => x.id),
-              { type: 'ACTION', action: 'SWAP_TEAM', targetId: p.id, team: next }
-            );
+            bridge.sendTcp(ownerIds(), {
+              type: 'ACTION',
+              action: 'SWAP_TEAM',
+              targetId: p.id,
+              team: next,
+            });
           }
         });
         row.appendChild(teamBtn);
@@ -212,7 +217,6 @@
       listEl.appendChild(row);
     });
 
-    // Reflect settings UI
     document.querySelectorAll('#opt-mode .seg-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.val === state.settings.mode);
       b.disabled = !isOwner();
@@ -234,15 +238,24 @@
     $('#btn-custom-pack').disabled = !isOwner();
   }
 
-  function renderScoreboard(targetEl) {
+  function renderScoreboard(targetEl, force = false) {
+    const hash = JSON.stringify({
+      mode: state.settings.mode,
+      scores: state.scores,
+      speakerId: state.speakerId,
+      ids: participants.map(p => p.id),
+    });
+    if (!force && targetEl.dataset.scoreHash === hash) return;
+    targetEl.dataset.scoreHash = hash;
+
     targetEl.innerHTML = '';
     if (state.settings.mode === 'team') {
       const redChip = document.createElement('div');
       redChip.className = 'score-chip';
-      redChip.innerHTML = `🔴 Red Team: <strong>${state.scores.red || 0}</strong>`;
+      redChip.innerHTML = `🔴 Red: <strong>${state.scores.red || 0}</strong>`;
       const blueChip = document.createElement('div');
       blueChip.className = 'score-chip';
-      blueChip.innerHTML = `🔵 Blue Team: <strong>${state.scores.blue || 0}</strong>`;
+      blueChip.innerHTML = `🔵 Blue: <strong>${state.scores.blue || 0}</strong>`;
       targetEl.append(redChip, blueChip);
       return;
     }
@@ -252,7 +265,7 @@
       chip.className = `score-chip ${p.id === state.speakerId ? 'active-turn' : ''}`;
       const prof = document.createElement('div');
       prof.className = 'player-identity';
-      renderProfileChip(prof, p.id, 22);
+      renderProfileChip(prof, p.id, 20);
       const pts = document.createElement('strong');
       pts.textContent = `${state.scores[p.id] || 0}`;
       chip.append(prof, pts);
@@ -261,16 +274,18 @@
   }
 
   function renderPlaying() {
-    $('#hud-round').textContent = `Round ${state.round}/${state.settings.totalRounds}`;
+    $('#hud-round').textContent = `R${state.round}/${state.settings.totalRounds}`;
     const diffEl = $('#hud-diff');
     if (state.isSuddenDeath) {
-      diffEl.textContent = '💀 SUDDEN DEATH (2×)';
+      diffEl.textContent = '💀 2×';
       diffEl.classList.add('sudden');
     } else {
       diffEl.textContent = state.settings.diff.toUpperCase();
       diffEl.classList.remove('sudden');
     }
 
+    const solvedNow = state.board.filter(c => c.solved).length;
+    $('#hud-solved').textContent = `${solvedNow}/${state.board.length} ✅`;
     $('#hud-timer').textContent = state.timeLeft;
     $('#timer-box').classList.toggle('urgent', state.timeLeft <= 10);
     $('#btn-end-early').classList.toggle('hidden', !isOwner());
@@ -279,7 +294,7 @@
 
     const spkProf = $('#speaker-profile');
     if (spkProf.dataset.lastId !== state.speakerId && state.speakerId) {
-      renderProfileChip(spkProf, state.speakerId, 26);
+      renderProfileChip(spkProf, state.speakerId, 24);
       spkProf.dataset.lastId = state.speakerId;
     }
 
@@ -291,7 +306,6 @@
       streakEl.classList.add('hidden');
     }
 
-    // Chaos banner
     const chaosEl = $('#chaos-banner');
     if (state.activeChaos) {
       $('#chaos-icon').textContent = state.activeChaos.icon;
@@ -302,40 +316,110 @@
       chaosEl.classList.add('hidden');
     }
 
-    // Role visibility:
-    // Speaker sees word card + Got It / Skip.
-    // Watcher (opposing team in Team mode, or Guard in Party mode) sees word card + BUZZER!
-    // Guesser sees Guesser Card!
+    // Role logic:
+    // - Speaker: sees all 20 words + forbidden words, can mark any tile solved.
+    // - In Team Battle:
+    //     * Speaker's teammates see Guess bar + masked tiles (turn green when solved!).
+    //     * Opposing team sees all 20 words + forbidden words + Buzzer (-5s)!
+    // - In Party Mode:
+    //     * Everyone else (non-speaker) sees Guess bar + masked tiles + Buzzer (-5s)!
     const amSpeaker = me.id === state.speakerId;
-    let amWatcher = false;
-    if (!amSpeaker) {
-      if (state.settings.mode === 'team') {
-        amWatcher = state.teams[me.id] !== state.teams[state.speakerId];
-      } else {
-        amWatcher = me.id === state.guardId;
-      }
-    }
+    const isTeamMode = state.settings.mode === 'team';
+    const isOppositeTeam = isTeamMode && state.teams[me.id] !== state.teams[state.speakerId];
+    const canSeeSecrets = amSpeaker || isOppositeTeam;
+    const canTypeGuess = !amSpeaker && !isOppositeTeam;
 
-    const showCard = amSpeaker || amWatcher;
-    $('#word-card').classList.toggle('hidden', !showCard);
-    $('#guesser-card').classList.toggle('hidden', showCard);
+    $('#spotlight-card').classList.toggle('hidden', !canSeeSecrets);
     $('#speaker-controls').classList.toggle('hidden', !amSpeaker);
-    $('#watcher-controls').classList.toggle('hidden', !amWatcher);
+    $('#watcher-controls').classList.toggle('hidden', !isOppositeTeam);
+    $('#guesser-bar').classList.toggle('hidden', !canTypeGuess);
+    $('#btn-buzzer-party').classList.toggle('hidden', isTeamMode);
 
-    if (showCard && state.currentCard) {
-      const pts = getCardPoints(state.currentCard, state.isSuddenDeath);
-      $('#card-category').textContent = state.currentCard.category;
-      $('#card-points').textContent = `+${pts} PTS`;
-      $('#secret-word').textContent = state.currentCard.word;
-      $('#btn-got-it').textContent = `✅ Got It! (+${pts})`;
-      const ul = $('#forbidden-list');
-      ul.innerHTML = '';
-      state.currentCard.forbidden.forEach(w => {
-        const li = document.createElement('li');
-        li.textContent = w;
-        ul.appendChild(li);
+    // Spotlight Card
+    const spotCard = state.board[state.selectedIdx] || state.board[0];
+    if (canSeeSecrets && spotCard) {
+      $('#spot-cat').textContent = spotCard.category;
+      $('#spot-pts').textContent = `+${spotCard.pts} PTS`;
+      $('#spot-word').textContent = spotCard.solved ? `✅ ${spotCard.word}` : spotCard.word;
+      const forbEl = $('#spot-forbidden');
+      forbEl.innerHTML = '';
+      spotCard.forbidden.forEach(w => {
+        const sp = document.createElement('span');
+        sp.textContent = `🚫 ${w}`;
+        forbEl.appendChild(sp);
       });
     }
+
+    // 20-Word Board Grid (only rebuild when board state or selection changes)
+    const boardEl = $('#word-board');
+    const boardHash = JSON.stringify({
+      canSeeSecrets,
+      amSpeaker,
+      selectedIdx: state.selectedIdx,
+      words: state.board.map(c => `${c.word}:${c.solved}:${c.typedRaw || ''}`),
+    });
+    if (boardEl.dataset.boardHash === boardHash) return;
+    boardEl.dataset.boardHash = boardHash;
+    boardEl.innerHTML = '';
+    state.board.forEach((card, i) => {
+      const tile = document.createElement('div');
+      tile.className = `word-tile ${card.solved ? 'solved' : ''} ${
+        canSeeSecrets && i === state.selectedIdx ? 'selected' : ''
+      }`;
+
+      const top = document.createElement('div');
+      top.className = 'tile-top';
+      top.innerHTML = `<span>#${i + 1} · ${card.category}</span><span class="tile-pts">+${card.pts}</span>`;
+      tile.appendChild(top);
+
+      const wordEl = document.createElement('div');
+      wordEl.className = 'tile-word';
+      if (canSeeSecrets || card.solved) {
+        wordEl.textContent = card.solved ? `✅ ${card.word}` : card.word;
+      } else {
+        wordEl.textContent = '❓ ???';
+      }
+      tile.appendChild(wordEl);
+
+      if (card.solved) {
+        const doneEl = document.createElement('div');
+        doneEl.className = 'tile-solved-badge';
+        doneEl.textContent = card.wasCorrected
+          ? `Fixed: "${card.typedRaw}"`
+          : 'Guessed!';
+        tile.appendChild(doneEl);
+      } else if (canSeeSecrets) {
+        const forb = document.createElement('div');
+        forb.className = 'tile-forbid';
+        forb.textContent = `🚫 ${card.forbidden.slice(0, 3).join(', ')}`;
+        tile.appendChild(forb);
+
+        if (amSpeaker) {
+          const solveBtn = document.createElement('button');
+          solveBtn.type = 'button';
+          solveBtn.className = 'tile-solve-btn';
+          solveBtn.textContent = '✅ Got It';
+          solveBtn.addEventListener('click', ev => {
+            ev.stopPropagation();
+            if (isOwner()) solveBoardIndex(i);
+            else {
+              bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'SOLVE_IDX', idx: i });
+            }
+          });
+          tile.appendChild(solveBtn);
+        }
+      }
+
+      if (canSeeSecrets) {
+        tile.addEventListener('click', () => {
+          sound.playClick();
+          state.selectedIdx = i;
+          renderPlaying();
+        });
+      }
+
+      boardEl.appendChild(tile);
+    });
   }
 
   function renderRoundEnd() {
@@ -343,7 +427,7 @@
     $('#round-end-title').textContent =
       state.round >= state.settings.totalRounds && state.turnIdx + 1 >= state.turnOrder.length
         ? 'Final Scores Ready!'
-        : `Turn Complete!`;
+        : 'Turn Complete!';
     $('#round-end-sub').textContent = isOwner()
       ? 'Click Next Turn when everyone is ready.'
       : 'Waiting for Host to start the next turn...';
@@ -379,22 +463,28 @@
     }
   }
 
+  function showGuessToast(msg) {
+    const el = $('#guess-toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._hideTimer);
+    el._hideTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+  }
+
   function showAwardPopup(award) {
     $('#award-svg').innerHTML = award.svg;
     $('#award-kicker').textContent = award.kicker;
     $('#award-title').textContent = award.title;
     $('#award-desc').textContent = award.desc;
     $('#award-overlay').classList.remove('hidden');
-    sound.playAward();
+    sound.playAward(award.voice || '');
     window.AwardsEngine.launchConfetti(1800);
-    setTimeout(() => {
-      $('#award-overlay').classList.add('hidden');
-    }, 2600);
+    setTimeout(() => $('#award-overlay').classList.add('hidden'), 2600);
   }
 
   function triggerBuzzerEffect() {
     sound.playBuzzer();
-    const card = $('#word-card');
+    const card = $('#spotlight-card');
     card.classList.remove('buzzed');
     void card.offsetWidth;
     card.classList.add('buzzed');
@@ -405,7 +495,6 @@
     pen.classList.add('show');
   }
 
-  // Host-only game loop helpers
   function stopTimer() {
     if (timerHandle) {
       clearInterval(timerHandle);
@@ -413,35 +502,38 @@
     }
   }
 
-  function drawNextCard(isInitial = false) {
-    state.cardsThisTurn += 1;
-    state.currentCard = deck.drawCard(state.settings.diff, state.isSuddenDeath);
-
-    if (state.settings.chaos && !isInitial && state.cardsThisTurn % 2 === 0) {
-      state.activeChaos = CHAOS_MODIFIERS[Math.floor(Math.random() * CHAOS_MODIFIERS.length)];
-      sound.playChaos();
-      broadcastEvent({ type: 'FX', fx: 'CHAOS' });
-      if (state.activeChaos.title.includes('10s PANIC') && state.timeLeft > 10) {
-        state.timeLeft = 10;
-      }
-    } else if (isInitial) {
-      state.activeChaos = null;
+  function dealBoard() {
+    const cards = [];
+    for (let i = 0; i < BOARD_SIZE; i++) {
+      const c = deck.drawCard(state.settings.diff, state.isSuddenDeath);
+      cards.push({
+        ...c,
+        pts: getCardPoints(c, state.isSuddenDeath),
+        solved: false,
+        typedRaw: null,
+        wasCorrected: false,
+      });
     }
+    state.board = cards;
+    state.selectedIdx = 0;
   }
 
   function startTurn() {
     stopTimer();
     state.phase = 'playing';
     state.speakerId = state.turnOrder[state.turnIdx] || me.id;
-    const others = participants.map(p => p.id).filter(id => id !== state.speakerId);
-    state.guardId = others.length > 0 ? others[state.turnIdx % others.length] : '';
     state.timeLeft = state.settings.roundTime;
     state.streak = 0;
-    state.cardsThisTurn = 0;
+    state.solvedCount = 0;
     state.isSuddenDeath =
       state.settings.suddenDeath && state.round === state.settings.totalRounds;
+    state.activeChaos = state.settings.chaos
+      ? CHAOS_MODIFIERS[Math.floor(Math.random() * CHAOS_MODIFIERS.length)]
+      : null;
 
-    drawNextCard(true);
+    dealBoard();
+    sound.playStart();
+    broadcastEvent({ type: 'FX', fx: 'START' });
     broadcastState();
     renderAll();
 
@@ -463,23 +555,19 @@
     }, 1000);
   }
 
-  function showGuessToast(msg) {
-    const el = $('#guess-toast');
-    el.textContent = msg;
-    el.classList.remove('hidden');
-    clearTimeout(el._hideTimer);
-    el._hideTimer = setTimeout(() => el.classList.add('hidden'), 2800);
-  }
+  function solveBoardIndex(idx, guesserId = null, rawTyped = null, wasCorrected = false) {
+    const card = state.board[idx];
+    if (!card || card.solved) return;
 
-  function handleGotIt(guesserId = null, rawTyped = null, wasCorrected = false) {
-    const pts = getCardPoints(state.currentCard, state.isSuddenDeath);
-    const word = state.currentCard ? state.currentCard.word : '';
+    card.solved = true;
+    card.typedRaw = rawTyped;
+    card.wasCorrected = wasCorrected;
 
+    const pts = card.pts;
     if (state.settings.mode === 'team') {
       const t = state.teams[state.speakerId] || 'red';
       state.scores[t] = (state.scores[t] || 0) + pts;
     } else if (guesserId && guesserId !== state.speakerId) {
-      // Party mode: Guesser gets full points, Speaker gets 50% explain bonus!
       state.scores[guesserId] = (state.scores[guesserId] || 0) + pts;
       state.scores[state.speakerId] =
         (state.scores[state.speakerId] || 0) + Math.round(pts * 0.5);
@@ -488,50 +576,76 @@
     }
 
     state.streak += 1;
+    state.solvedCount += 1;
     if (state.streak > localStats.bestStreak) {
       localStats.bestStreak = state.streak;
       saveStats(localStats);
     }
 
-    sound.playGotIt();
-    broadcastEvent({ type: 'FX', fx: 'GOT_IT' });
+    const hype = window.AwardsEngine.getRandomHype();
+    sound.playGotIt(state.streak);
+    if (state.streak % 2 === 1) sound.speak(hype.voice, 1.2, 1.12);
+    broadcastEvent({ type: 'FX', fx: 'GOT_IT', streak: state.streak, voice: hype.voice });
 
-    if (rawTyped) {
-      const msg = wasCorrected
-        ? `✨ Spell-Corrected! "${rawTyped}" → ${word} (+${pts} pts)`
-        : `🎯 Spot On! ${word} (+${pts} pts)`;
-      showGuessToast(msg);
-      broadcastEvent({ type: 'GUESS_TOAST', msg });
-    }
+    const toastMsg = rawTyped
+      ? wasCorrected
+        ? `✨ "${rawTyped}" → ${card.word} (+${pts} pts) — ${hype.text}`
+        : `🎯 ${card.word} (+${pts} pts) — ${hype.text}`
+      : `✅ ${card.word} (+${pts} pts) — ${hype.text}`;
+    showGuessToast(toastMsg);
+    broadcastEvent({ type: 'GUESS_TOAST', msg: toastMsg });
 
-    if (state.streak > 0 && state.streak % 3 === 0) {
+    if (state.streak > 0 && state.streak % 4 === 0) {
       const award = window.AwardsEngine.getRandomStreakAward();
       showAwardPopup(award);
       broadcastEvent({ type: 'AWARD', award });
     }
 
-    drawNextCard(false);
+    // Move selection to next unsolved word
+    const nextIdx = state.board.findIndex(c => !c.solved);
+    if (nextIdx === -1) {
+      // Cleared all 20 words! Deal a fresh 20-word board + chaos twist!
+      dealBoard();
+      if (state.settings.chaos) {
+        state.activeChaos = CHAOS_MODIFIERS[Math.floor(Math.random() * CHAOS_MODIFIERS.length)];
+        sound.playChaos();
+        broadcastEvent({ type: 'FX', fx: 'CHAOS' });
+      }
+      showGuessToast('🎉 ALL 20 CLEARED! Fresh 20 words dealt!');
+      broadcastEvent({ type: 'GUESS_TOAST', msg: '🎉 ALL 20 CLEARED! Fresh 20 words dealt!' });
+    } else if (state.selectedIdx === idx) {
+      state.selectedIdx = nextIdx;
+    }
+
     broadcastState();
     renderAll();
   }
 
   function handleTypedGuess(fromId, rawText) {
-    if (state.phase !== 'playing' || !state.currentCard) return;
+    if (state.phase !== 'playing') return;
     if (fromId === state.speakerId) return;
-    const { matched, corrected } = checkGuessMatch(rawText, state.currentCard.word);
-    if (matched) {
-      handleGotIt(fromId, rawText.trim(), corrected);
-    } else {
-      const missMsg = `❌ "${rawText.trim()}"`;
-      $('#guess-feed').textContent = missMsg;
-      broadcastEvent({ type: 'GUESS_MISS', msg: missMsg });
+
+    // Match against ANY unsolved card on the 20-word board (no serial order needed!)
+    for (let i = 0; i < state.board.length; i++) {
+      const card = state.board[i];
+      if (card.solved) continue;
+      const { matched, corrected } = checkGuessMatch(rawText, card.word);
+      if (matched) {
+        solveBoardIndex(i, fromId, rawText.trim(), corrected);
+        return;
+      }
     }
+
+    sound.playWrongGuess();
+    const missMsg = `❌ "${rawText.trim()}" — not on board`;
+    $('#guess-feed').textContent = missMsg;
+    broadcastEvent({ type: 'GUESS_MISS', msg: missMsg });
   }
 
-  function handleSkip() {
+  function handleFreshBoard() {
     state.streak = 0;
     sound.playSkip();
-    drawNextCard(false);
+    dealBoard();
     broadcastState();
     renderAll();
   }
@@ -545,17 +659,29 @@
     if (state.timeLeft <= 0) {
       stopTimer();
       state.phase = 'round_end';
-    } else {
-      drawNextCard(false);
     }
     broadcastState();
     renderAll();
   }
 
-  // UI Event Bindings
+  function submitGuessInput() {
+    const input = $('#guess-input');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    if (isOwner()) {
+      handleTypedGuess(me.id, text);
+    } else {
+      bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'GUESS', text });
+    }
+    input.focus();
+  }
+
+  // Event Bindings
   document.querySelectorAll('#opt-mode .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       if (!isOwner()) return;
+      sound.playClick();
       state.settings.mode = btn.dataset.val;
       broadcastState();
       renderLobby();
@@ -565,6 +691,7 @@
   document.querySelectorAll('#opt-diff .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       if (!isOwner()) return;
+      sound.playClick();
       state.settings.diff = btn.dataset.val;
       broadcastState();
       renderLobby();
@@ -573,7 +700,7 @@
 
   $('#opt-time').addEventListener('change', e => {
     if (!isOwner()) return;
-    state.settings.roundTime = Number(e.target.value) || 60;
+    state.settings.roundTime = Number(e.target.value) || 90;
     broadcastState();
   });
 
@@ -597,6 +724,7 @@
 
   $('#btn-start-game').addEventListener('click', () => {
     if (!isOwner()) return;
+    sound.ensureCtx();
     deck.resetSession();
     state.round = 1;
     state.turnIdx = 0;
@@ -608,54 +736,39 @@
     startTurn();
   });
 
-  $('#btn-got-it').addEventListener('click', () => {
-    if (isOwner()) handleGotIt();
-    else {
-      bridge.sendTcp(
-        participants.filter(p => p.role === 'OWNER').map(p => p.id),
-        { type: 'ACTION', action: 'GOT_IT' }
-      );
+  $('#guess-form').addEventListener('submit', e => {
+    e.preventDefault();
+    submitGuessInput();
+  });
+
+  $('#guess-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitGuessInput();
     }
   });
 
-  $('#guess-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const input = $('#guess-input');
-    const text = input.value.trim();
-    if (!text) return;
-    input.value = '';
-    if (isOwner()) {
-      handleTypedGuess(me.id, text);
-    } else {
-      bridge.sendTcp(
-        participants.filter(p => p.role === 'OWNER').map(p => p.id),
-        { type: 'ACTION', action: 'GUESS', text }
-      );
-    }
+  $('#btn-got-it').addEventListener('click', () => {
+    const idx = state.selectedIdx;
+    if (isOwner()) solveBoardIndex(idx);
+    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'SOLVE_IDX', idx });
   });
 
   $('#btn-skip').addEventListener('click', () => {
-    if (isOwner()) handleSkip();
-    else {
-      bridge.sendTcp(
-        participants.filter(p => p.role === 'OWNER').map(p => p.id),
-        { type: 'ACTION', action: 'SKIP' }
-      );
-    }
+    if (isOwner()) handleFreshBoard();
+    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'SKIP' });
   });
 
-  $('#btn-buzzer').addEventListener('click', () => {
+  const triggerBuzzerClick = () => {
     if (isOwner()) handleBuzzer();
-    else {
-      bridge.sendTcp(
-        participants.filter(p => p.role === 'OWNER').map(p => p.id),
-        { type: 'ACTION', action: 'BUZZER' }
-      );
-    }
-  });
+    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'BUZZER' });
+  };
+  $('#btn-buzzer').addEventListener('click', triggerBuzzerClick);
+  $('#btn-buzzer-party').addEventListener('click', triggerBuzzerClick);
 
   $('#btn-next-turn').addEventListener('click', () => {
     if (!isOwner()) return;
+    sound.playClick();
     state.turnIdx += 1;
     if (state.turnIdx >= state.turnOrder.length) {
       state.turnIdx = 0;
@@ -682,15 +795,16 @@
 
   $('#btn-play-again').addEventListener('click', () => {
     if (!isOwner()) return;
+    sound.playClick();
     state.phase = 'lobby';
     broadcastState();
     renderAll();
   });
 
-  // Topbar & Modals
   $('#btn-sound').addEventListener('click', () => {
     const muted = sound.toggleUserMute();
     $('#btn-sound').textContent = muted ? '🔇' : '🔊';
+    if (!muted) sound.playClick();
   });
 
   $('#btn-howto').addEventListener('click', () => $('#modal-howto').classList.remove('hidden'));
@@ -712,7 +826,7 @@
     $('#modal-custom').classList.add('hidden');
   });
 
-  // Free4Talk Event Listeners
+  // Free4Talk Listeners
   window.addEventListener('free4talk:me', e => {
     me = e.detail.data || me;
     $('#room-status').textContent = bridge.isIframe ? 'Connected to Free4Talk' : 'Local Preview Mode';
@@ -723,8 +837,8 @@
     participants = Array.isArray(e.detail.data) ? e.detail.data : [];
     syncRoster();
     if (isOwner() && state.phase === 'playing') {
-      const hasOwner = participants.some(p => p.id === state.speakerId);
-      if (!hasOwner && participants.length > 0) {
+      const hasSpeaker = participants.some(p => p.id === state.speakerId);
+      if (!hasSpeaker && participants.length > 0) {
         state.speakerId = participants[0].id;
       }
     }
@@ -744,18 +858,23 @@
       state = data.state;
       renderAll();
     } else if (data.type === 'FX') {
+      if (data.fx === 'START') sound.playStart();
       if (data.fx === 'BUZZER') triggerBuzzerEffect();
-      if (data.fx === 'GOT_IT') sound.playGotIt();
+      if (data.fx === 'GOT_IT') {
+        sound.playGotIt(data.streak || 1);
+        if (data.voice && (data.streak || 1) % 2 === 1) sound.speak(data.voice, 1.2, 1.12);
+      }
       if (data.fx === 'CHAOS') sound.playChaos();
     } else if (data.type === 'AWARD' && data.award) {
       showAwardPopup(data.award);
     } else if (data.type === 'GUESS_TOAST' && data.msg) {
       showGuessToast(data.msg);
     } else if (data.type === 'GUESS_MISS' && data.msg) {
+      sound.playWrongGuess();
       $('#guess-feed').textContent = data.msg;
     } else if (data.type === 'ACTION' && isOwner()) {
-      if (data.action === 'GOT_IT' && from === state.speakerId) handleGotIt();
-      if (data.action === 'SKIP' && from === state.speakerId) handleSkip();
+      if (data.action === 'SOLVE_IDX' && from === state.speakerId) solveBoardIndex(data.idx);
+      if (data.action === 'SKIP' && from === state.speakerId) handleFreshBoard();
       if (data.action === 'BUZZER') handleBuzzer();
       if (data.action === 'GUESS' && data.text) handleTypedGuess(from, data.text);
       if (data.action === 'SWAP_TEAM' && data.targetId === from) {

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>BuzzWord Chaos</title>
     <link rel="stylesheet" href="./css/style.css" />
   </head>
@@ -30,14 +30,14 @@
         <!-- LOBBY SCREEN -->
         <section id="screen-lobby" class="screen active">
           <div class="hero-card">
-            <div class="hero-pill">🎙️ Voice-First Party Game</div>
-            <h1>Explain Fast. Don't Slip Up!</h1>
+            <div class="hero-pill">🎙️ 20-Word Taboo Chaos</div>
+            <h1>Explain Any Word. Laugh Nonstop!</h1>
             <p class="hero-desc">
-              Describe the secret word on mic without saying any forbidden words.
-              Watch out for <strong>Chaos Modifiers</strong> and the <strong>-5s Buzzer</strong>!
+              Get a <strong>20-word board</strong> per turn—explain them in <strong>any order</strong>!
+              Typos are auto-accepted &amp; corrected, and the <strong>-5s Buzzer</strong> keeps everyone panicking.
             </p>
             <div class="stats-strip">
-              <div class="stat-chip">🃏 <span id="deck-count">2,000+</span> Cards</div>
+              <div class="stat-chip">🃏 <span id="deck-count">2,200+</span> Cards</div>
               <div class="stat-chip">🏆 Best Streak: <strong id="local-best-streak">0</strong></div>
               <div class="stat-chip">🔥 Wins: <strong id="local-wins">0</strong></div>
             </div>
@@ -52,11 +52,12 @@
               </div>
               <div id="lobby-players" class="player-list"></div>
               <p class="hint-text">
-                Anyone in the Free4Talk room who opens <strong>BuzzWord Chaos</strong> appears here automatically.
+                Tip: <strong>Party Mode</strong> lets everyone guess &amp; type answers (great for 2+ players).
+                <strong>Team Battle</strong> splits into Red vs Blue!
               </p>
             </div>
 
-            <!-- Settings Panel (Host configures, Guests see live) -->
+            <!-- Settings Panel -->
             <div class="panel">
               <div class="panel-header">
                 <h2>Game Setup</h2>
@@ -66,29 +67,30 @@
               <div class="setting-group">
                 <label>Game Mode</label>
                 <div class="segmented" id="opt-mode">
-                  <button type="button" data-val="party" class="seg-btn active">🎉 Party (All vs All)</button>
+                  <button type="button" data-val="party" class="seg-btn active">🎉 Party (All Guess)</button>
                   <button type="button" data-val="team" class="seg-btn">⚔️ Team Battle</button>
                 </div>
               </div>
 
               <div class="setting-group">
-                <label>Difficulty</label>
+                <label>Difficulty (10 / 20 / 30 / 40 pts)</label>
                 <div class="segmented four-col" id="opt-diff">
-                  <button type="button" data-val="easy" class="seg-btn">Easy</button>
-                  <button type="button" data-val="normal" class="seg-btn active">Normal</button>
-                  <button type="button" data-val="hard" class="seg-btn">Hard</button>
-                  <button type="button" data-val="extreme" class="seg-btn">Extreme</button>
+                  <button type="button" data-val="easy" class="seg-btn">Easy<br/><small>10pt</small></button>
+                  <button type="button" data-val="normal" class="seg-btn active">Normal<br/><small>20pt</small></button>
+                  <button type="button" data-val="hard" class="seg-btn">Hard<br/><small>30pt</small></button>
+                  <button type="button" data-val="extreme" class="seg-btn">Extreme<br/><small>40pt</small></button>
                 </div>
               </div>
 
               <div class="setting-row">
                 <div class="setting-group">
-                  <label>Round Time</label>
+                  <label>Round Time (up to 2 min)</label>
                   <select id="opt-time" class="select-input">
                     <option value="30">30 sec</option>
                     <option value="45">45 sec</option>
-                    <option value="60" selected>60 sec</option>
-                    <option value="90">90 sec</option>
+                    <option value="60">60 sec (1 min)</option>
+                    <option value="90" selected>90 sec</option>
+                    <option value="120">120 sec (2 min)</option>
                   </select>
                 </div>
                 <div class="setting-group">
@@ -116,7 +118,7 @@
 
               <div class="custom-pack-row">
                 <button type="button" id="btn-custom-pack" class="btn btn-ghost">
-                  ✏️ Custom Word Pack (<span id="custom-count">0</span>)
+                  ✏️ Custom (<span id="custom-count">0</span>)
                 </button>
                 <button type="button" id="btn-start-game" class="btn btn-primary btn-glow">
                   🚀 Start Game
@@ -128,16 +130,17 @@
 
         <!-- GAMEPLAY SCREEN -->
         <section id="screen-game" class="screen">
-          <!-- Scoreboard & Timer Strip -->
+          <!-- Sticky Top HUD -->
           <div class="game-hud">
             <div class="hud-left">
               <div class="round-pill" id="hud-round">Round 1/3</div>
               <div class="mode-pill" id="hud-diff">Normal</div>
+              <div class="solved-pill" id="hud-solved">0/20 ✅</div>
             </div>
 
             <div class="timer-box" id="timer-box">
-              <span class="timer-icon">⏱️</span>
-              <span class="timer-val" id="hud-timer">60</span>s
+              <span>⏱️</span>
+              <span class="timer-val" id="hud-timer">90</span>s
               <span class="penalty-float" id="penalty-float">-5s!</span>
             </div>
 
@@ -150,7 +153,7 @@
           <div id="scoreboard-bar" class="scoreboard-bar"></div>
 
           <!-- Active Speaker Banner -->
-          <div class="speaker-banner" id="speaker-banner">
+          <div class="speaker-banner">
             <div class="speaker-info">
               <span class="mic-pulse">🎙️</span>
               <div id="speaker-profile" class="speaker-profile"></div>
@@ -168,59 +171,63 @@
             </div>
           </div>
 
-          <!-- Card Area -->
-          <div class="card-stage">
-            <!-- Speaker / Watcher View (shows secret word + forbidden words) -->
-            <div id="word-card" class="word-card hidden">
-              <div class="card-top-row">
-                <div class="card-top-tag" id="card-category">EVERYDAY</div>
-                <div class="card-points-tag" id="card-points">+20 PTS</div>
-              </div>
-              <div class="secret-word" id="secret-word">PIZZA</div>
-              <div class="forbidden-divider">🚫 DO NOT SAY</div>
-              <ul id="forbidden-list" class="forbidden-list"></ul>
-            </div>
+          <!-- Live Hype / Spelling Correction Toast -->
+          <div id="guess-toast" class="guess-toast hidden"></div>
 
-            <!-- Guesser View (when you are guessing on your team) -->
-            <div id="guesser-card" class="guesser-card hidden">
-              <div class="guesser-emoji">👂⚡</div>
-              <h2>Listen &amp; Guess!</h2>
-              <p>Shout your guesses on voice chat OR type below (typos accepted &amp; auto-corrected!):</p>
-              <form id="guess-form" class="guess-form">
-                <input
-                  id="guess-input"
-                  type="text"
-                  class="guess-input"
-                  placeholder="Type your guess..."
-                  autocomplete="off"
-                />
-                <button type="submit" class="btn btn-primary">Guess</button>
-              </form>
-              <div id="guess-feed" class="guess-feed"></div>
+          <!-- Spotlight Forbidden Card (for Speaker / Watchers) -->
+          <div id="spotlight-card" class="spotlight-card hidden">
+            <div class="spotlight-head">
+              <span class="card-top-tag" id="spot-cat">CATEGORY</span>
+              <span class="spotlight-hint">Tap any of the 20 tiles below to inspect or mark ✅</span>
+              <span class="card-points-tag" id="spot-pts">+20 PTS</span>
             </div>
-
-            <!-- Live Guess / Correction Toast -->
-            <div id="guess-toast" class="guess-toast hidden"></div>
+            <div class="spotlight-word" id="spot-word">PIZZA</div>
+            <div class="spot-forbidden" id="spot-forbidden"></div>
           </div>
 
-          <!-- Action Controls -->
-          <div id="speaker-controls" class="action-bar hidden">
-            <button type="button" id="btn-skip" class="btn btn-skip">⏭️ Skip</button>
-            <button type="button" id="btn-got-it" class="btn btn-success btn-glow">✅ Got It! (+1)</button>
+          <!-- 20-Word Board Grid (fits desktop + mobile APK cleanly) -->
+          <div id="word-board" class="word-board"></div>
+
+          <!-- Guesser Sticky Action Bar (Type + Enter works anytime for non-speakers!) -->
+          <div id="guesser-bar" class="sticky-bottom-bar hidden">
+            <form id="guess-form" class="guess-form">
+              <input
+                id="guess-input"
+                type="text"
+                class="guess-input"
+                placeholder="Type any word from the 20 (typos OK!) & press Enter..."
+                autocomplete="off"
+                enterkeyhint="send"
+              />
+              <button type="submit" id="btn-send-guess" class="btn btn-primary">Send</button>
+              <button type="button" id="btn-buzzer-party" class="btn btn-buzzer-mini hidden" title="Deduct 5s!">
+                🚨 -5s
+              </button>
+            </form>
+            <div id="guess-feed" class="guess-feed"></div>
           </div>
 
-          <div id="watcher-controls" class="action-bar hidden">
+          <!-- Speaker Controls -->
+          <div id="speaker-controls" class="sticky-bottom-bar hidden">
+            <div class="action-bar">
+              <button type="button" id="btn-skip" class="btn btn-skip">🔀 Fresh 20 Words</button>
+              <button type="button" id="btn-got-it" class="btn btn-success btn-glow">✅ Mark Selected Solved</button>
+            </div>
+          </div>
+
+          <!-- Team Watcher Buzzer Bar -->
+          <div id="watcher-controls" class="sticky-bottom-bar hidden">
             <button type="button" id="btn-buzzer" class="btn btn-buzzer">
               🚨 BUZZER! (-5s)
             </button>
           </div>
         </section>
 
-        <!-- ROUND SUMMARY / SUDDEN DEATH TRANSITION -->
+        <!-- ROUND SUMMARY -->
         <section id="screen-round-end" class="screen">
           <div class="summary-card">
             <div class="summary-badge" id="round-end-badge">⏱️ Time's Up!</div>
-            <h2 id="round-end-title">Round Complete</h2>
+            <h2 id="round-end-title">Turn Complete!</h2>
             <p id="round-end-sub" class="summary-sub"></p>
             <div id="round-end-scores" class="scoreboard-vertical"></div>
             <div class="summary-actions">
@@ -249,7 +256,7 @@
       </main>
     </div>
 
-    <!-- FUNNY AWARD TOAST / MODAL -->
+    <!-- FUNNY AWARD MODAL -->
     <div id="award-overlay" class="award-overlay hidden" role="dialog" aria-live="polite">
       <div class="award-modal">
         <div id="award-svg" class="award-svg"></div>
@@ -291,10 +298,10 @@
           <button type="button" id="btn-close-howto" class="icon-btn">✖</button>
         </div>
         <ul class="howto-list">
-          <li><strong>1. Explain on Voice Chat:</strong> The Speaker describes the big word without saying any of the 5 forbidden words.</li>
-          <li><strong>2. Watchers Hold the Buzzer:</strong> If the Speaker slips up and says a forbidden word, slam <strong>BUZZER!</strong> to deduct <strong>5 seconds</strong>!</li>
-          <li><strong>3. Chaos Modifiers:</strong> Random challenges pop up—like <em>Robot Voice</em>, <em>10s Panic</em>, or <em>Forbidden Letter</em>!</li>
-          <li><strong>4. Sudden Death Finale:</strong> The final round has brutal abstract words worth <strong>2× points</strong>!</li>
+          <li><strong>1. 20-Word Board (Any Order):</strong> The Speaker sees 20 words and explains any of them on mic without saying the forbidden words!</li>
+          <li><strong>2. Fast Typing + Typo Tolerance:</strong> Type guesses anytime and press <strong>Enter</strong>—even spelling mistakes like <code>elepant</code> count and auto-correct to <code>ELEPHANT</code>!</li>
+          <li><strong>3. Green Solved Tiles:</strong> Guessed words flip <strong>GREEN ✅</strong> immediately—guess 4, 5, or all 20 as fast as you can!</li>
+          <li><strong>4. -5s Buzzer &amp; Crazy Awards:</strong> Slip up and say a forbidden word? Anyone watching slams <strong>🚨 -5s</strong>! Streaks unlock funny Oscars &amp; voice callouts!</li>
         </ul>
       </div>
     </div>
