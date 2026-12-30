@@ -82,10 +82,13 @@ window.Free4TalkBridge = function Free4TalkBridge() {
     }, 1500);
   };
 
+  const normId = id => String(id === undefined || id === null ? '' : id).trim();
+
   const sendMessage = (to, data, protocol = 'TCP') => {
+    const meNorm = normId(myId);
     const list = (Array.isArray(to) ? to : String(to).split('|'))
-      .map(id => id.trim())
-      .filter(id => id && id !== myId);
+      .map(normId)
+      .filter(id => id && id !== meNorm);
 
     if (list.length === 0) return;
 
@@ -119,7 +122,7 @@ window.Free4TalkBridge = function Free4TalkBridge() {
 
     switch (message.cmd) {
       case COMMAND.ME:
-        if (data && data.id) myId = data.id;
+        if (data && data.id !== undefined && data.id !== null) myId = normId(data.id);
         window.dispatchEvent(new CustomEvent('free4talk:me', { detail: { from, data } }));
         break;
       case COMMAND.PARTICIPANT_LIST:

@@ -1365,6 +1365,12 @@ body {
   margin-top: 4px;
 }
 
+.cipher-tile.focus-highlight {
+  border-color: #fbbf24 !important;
+  background: linear-gradient(155deg, #2d2614, #1e2130) !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.38);
+}
+
 .shake {
   animation: shake 0.4s ease;
 }
