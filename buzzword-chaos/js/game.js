@@ -3,7 +3,7 @@
  * Guest-Owned Turn Controls, Strict Complexity-Scored Boards & Free4Talk Compliance.
  */
 (function () {
-  const APP_VERSION = 'v2.5';
+  const APP_VERSION = 'v2.4';
   const bridge = window.Free4TalkBridge();
   const sound = new window.SoundFX();
   const deck = new window.WordDeck();
@@ -501,17 +501,23 @@
     spkChip.classList.toggle('hidden', !state.speakerId);
     if (state.speakerId) renderProfileChip(spkChip, state.speakerId, 28);
 
-    // Every player owns their own turn. The host cannot start another player's turn.
+    // Describer always gets the main Start button!
+    // Host gets Pass / Change / small Force start if someone else is describing.
     const beginBtn = $('#btn-begin-turn');
-    beginBtn.classList.toggle('hidden', !amSpeaker);
-    beginBtn.disabled = !amSpeaker;
-    beginBtn.className = 'btn-cta narrow';
-    beginBtn.textContent = 'Start my turn →';
+    beginBtn.classList.toggle('hidden', !amSpeaker && !isOwner());
+    beginBtn.disabled = false;
+    if (amSpeaker) {
+      beginBtn.className = 'btn-cta narrow';
+      beginBtn.textContent = 'Start my turn →';
+    } else {
+      beginBtn.className = 'btn-ghost-sm';
+      beginBtn.textContent = spkOnline ? 'Force start (Host)' : 'Start anyway (Host)';
+    }
 
-    $('#preturn-wait').classList.toggle('hidden', amSpeaker);
-    $('#btn-pass-preturn').classList.toggle('hidden', !amSpeaker || participants.length < 2);
+    $('#preturn-wait').classList.toggle('hidden', amSpeaker || isOwner());
+    $('#btn-pass-preturn').classList.toggle('hidden', (!amSpeaker && !isOwner()) || participants.length < 2);
     const chgPre = $('#btn-change-preturn');
-    if (chgPre) chgPre.classList.add('hidden');
+    if (chgPre) chgPre.classList.toggle('hidden', !isOwner() || participants.length < 2);
   }
 
   function renderCountdown() {
@@ -681,7 +687,7 @@
 
     $('#guess-form').classList.toggle('hidden', !canGuess);
     $('#btn-buzzer').classList.toggle('hidden', amSpeaker);
-    $('#btn-pass-turn').classList.toggle('hidden', !amSpeaker || participants.length < 2);
+    $('#btn-pass-turn').classList.toggle('hidden', !isOwner() || participants.length < 2);
     $('#btn-end-game').classList.toggle('hidden', !isOwner());
     $('#feed-turn-label').textContent =
       state.guessFeed.length === 0
@@ -828,7 +834,7 @@
       // Read next describer strictly from pre-built roundQueue!
       const nextIdx = state.round; // 0-indexed slot for (round + 1)
       let nextId = normId(state.roundQueue[nextIdx]);
-      if (!nextId || !onlineSet().has(nextId)) {
+      if (!nextId) {
         nextId = pickReplacementDescriber(state.speakerId, nextIdx);
         state.roundQueue[nextIdx] = nextId;
       }
@@ -892,9 +898,15 @@
     const goBtn = $('#btn-next-turn');
     const forceBtn = $('#btn-force-next');
 
-    changeBtn.classList.add('hidden');
-    passBtn.classList.toggle('hidden', isLast || !nextIsMe || participants.length < 2);
-    if (forceBtn) forceBtn.classList.add('hidden');
+    changeBtn.classList.toggle('hidden', isLast || !isOwner() || participants.length < 2);
+    passBtn.classList.toggle(
+      'hidden',
+      isLast || (!nextIsMe && !isOwner()) || participants.length < 2
+    );
+    if (forceBtn) {
+      // Host sees a subtle secondary "Force start" when another online player is up next
+      forceBtn.classList.toggle('hidden', isLast || nextIsMe || !nextIsOnline || !isOwner());
+    }
 
     if (isLast) {
       $('#next-turn-meta').textContent = 'All rounds finished';
@@ -1299,14 +1311,7 @@
     state.round = 1;
     state.turnSeq += 1;
 
-    // Group mode: one describing turn per online player, in a shuffled order.
-    // Everyone else guesses together; no player gets skipped by a fixed 4-round default.
-    state.settings.mode = 'party';
-    $('#opt-mode').value = 'party';
-    state.settings.totalRounds = Math.max(1, onlineList().length);
-    $('#opt-rounds').value = String(state.settings.totalRounds);
-
-    // Build explicit fair roundQueue up front — every online player describes once.
+    // Build explicit fair roundQueue up front — ZERO chance of repeating the same player!
     state.roundQueue = buildRoundQueue(
       state.settings.totalRounds,
       onlineList(),
@@ -1333,22 +1338,18 @@
   $('#btn-begin-turn').addEventListener('click', () => {
     sound.ensureCtx();
     const amSpeaker = Boolean(myId() && myId() === normId(state.speakerId));
-    if (!amSpeaker || state.phase !== 'preturn') return;
-    if (isOwner()) startCountdownAndPlay();
-    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'START_TURN' });
+    if (isOwner()) {
+      startCountdownAndPlay();
+    } else if (amSpeaker) {
+      bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'START_TURN' });
+    }
   });
 
   const doPassTurn = () => {
     sound.playClick();
     const amSpeaker = Boolean(myId() && myId() === normId(state.speakerId));
-    const amNextSpeaker = Boolean(myId() && myId() === normId(state.nextSpeakerId));
-    if ((state.phase === 'preturn' || state.phase === 'playing') && amSpeaker) {
-      if (isOwner()) passActiveOrPendingTurn();
-      else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'PASS_TURN' });
-    } else if (state.phase === 'round_end' && amNextSpeaker) {
-      if (isOwner()) passActiveOrPendingTurn();
-      else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'PASS_TURN' });
-    }
+    if (isOwner()) passActiveOrPendingTurn();
+    else if (amSpeaker) bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'PASS_TURN' });
   };
   $('#btn-pass-preturn').addEventListener('click', doPassTurn);
   $('#btn-pass-turn').addEventListener('click', doPassTurn);
@@ -1451,7 +1452,11 @@
     $('#modal-picker').classList.add('hidden');
   });
 
-  $('#btn-pass-summary').addEventListener('click', doPassTurn);
+  $('#btn-pass-summary').addEventListener('click', () => {
+    sound.playClick();
+    if (isOwner()) passActiveOrPendingTurn();
+    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'PASS_TURN' });
+  });
 
   const advanceToNextRound = () => {
     state.round += 1;
@@ -1465,13 +1470,21 @@
     const online = onlineSet();
     const nextIsMe = !isLast && normId(state.nextSpeakerId) === myId();
 
-    if (isLast) {
-      if (isOwner()) goToVictory();
-      return;
+    if (isOwner()) {
+      if (isLast) {
+        goToVictory();
+        return;
+      }
+      if (!online.has(normId(state.nextSpeakerId))) {
+        openDescriberPicker();
+        return;
+      }
+      if (nextIsMe) {
+        advanceToNextRound();
+      }
+    } else if (nextIsMe) {
+      bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'START_NEXT' });
     }
-    if (!nextIsMe || !online.has(normId(state.nextSpeakerId))) return;
-    if (isOwner()) advanceToNextRound();
-    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'START_NEXT' });
   });
 
   const forceNextBtn = $('#btn-force-next');
@@ -1603,12 +1616,11 @@
     } else if (data.type === 'AWARD' && data.award) {
       showAwardPopup(data.award);
     } else if (data.type === 'ACTION' && isOwner()) {
-      if (data.action === 'START_TURN' && state.phase === 'preturn' && fId === normId(state.speakerId)) {
+      if (data.action === 'START_TURN' && fId === normId(state.speakerId)) {
         startCountdownAndPlay();
       }
       if (data.action === 'START_NEXT') {
         if (
-          state.phase === 'round_end' &&
           state.round < state.settings.totalRounds &&
           state.nextSpeakerId &&
           fId === normId(state.nextSpeakerId)
