@@ -13,7 +13,1183 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     />
-    <link rel="stylesheet" href="./css/style.css" />
+    <style>
+:root {
+  --bg: #0b0e17;
+  --surface: #131722;
+  --surface-2: #191f2e;
+  --tile: #1a1f2d;
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #f8fafc;
+  --muted: #8b95a9;
+  --cyan: #1cb8ff;
+  --cyan-dark: #0082c8;
+  --emerald: #10b981;
+  --gold: #f59e0b;
+  --danger: #ef4444;
+  --pink: #ec4899;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
+  background: radial-gradient(circle at 50% -10%, rgba(28, 184, 255, 0.12), transparent 45%), var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Header */
+.topbar {
+  height: 54px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: rgba(11, 14, 23, 0.88);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--cyan);
+  letter-spacing: -0.2px;
+}
+
+.top-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.top-lobby-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.top-timer-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ring-timer {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+.ring-svg {
+  width: 40px;
+  height: 40px;
+  transform: rotate(-90deg);
+}
+
+.ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 3.5;
+}
+
+.ring-fg {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 106.8;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.35s linear, stroke 0.2s;
+}
+
+.ring-timer.urgent .ring-fg {
+  stroke: var(--danger);
+}
+
+.ring-text {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.ring-timer.urgent .ring-text {
+  color: #fca5a5;
+}
+
+.hud-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.hud-round-text {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hud-my-score strong {
+  color: var(--cyan);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill-btn:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Main Stage */
+.main-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 18px 28px;
+}
+
+.screen {
+  display: none;
+  animation: fadeIn 0.22s ease;
+}
+
+.screen.active {
+  display: block;
+}
+
+/* ================= LOBBY ================= */
+.lobby-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .lobby-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+.lobby-hero-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.lobby-title {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  margin-bottom: 6px;
+}
+
+.lobby-sub {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.count-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.player-ident {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.avatar-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.name-wrap {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.preview-avatar {
+  font-size: 17px;
+}
+
+.preview-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.host-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+/* Teams */
+.teams-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .teams-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.team-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.team-label {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.team-label.t1 {
+  color: var(--cyan);
+}
+
+.team-label.t2 {
+  color: #fb7185;
+}
+
+.btn-team-join {
+  width: 100%;
+  padding: 9px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-team-join.t1 {
+  background: rgba(28, 184, 255, 0.14);
+  color: var(--cyan);
+  border-color: rgba(28, 184, 255, 0.35);
+}
+
+.btn-team-join.t2 {
+  background: rgba(251, 113, 133, 0.14);
+  color: #fb7185;
+  border-color: rgba(251, 113, 133, 0.35);
+}
+
+/* Settings Card */
+.settings-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.settings-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.settings-head h2 {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.muted-small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.muted-center {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.setting-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.setting-select {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  text-align: right;
+}
+
+.setting-select option {
+  background: #131722;
+  color: var(--text);
+}
+
+.setting-edit-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--tile);
+  color: var(--cyan);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-summary {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 2px 2px 4px;
+}
+
+.btn-cta {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(180deg, #2cc2ff, #0ca2f0);
+  color: #061421;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(28, 184, 255, 0.28);
+  transition: transform 0.12s, filter 0.15s;
+}
+
+.btn-cta:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-cta:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-cta.narrow {
+  width: auto;
+  min-width: 190px;
+}
+
+.btn-cta.slim {
+  width: auto;
+  min-height: 40px;
+  padding: 9px 18px;
+  font-size: 13.5px;
+}
+
+/* ================= PRE-TURN & COUNTDOWN ================= */
+.center-hero {
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.hero-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-big {
+  font-size: clamp(32px, 5.5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.hero-sub {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 460px;
+}
+
+.countdown-ring {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 6px solid rgba(28, 184, 255, 0.22);
+  border-top-color: var(--cyan);
+  display: grid;
+  place-items: center;
+  margin: 8px 0;
+  animation: popIn 0.25s ease;
+}
+
+#countdown-num {
+  font-size: 64px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.preturn-speaker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+/* ================= ACTIVE GAMEPLAY ================= */
+.game-layout {
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .game-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+.board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.board-role-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.board-right-stat {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* 4x4 = 16 Clean Word Tiles */
+.word-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 560px) {
+  .word-board {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+}
+
+.cipher-tile {
+  position: relative;
+  min-height: 76px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  background: var(--tile);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.12s, border-color 0.15s, background 0.2s;
+  user-select: none;
+}
+
+.cipher-tile.describer-tile {
+  cursor: pointer;
+}
+
+.cipher-tile.describer-tile:hover {
+  border-color: var(--gold);
+  background: #23201b;
+  transform: translateY(-1px);
+}
+
+.cipher-tile.tier-gold:not(.solved) {
+  border-color: rgba(245, 158, 11, 0.48);
+  background: linear-gradient(160deg, #211e18, #191d29);
+}
+
+.cipher-tile.mystery {
+  background: #151923;
+  border-color: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.26);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.cipher-tile.solved {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.26), rgba(6, 95, 70, 0.34));
+  border-color: var(--emerald);
+  animation: popIn 0.22s ease;
+}
+
+.tile-pts {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.cipher-tile.tier-gold .tile-pts {
+  color: #fbbf24;
+}
+
+.tile-word {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #f1f5f9;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.tile-sub {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6ee7b7;
+}
+
+/* Guess Feed */
+.feed-section {
+  margin-bottom: 12px;
+}
+
+.feed-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.guess-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 145px;
+  overflow-y: auto;
+}
+
+.feed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  animation: fadeIn 0.16s ease;
+}
+
+.feed-row.miss {
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+}
+
+.feed-row.hit {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #ecfdf5;
+  font-weight: 700;
+}
+
+.feed-pts {
+  font-size: 12px;
+  font-weight: 800;
+  color: #34d399;
+  white-space: nowrap;
+}
+
+.feed-who {
+  color: var(--cyan);
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+/* Guess Input Bar */
+.guess-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.guess-input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.guess-input:focus {
+  border-color: var(--cyan);
+}
+
+.btn-guess {
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  border: none;
+  background: var(--cyan);
+  color: #061421;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-guess:active {
+  transform: scale(0.97);
+}
+
+/* Scores Sidebar */
+.scores-col {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scores-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.side-scores {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.score-num {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.btn-buzzer-side {
+  margin-top: 6px;
+  height: 42px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.18);
+  color: #fecaca;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-buzzer-side:hover {
+  background: rgba(239, 68, 68, 0.3);
+}
+
+.btn-end-link {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  align-self: center;
+}
+
+/* ================= POST-ROUND SUMMARY ================= */
+.summary-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .summary-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.sum-big-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.sum-pts {
+  font-size: 46px;
+  font-weight: 800;
+  color: var(--cyan);
+}
+
+.sum-word {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.sum-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.sum-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.sum-pill.gold {
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #fbbf24;
+}
+
+.sum-pill.blue {
+  border-color: rgba(28, 184, 255, 0.45);
+  color: var(--cyan);
+}
+
+.next-turn-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.next-turn-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.next-turn-who {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.narrow-list {
+  max-width: 420px;
+  width: 100%;
+  margin: 12px auto 20px;
+}
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.lb-rank {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  width: 22px;
+}
+
+.lb-row.first .lb-rank {
+  color: #fbbf24;
+}
+
+.lb-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lb-delta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
+.lb-total {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.sum-words-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+@media (max-width: 520px) {
+  .sum-words-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.sum-word-tile {
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.sum-word-tile.found {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
+.sum-word-tile .w {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  word-break: break-word;
+}
+
+.sum-word-tile .m {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.sum-word-tile.found .m {
+  color: #6ee7b7;
+}
+
+.btn-ghost-sm {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.all-guesses-box {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+/* ================= VICTORY ================= */
+.victory-wrap {
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.victory-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #fbbf24;
+}
+
+.victory-title {
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 800;
+}
+
+/* Fast Floating Bottom-to-Top Toast */
+.float-toast-layer {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 850;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.float-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.94);
+  border: 1.5px solid #6ee7b7;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+  animation: riseAndFade 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes riseAndFade {
+  0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+  18% { opacity: 1; transform: translateY(0) scale(1); }
+  74% { opacity: 1; transform: translateY(-28px) scale(1); }
+  100% { opacity: 0; transform: translateY(-54px) scale(0.95); }
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 14, 0.78);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  z-index: 900;
+  padding: 16px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.howto-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.custom-textarea {
+  width: 100%;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  padding: 10px;
+  font-family: Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.shake {
+  animation: shake 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+</style>
   </head>
   <body>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -352,10 +1528,3829 @@
       </div>
     </div>
 
-    <script src="./js/free4talk.js"></script>
-    <script src="./js/audio.js"></script>
-    <script src="./js/awards.js"></script>
-    <script src="./js/words.js"></script>
-    <script src="./js/game.js"></script>
+    <script>
+/* === free4talk.js === */
+/**
+ * Official Free4Talk External App postMessage & Profile Iframe bridge.
+ * Supports both https://www.free4talk.com and https://free4talk.com,
+ * retries READY once if slow, and falls back to standalone preview outside an iframe.
+ */
+window.Free4TalkBridge = function Free4TalkBridge() {
+  const isIframe = window.parent && window.parent !== window;
+  const isDEV = window.location.href.indexOf('http://localhost:3456/') === 0;
+
+  const ALLOWED_ORIGINS = isDEV
+    ? ['http://localhost:6969']
+    : ['https://www.free4talk.com', 'https://free4talk.com'];
+
+  let parentOrigin = ALLOWED_ORIGINS[0];
+  try {
+    if (document.referrer) {
+      const refOrigin = new URL(document.referrer).origin;
+      if (ALLOWED_ORIGINS.includes(refOrigin)) {
+        parentOrigin = refOrigin;
+      }
+    }
+  } catch {}
+
+  const COMMAND = {
+    ME: 'ME',
+    PARTICIPANT_LIST: 'PARTICIPANT_LIST',
+    DISPLAY_MODE: 'DISPLAY_MODE',
+    READY: 'READY',
+    MESSAGE: 'MESSAGE',
+  };
+
+  let myId = '';
+  let receivedAny = false;
+
+  const postMessage = (data = {}, targetOrigin = parentOrigin) => {
+    if (!isIframe) return;
+    try {
+      window.parent.postMessage(data, targetOrigin);
+    } catch {}
+  };
+
+  const sendReady = () => {
+    if (!isIframe) {
+      // Standalone browser preview fallback
+      setTimeout(() => {
+        const demoMe = { id: 'local-host', role: 'OWNER' };
+        myId = demoMe.id;
+        receivedAny = true;
+        window.dispatchEvent(new CustomEvent('free4talk:me', { detail: { data: demoMe } }));
+        window.dispatchEvent(
+          new CustomEvent('free4talk:participant-list', {
+            detail: {
+              data: [
+                { id: 'local-host', role: 'OWNER' },
+                { id: 'demo-guest-1', role: 'GUEST' },
+                { id: 'demo-guest-2', role: 'GUEST' },
+              ],
+            },
+          })
+        );
+        window.dispatchEvent(
+          new CustomEvent('free4talk:display-mode', { detail: { data: 'NORMAL' } })
+        );
+        window.dispatchEvent(new CustomEvent('free4talk:ready', { detail: { data: null } }));
+      }, 60);
+      return;
+    }
+
+    // Send READY to detected origin (and fallback origin if unknown referrer)
+    postMessage({ cmd: COMMAND.READY }, parentOrigin);
+    if (!document.referrer) {
+      ALLOWED_ORIGINS.forEach(orig => {
+        if (orig !== parentOrigin) postMessage({ cmd: COMMAND.READY }, orig);
+      });
+    }
+
+    // Retry once after 1.5s if Free4Talk main hasn't replied yet
+    setTimeout(() => {
+      if (!receivedAny) {
+        ALLOWED_ORIGINS.forEach(orig => postMessage({ cmd: COMMAND.READY }, orig));
+      }
+    }, 1500);
+  };
+
+  const sendMessage = (to, data, protocol = 'TCP') => {
+    const list = (Array.isArray(to) ? to : String(to).split('|'))
+      .map(id => id.trim())
+      .filter(id => id && id !== myId);
+
+    if (list.length === 0) return;
+
+    postMessage(
+      {
+        cmd: COMMAND.MESSAGE,
+        protocol,
+        to: list.join('|'),
+        data,
+      },
+      parentOrigin
+    );
+  };
+
+  const sendTcp = (to, data) => sendMessage(to, data, 'TCP');
+  const sendUdp = (to, data) => sendMessage(to, data, 'UDP');
+
+  const handleMessage = event => {
+    if (!isIframe) return;
+    if (event.source !== window.parent) return;
+    if (!ALLOWED_ORIGINS.includes(event.origin)) return;
+
+    // Lock onto the exact origin Free4Talk is actually using
+    parentOrigin = event.origin;
+    receivedAny = true;
+
+    const message = event.data;
+    if (!message || typeof message !== 'object') return;
+
+    const { from, data } = message;
+
+    switch (message.cmd) {
+      case COMMAND.ME:
+        if (data && data.id) myId = data.id;
+        window.dispatchEvent(new CustomEvent('free4talk:me', { detail: { from, data } }));
+        break;
+      case COMMAND.PARTICIPANT_LIST:
+        window.dispatchEvent(
+          new CustomEvent('free4talk:participant-list', { detail: { from, data } })
+        );
+        break;
+      case COMMAND.DISPLAY_MODE:
+        window.dispatchEvent(
+          new CustomEvent('free4talk:display-mode', { detail: { from, data } })
+        );
+        break;
+      case COMMAND.READY:
+        window.dispatchEvent(new CustomEvent('free4talk:ready', { detail: { from, data } }));
+        break;
+      case COMMAND.MESSAGE:
+        window.dispatchEvent(new CustomEvent('free4talk:message', { detail: { from, data } }));
+        break;
+      default:
+        break;
+    }
+  };
+
+  const createClientIframe = (type, id, styleOpts = {}) => {
+    if (!isIframe) {
+      const span = document.createElement('span');
+      if (type === 'avatar') {
+        span.className = 'preview-avatar';
+        span.textContent = id === 'local-host' ? '😎' : id.endsWith('1') ? '🦊' : '🐼';
+      } else {
+        span.className = 'preview-name';
+        span.textContent = id === 'local-host' ? 'You (Host)' : id.replace('demo-', 'Player ');
+      }
+      return span;
+    }
+
+    const params = new URLSearchParams({ type, id, ...styleOpts });
+    const iframe = document.createElement('iframe');
+    iframe.src = `${parentOrigin}/external-app-client.html?${params.toString()}`;
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    iframe.style.border = 'none';
+    iframe.style.background = 'transparent';
+    if (styleOpts.width) iframe.style.width = styleOpts.width;
+    if (styleOpts.height) iframe.style.height = styleOpts.height;
+    return iframe;
+  };
+
+  window.addEventListener('message', handleMessage);
+
+  return {
+    isIframe,
+    sendReady,
+    sendTcp,
+    sendUdp,
+    createClientIframe,
+  };
+};
+
+</script>
+    <script>
+/* === audio.js === */
+/**
+ * BuzzWord Cipher - Crisp Web Audio Synthesizer
+ * Auto-mutes when Free4Talk DISPLAY_MODE === 'MINIMIZED'.
+ */
+window.SoundFX = class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.userMuted = false;
+    this.minimized = false;
+
+    const unlock = () => this.ensureCtx();
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock, { passive: true });
+  }
+
+  ensureCtx() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  isMuted() {
+    return this.userMuted || this.minimized;
+  }
+
+  setMinimized(flag) {
+    this.minimized = Boolean(flag);
+  }
+
+  toggleUserMute() {
+    this.userMuted = !this.userMuted;
+    return this.userMuted;
+  }
+
+  tone(freq, dur, type = 'sine', startOffset = 0, vol = 0.18, endFreq = null) {
+    if (this.isMuted()) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+    }
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  playClick() {
+    this.tone(540, 0.04, 'triangle', 0, 0.09, 720);
+  }
+
+  playCountdown(step) {
+    if (step > 0) {
+      this.tone(520, 0.11, 'sine', 0, 0.16);
+    } else {
+      this.tone(784, 0.18, 'triangle', 0, 0.22);
+      this.tone(1046.5, 0.22, 'triangle', 0.06, 0.2);
+    }
+  }
+
+  playHit(streak = 1) {
+    const base = Math.min(780, 520 + (streak - 1) * 35);
+    this.tone(base, 0.08, 'triangle', 0, 0.2);
+    this.tone(base * 1.33, 0.16, 'triangle', 0.06, 0.22);
+  }
+
+  playMiss() {
+    this.tone(185, 0.08, 'sawtooth', 0, 0.07, 138);
+  }
+
+  playBuzzer() {
+    this.tone(146, 0.38, 'sawtooth', 0, 0.22, 132);
+    this.tone(155, 0.38, 'square', 0, 0.13, 140);
+    this.tone(73, 0.42, 'sawtooth', 0.02, 0.13, 68);
+  }
+
+  playTick() {
+    this.tone(920, 0.04, 'square', 0, 0.08);
+  }
+
+  playRoundEnd() {
+    this.tone(440, 0.18, 'triangle', 0, 0.18);
+    this.tone(330, 0.26, 'triangle', 0.12, 0.18);
+  }
+
+  playVictory() {
+    const seq = [
+      [523.25, 0.13, 0],
+      [659.25, 0.13, 0.11],
+      [783.99, 0.13, 0.22],
+      [1046.5, 0.34, 0.33],
+      [783.99, 0.13, 0.54],
+      [1046.5, 0.5, 0.67],
+    ];
+    seq.forEach(([f, d, t]) => this.tone(f, d, 'triangle', t, 0.24));
+  }
+};
+
+</script>
+    <script>
+/* === awards.js === */
+/**
+ * BuzzWord Chaos - Unique Victory Titles, Streak Badges, SVG Art & Confetti
+ */
+window.AwardsEngine = (function () {
+  const SVG_ART = {
+    oscar: `<svg viewBox="0 0 120 120" width="88" height="88">
+      <circle cx="60" cy="60" r="54" fill="#fbbf24" opacity="0.18"/>
+      <path d="M44 96h32l-4-12H48l-4 12z" fill="#92400e"/>
+      <rect x="40" y="96" width="40" height="10" rx="3" fill="#78350f"/>
+      <path d="M52 84l2-34c-6-3-10-9-10-16 0-9 7-16 16-16s16 7 16 16c0 7-4 13-10 16l2 34H52z" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/>
+      <circle cx="55" cy="31" r="2.5" fill="#78350f"/><circle cx="65" cy="31" r="2.5" fill="#78350f"/>
+      <path d="M54 38q6 5 12 0" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <text x="20" y="28" font-size="16">✨</text><text x="86" y="34" font-size="16">🌟</text>
+    </svg>`,
+    brain: `<svg viewBox="0 0 120 120" width="88" height="88">
+      <circle cx="60" cy="60" r="54" fill="#ec4899" opacity="0.18"/>
+      <path d="M36 66c-8-2-12-10-10-18 2-7 8-11 14-11 2-8 10-14 20-14s18 6 20 14c6 0 12 4 14 11 2 8-2 16-10 18 2 7-3 15-11 16-4 5-10 7-13 7s-9-2-13-7c-8-1-13-9-11-16z" fill="#f472b6" stroke="#db2777" stroke-width="3"/>
+      <path d="M60 25v62M42 48q10 6 18 0M60 54q10 6 18 0" stroke="#9d174d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <text x="82" y="28" font-size="18">⚡</text><text x="20" y="30" font-size="16">💡</text>
+    </svg>`,
+    mic: `<svg viewBox="0 0 120 120" width="88" height="88">
+      <circle cx="60" cy="60" r="54" fill="#38bdf8" opacity="0.18"/>
+      <rect x="46" y="22" width="28" height="44" rx="14" fill="#e2e8f0" stroke="#38bdf8" stroke-width="3"/>
+      <path d="M36 54c0 14 11 24 24 24s24-10 24-24" stroke="#facc15" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <line x1="60" y1="78" x2="60" y2="98" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+      <line x1="44" y1="98" x2="76" y2="98" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+      <text x="82" y="34" font-size="18">🔥</text>
+    </svg>`,
+    crown: `<svg viewBox="0 0 120 120" width="88" height="88">
+      <circle cx="60" cy="60" r="54" fill="#a855f7" opacity="0.18"/>
+      <path d="M24 82L18 40l24 18 18-28 18 28 24-18-6 42H24z" fill="#facc15" stroke="#eab308" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="24" y="84" width="72" height="10" rx="4" fill="#eab308"/>
+      <circle cx="60" cy="30" r="5" fill="#ec4899"/>
+      <circle cx="18" cy="38" r="4" fill="#38bdf8"/>
+      <circle cx="102" cy="38" r="4" fill="#38bdf8"/>
+    </svg>`,
+    rocket: `<svg viewBox="0 0 120 120" width="88" height="88">
+      <circle cx="60" cy="60" r="54" fill="#22c55e" opacity="0.18"/>
+      <path d="M60 18c16 14 20 34 18 54H42c-2-20 2-40 18-54z" fill="#f8fafc" stroke="#38bdf8" stroke-width="3"/>
+      <circle cx="60" cy="46" r="8" fill="#38bdf8"/>
+      <path d="M42 58l-12 16h12zM78 58l12 16H78z" fill="#ef4444"/>
+      <path d="M50 72l10 26 10-26z" fill="#f97316"/>
+    </svg>`,
+  };
+
+  const STREAK_AWARDS = [
+    {
+      art: 'oscar',
+      kicker: 'STREAK AWARD',
+      title: 'Take This Oscar! 🏆',
+      desc: 'Best Explaining Performance of the Night!',
+    },
+    {
+      art: 'brain',
+      kicker: 'BIG BRAIN',
+      title: '1000 IQ Unlocked! 🧠',
+      desc: 'Sharp clues, zero hesitation.',
+    },
+    {
+      art: 'mic',
+      kicker: 'ON FIRE',
+      title: 'Mic Drop Legend! 🎤',
+      desc: 'That streak is unreal!',
+    },
+    {
+      art: 'rocket',
+      kicker: 'SPEED RUN',
+      title: 'Warp Speed! 🚀',
+      desc: 'Clearing words faster than anyone else.',
+    },
+    {
+      art: 'crown',
+      kicker: 'UNSTOPPABLE',
+      title: 'Word Boss! 👑',
+      desc: 'Not even the buzzer could stop that run.',
+    },
+  ];
+
+  const VICTORY_AWARDS = [
+    {
+      art: 'oscar',
+      tag: '🏆 MATCH CHAMPION',
+      title: 'Winner Winner Doggy Dinner! 🌭',
+      caption: 'Absolute victory! Give this champion the trophy.',
+    },
+    {
+      art: 'crown',
+      tag: '👑 SUPREME WINNER',
+      title: 'Take The Golden Crown!',
+      caption: 'Top scorer of the entire room—unmatched energy!',
+    },
+    {
+      art: 'brain',
+      tag: '🧠 BIGGEST BRAIN',
+      title: 'Winner Winner Chicken Dinner! 🏆',
+      caption: 'Master-class clues and lightning-fast guesses!',
+    },
+    {
+      art: 'rocket',
+      tag: '🚀 GRAND FINALE',
+      title: 'Out Of This World Victory!',
+      caption: 'Pure dominance from Round 1 to the final buzzer!',
+    },
+    {
+      art: 'mic',
+      tag: '🎤 MIC DROP',
+      title: 'Legend Of The Voice Room!',
+      caption: 'Everyone else is demanding a rematch right now!',
+    },
+  ];
+
+  let lastStreakIdx = -1;
+  let lastVictoryIdx = -1;
+
+  function pickRandom(list, lastIdx) {
+    let idx = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && idx === lastIdx) idx = (idx + 1) % list.length;
+    return { item: list[idx], idx };
+  }
+
+  function getRandomStreakAward() {
+    const { item, idx } = pickRandom(STREAK_AWARDS, lastStreakIdx);
+    lastStreakIdx = idx;
+    return { ...item, svg: SVG_ART[item.art] };
+  }
+
+  function getRandomVictoryAward() {
+    const { item, idx } = pickRandom(VICTORY_AWARDS, lastVictoryIdx);
+    lastVictoryIdx = idx;
+    return { ...item, svg: SVG_ART[item.art] };
+  }
+
+  function launchConfetti(durationMs = 2200) {
+    const canvas = document.getElementById('confetti-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#facc15', '#ec4899', '#38bdf8', '#22c55e', '#a855f7', '#fb7185'];
+    const pieces = Array.from({ length: 90 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 120,
+      w: 6 + Math.random() * 7,
+      h: 4 + Math.random() * 6,
+      vx: (Math.random() - 0.5) * 5,
+      vy: 3 + Math.random() * 5,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.25,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    }));
+
+    const endAt = performance.now() + durationMs;
+    function frame(now) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (now < endAt) requestAnimationFrame(frame);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  return {
+    getRandomStreakAward,
+    getRandomVictoryAward,
+    launchConfetti,
+  };
+})();
+
+</script>
+    <script>
+/* === words.js === */
+/**
+ * BuzzWord Chaos - 2,000+ Original Word Cards (Easy, Normal, Hard, Extreme)
+ * Format: "WORD|Category|f1,f2,f3,f4,f5"
+ */
+window.RAW_WORD_PACKS = {
+  easy: `
+PIZZA|Food|Cheese,Italian,Slice,Tomato,Delivery
+COFFEE|Drink|Morning,Caffeine,Hot,Beans,Cup
+BANANA|Food|Yellow,Fruit,Monkey,Peel,Sweet
+DOG|Animal|Puppy,Bark,Pet,Bone,Tail
+CAT|Animal|Meow,Kitten,Pet,Mouse,Purr
+SUN|Nature|Hot,Yellow,Sky,Day,Shine
+MOON|Nature|Night,Sky,Stars,Space,White
+RAIN|Nature|Water,Wet,Umbrella,Cloud,Drops
+SNOW|Nature|White,Cold,Winter,Ice,Ski
+BEACH|Travel|Sand,Ocean,Sun,Swim,Waves
+SCHOOL|Life|Teacher,Student,Class,Learn,Homework
+TEACHER|Job|School,Class,Student,Board,Learn
+DOCTOR|Job|Hospital,Sick,Medicine,Nurse,Health
+PHONE|Tech|Call,Text,Screen,App,Mobile
+LAPTOP|Tech|Computer,Keyboard,Screen,Work,Internet
+BED|Home|Sleep,Pillow,Blanket,Night,Dream
+CHAIR|Home|Sit,Table,Legs,Wood,Seat
+DOOR|Home|Open,Close,Key,Knock,Room
+WINDOW|Home|Glass,Look,Open,Curtain,Light
+CAR|Travel|Drive,Wheel,Road,Engine,Fast
+BUS|Travel|Stop,Ticket,Ride,Public,Driver
+TRAIN|Travel|Track,Station,Ticket,Rail,Fast
+PLANE|Travel|Fly,Sky,Airport,Wing,Pilot
+BIKE|Travel|Pedal,Two,Wheels,Ride,Helmet
+BOOK|Life|Read,Pages,Story,Library,Cover
+PEN|Life|Write,Ink,Paper,Blue,Draw
+APPLE|Food|Red,Fruit,Tree,Sweet,Crunch
+WATER|Drink|Drink,Clear,Bottle,Thirsty,Ocean
+MILK|Drink|White,Cow,Cereal,Glass,Dairy
+BREAD|Food|Toast,Sandwich,Bake,Flour,Butter
+EGG|Food|Breakfast,Chicken,White,Shell,Fry
+CAKE|Food|Birthday,Sweet,Candle,Chocolate,Frosting
+ICE CREAM|Food|Cold,Cone,Sweet,Vanilla,Melt
+BURGER|Food|Meat,Bun,Cheese,Fries,Fast
+FRIES|Food|Potato,Salt,Ketchup,Crispy,Burger
+SHOE|Clothes|Foot,Walk,Lace,Sneaker,Pair
+SHIRT|Clothes|Wear,Sleeve,Button,Top,Cotton
+HAT|Clothes|Head,Cap,Sun,Wear,Top
+GLASSES|Life|Eyes,See,Read,Frame,Lens
+WATCH|Life|Time,Wrist,Clock,Hour,Minute
+CLOCK|Home|Time,Tick,Hour,Wall,Alarm
+KEY|Home|Lock,Door,Open,Metal,Car
+MONEY|Life|Cash,Buy,Bank,Pay,Rich
+BANK|Life|Money,Save,Card,Loan,Vault
+SHOP|Life|Buy,Store,Sell,Cart,Pay
+MUSIC|Fun|Song,Listen,Dance,Sing,Beat
+DANCE|Fun|Music,Move,Party,Floor,Steps
+SONG|Fun|Sing,Music,Lyrics,Radio,Voice
+MOVIE|Fun|Film,Cinema,Actor,Popcorn,Screen
+GAME|Fun|Play,Win,Lose,Fun,Score
+BALL|Fun|Round,Kick,Throw,Bounce,Sport
+SOCCER|Sport|Goal,Kick,Ball,Field,Team
+TENNIS|Sport|Racket,Net,Ball,Court,Serve
+SWIM|Sport|Pool,Water,Ocean,Float,Fast
+RUN|Sport|Fast,Legs,Race,Jog,Shoes
+SLEEP|Life|Bed,Night,Dream,Tired,Snore
+DREAM|Life|Sleep,Night,Wish,Bed,Imagine
+SMILE|Life|Happy,Face,Teeth,Laugh,Joy
+LAUGH|Fun|Funny,Joke,Smile,Haha,Happy
+CRY|Life|Tears,Sad,Eyes,Baby,Sob
+BABY|Life|Small,Cry,Diaper,Crawl,Cute
+FRIEND|Life|Buddy,Best,Talk,Trust,Hangout
+FAMILY|Life|Mom,Dad,Home,Love,Sister
+MOM|Life|Mother,Parent,Family,Care,Love
+DAD|Life|Father,Parent,Family,Home,Strong
+HOUSE|Home|Home,Roof,Room,Live,Door
+TREE|Nature|Green,Leaves,Wood,Tall,Forest
+FLOWER|Nature|Rose,Smell,Garden,Petal,Pretty
+GRASS|Nature|Green,Lawn,Park,Cut,Yard
+BIRD|Animal|Fly,Wings,Feather,Sing,Nest
+FISH|Animal|Swim,Water,Ocean,Fins,Tank
+HORSE|Animal|Ride,Fast,Saddle,Farm,Gallop
+COW|Animal|Milk,Farm,Moo,Grass,Beef
+CHICKEN|Animal|Egg,Farm,Bird,Fry,Wings
+LION|Animal|King,Jungle,Roar,Mane,Wild
+TIGER|Animal|Stripes,Orange,Cat,Wild,Roar
+BEAR|Animal|Forest,Honey,Brown,Big,Sleep
+MONKEY|Animal|Banana,Tree,Climb,Tail,Jungle
+ELEPHANT|Animal|Trunk,Big,Gray,Ears,Memory
+SNAKE|Animal|Long,Hiss,No,Legs,Slither
+FROG|Animal|Jump,Green,Pond,Ribbit,Wet
+STAR|Nature|Night,Sky,Shine,Space,Bright
+CLOUD|Nature|Sky,White,Rain,Float,Fluffy
+WIND|Nature|Blow,Air,Breeze,Tree,Cold
+FIRE|Nature|Hot,Burn,Flame,Red,Smoke
+ICE|Nature|Cold,Water,Freeze,Cube,Melt
+SAND|Nature|Beach,Desert,Yellow,Castle,Hot
+ROCK|Nature|Hard,Stone,Heavy,Mountain,Throw
+MOUNTAIN|Nature|High,Climb,Peak,Snow,Hill
+RIVER|Nature|Water,Flow,Boat,Bridge,Long
+LAKE|Nature|Water,Fish,Boat,Calm,Swim
+OCEAN|Nature|Sea,Water,Waves,Blue,Big
+BOAT|Travel|Water,Sail,Ship,Lake,Float
+SHIP|Travel|Ocean,Big,Sail,Captain,Cruise
+PARK|Life|Grass,Bench,Walk,Play,Trees
+ZOO|Fun|Animals,Cage,Visit,Lion,Ticket
+FARM|Life|Animals,Cow,Barn,Grow,Tractor
+CITY|Travel|Buildings,Busy,Traffic,People,Tall
+TOWN|Travel|Small,City,Street,Shop,Live
+ROAD|Travel|Car,Drive,Street,Asphalt,Way
+BRIDGE|Travel|Cross,River,Road,Over,Connect
+HOTEL|Travel|Room,Sleep,Travel,Bed,Checkin
+AIRPORT|Travel|Plane,Fly,Ticket,Luggage,Gate
+TICKET|Travel|Pay,Entry,Movie,Plane,Seat
+CAMERA|Tech|Photo,Picture,Click,Lens,Flash
+PHOTO|Fun|Camera,Picture,Smile,Memory,Snap
+VIDEO|Tech|Watch,Camera,Screen,Play,Clip
+TV|Tech|Watch,Screen,Remote,Show,Channel
+RADIO|Tech|Music,Listen,Car,FM,News
+TABLE|Home|Eat,Wood,Four,Legs,Desk
+SOFA|Home|Sit,Living,Room,Soft,Couch
+LAMP|Home|Light,Bulb,Desk,Bright,Night
+MIRROR|Home|Look,Glass,Reflect,Face,Wall
+TOOTHBRUSH|Home|Teeth,Paste,Clean,Morning,Mouth
+SOAP|Home|Wash,Clean,Bubbles,Hands,Bath
+TOWEL|Home|Dry,Wet,Bath,Beach,Soft
+SHOWER|Home|Water,Wash,Clean,Hot,Morning
+BATH|Home|Tub,Water,Soap,Relax,Bubbles
+KITCHEN|Home|Cook,Food,Stove,Fridge,Eat
+FRIDGE|Home|Cold,Food,Kitchen,Door,Ice
+OVEN|Home|Bake,Hot,Cook,Cake,Kitchen
+SPOON|Home|Eat,Soup,Metal,Scoop,Fork
+FORK|Home|Eat,Prongs,Knife,Food,Plate
+KNIFE|Home|Cut,Sharp,Blade,Fork,Kitchen
+PLATE|Home|Eat,Food,Round,Dish,Dinner
+CUP|Home|Drink,Tea,Coffee,Mug,Handle
+BOTTLE|Home|Water,Drink,Cap,Plastic,Glass
+BAG|Life|Carry,Hold,Purse,Backpack,Put
+BOX|Life|Cardboard,Square,Open,Pack,Gift
+GIFT|Fun|Present,Birthday,Wrap,Box,Surprise
+PARTY|Fun|Celebrate,Music,Friends,Cake,Dance
+BIRTHDAY|Fun|Cake,Candle,Age,Party,Gift
+HOLIDAY|Travel|Vacation,Break,Trip,Celebrate,Day
+SUMMER|Nature|Hot,Sun,Beach,Vacation,Warm
+WINTER|Nature|Cold,Snow,Coat,Ice,December
+SPRING|Nature|Flowers,Rain,Warm,Green,March
+FALL|Nature|Leaves,Autumn,Orange,Cool,October
+MORNING|Life|Wake,Sun,Breakfast,Early,Coffee
+NIGHT|Life|Dark,Sleep,Moon,Stars,Bed
+BREAKFAST|Food|Morning,Eggs,Toast,Eat,Coffee
+LUNCH|Food|Noon,Eat,Sandwich,Break,Work
+DINNER|Food|Evening,Eat,Family,Food,Plate
+SUGAR|Food|Sweet,White,Tea,Cake,Candy
+SALT|Food|Salty,White,Pepper,Food,Ocean
+PEPPER|Food|Spice,Black,Salt,Sneeze,Hot
+BUTTER|Food|Bread,Yellow,Melt,Toast,Cream
+CHEESE|Food|Yellow,Mouse,Pizza,Milk,Melt
+RICE|Food|White,Asian,Grain,Bowl,Cook
+PASTA|Food|Italian,Noodles,Sauce,Boil,Spaghetti
+SOUP|Food|Hot,Bowl,Spoon,Liquid,Warm
+SALAD|Food|Green,Healthy,Lettuce,Bowl,Vegetables
+MEAT|Food|Steak,Beef,Animal,Cook,Protein
+CHOCOLATE|Food|Sweet,Brown,Candy,Cake,Cocoa
+CANDY|Food|Sweet,Sugar,Kids,Wrapper,Treat
+COOKIE|Food|Sweet,Bake,Chocolate,Chip,Milk
+JUICE|Drink|Fruit,Orange,Drink,Sweet,Glass
+TEA|Drink|Hot,Leaf,Cup,British,Green
+SODA|Drink|Fizz,Sweet,Can,Cola,Bubbles
+BEER|Drink|Alcohol,Pub,Cold,Bar,Foam
+WINE|Drink|Grape,Red,White,Glass,Bottle
+COAT|Clothes|Winter,Warm,Wear,Jacket,Cold
+JACKET|Clothes|Wear,Zip,Coat,Warm,Sleeve
+PANTS|Clothes|Legs,Wear,Jeans,Pocket,Belt
+JEANS|Clothes|Blue,Denim,Pants,Wear,Casual
+DRESS|Clothes|Wear,Woman,Skirt,Party,Long
+SOCKS|Clothes|Feet,Shoes,Pair,Warm,Cotton
+BELT|Clothes|Waist,Pants,Leather,Buckle,Hold
+GLOVES|Clothes|Hands,Cold,Winter,Fingers,Warm
+RING|Life|Finger,Gold,Wedding,Round,Jewelry
+GOLD|Life|Yellow,Rich,Metal,Ring,Expensive
+SILVER|Life|Gray,Metal,Medal,Second,Shiny
+RED|Color|Color,Blood,Apple,Stop,Heart
+BLUE|Color|Color,Sky,Ocean,Jeans,Sad
+GREEN|Color|Color,Grass,Tree,Go,Leaf
+YELLOW|Color|Color,Sun,Banana,Lemon,Bright
+BLACK|Color|Color,Dark,Night,Cat,White
+WHITE|Color|Color,Snow,Milk,Cloud,Clean
+ORANGE|Color|Color,Fruit,Carrot,Juice,Pumpkin
+PINK|Color|Color,Light,Red,Flower,Sweet
+PURPLE|Color|Color,Grape,Royal,Violet,Dark
+BROWN|Color|Color,Wood,Chocolate,Bear,Dirt
+HEART|Body|Love,Beat,Red,Chest,Blood
+BRAIN|Body|Think,Head,Smart,Mind,Inside
+HAND|Body|Fingers,Hold,Wave,Palm,Five
+FOOT|Body|Shoe,Walk,Toes,Leg,Kick
+EYE|Body|See,Look,Blink,Color,Face
+EAR|Body|Hear,Sound,Listen,Head,Music
+NOSE|Body|Smell,Face,Breathe,Sneeze,Middle
+MOUTH|Body|Talk,Eat,Lips,Teeth,Smile
+HAIR|Body|Head,Cut,Brush,Long,Short
+TOOTH|Body|White,Mouth,Brush,Bite,Dentist
+KNEE|Body|Leg,Bend,Joint,Kick,Hurt
+BACK|Body|Spine,Behind,Carry,Ache,Turn
+NECK|Body|Head,Throat,Scarf,Giraffe,Long
+FACE|Body|Eyes,Nose,Mouth,Smile,Head
+SMILE|Body|Happy,Mouth,Face,Teeth,Cheer
+ANGER|Life|Mad,Red,Yell,Fury,Upset
+FEAR|Life|Scared,Ghost,Dark,Run,Afraid
+LOVE|Life|Heart,Like,Care,Kiss,Romance
+HOPE|Life|Wish,Future,Dream,Believe,Good
+LUCK|Fun|Clover,Win,Chance,Fortune,Good
+WORK|Life|Job,Office,Money,Boss,Busy
+BOSS|Job|Work,Manager,Office,Leader,Pay
+OFFICE|Job|Desk,Work,Computer,Boss,Building
+EMAIL|Tech|Send,Inbox,Message,Internet,Work
+LETTER|Life|Mail,Write,Paper,Envelope,Stamp
+STAMP|Life|Mail,Letter,Post,Stick,Price
+GHOST|Fun|Scary,White,Boo,Halloween,Dead
+MONSTER|Fun|Scary,Big,Bed,Movie,Ugly
+DRAGON|Fun|Fire,Fly,Wings,Myth,Scale
+KING|Life|Crown,Royal,Queen,Castle,Rule
+QUEEN|Life|Crown,Royal,King,Castle,Chess
+CASTLE|Travel|King,Stone,Old,Princess,Tower
+SWORD|Fun|Sharp,Fight,Knight,Blade,Metal
+SHIELD|Fun|Protect,Knight,Block,Round,Armor
+ARROW|Fun|Bow,Point,Shoot,Target,Direction
+MAP|Travel|Find,Lost,Paper,World,GPS
+COMPASS|Travel|North,Direction,Lost,Map,Needle
+TENT|Travel|Camp,Sleep,Outdoors,Forest,Poles
+CAMP|Travel|Tent,Fire,Forest,Sleep,Outdoors
+FIREWORK|Fun|Sky,Boom,Light,New,Year
+CANDLE|Home|Wax,Light,Flame,Birthday,Smell
+MATCH|Home|Fire,Light,Stick,Strike,Burn
+FLASHLIGHT|Tech|Dark,Light,Battery,Beam,Night
+BATTERY|Tech|Power,Charge,Dead,Remote,Energy
+PLUG|Tech|Wall,Electric,Socket,Cord,Power
+WIRE|Tech|Cable,Metal,Electric,Connect,Thin
+GLASS|Home|Drink,Window,Break,Clear,Water
+WOOD|Nature|Tree,Table,Hard,Forest,Burn
+PAPER|Life|Write,Tree,Book,Sheet,White
+SCISSORS|Home|Cut,Paper,Sharp,Two,Blades
+GLUE|Home|Stick,Paper,Paste,White,Fix
+TAPE|Home|Stick,Roll,Clear,Fix,Wrap
+ROPE|Life|Tie,Knot,Pull,Climb,Thick
+CHAIN|Life|Metal,Link,Lock,Bike,Heavy
+LOCK|Home|Key,Door,Safe,Close,Secure
+BELL|Life|Ring,Sound,School,Door,Ding
+HORN|Life|Car,Beep,Loud,Cow,Blow
+DRUM|Fun|Beat,Music,Stick,Loud,Band
+GUITAR|Fun|Strings,Play,Music,Rock,Acoustic
+PIANO|Fun|Keys,Black,White,Music,Play
+VIOLIN|Fun|Bow,Strings,Classical,Chin,Music
+PAINT|Fun|Color,Brush,Art,Wall,Canvas
+BRUSH|Fun|Paint,Hair,Teeth,Clean,Bristle
+DRAW|Fun|Pencil,Paper,Art,Sketch,Picture
+PENCIL|Life|Write,Wood,Eraser,Lead,Draw
+ERASER|Life|Rub,Mistake,Pencil,Pink,Remove
+RULER|Life|Measure,Straight,Inch,Centimeter,School
+CALENDAR|Life|Days,Month,Year,Date,Week
+WEEK|Life|Seven,Days,Monday,Sunday,Time
+MONTH|Life|Thirty,Days,Year,Calendar,Twelve
+YEAR|Life|Twelve,Months,Days,Birthday,New
+TODAY|Life|Now,Day,Present,Time,Current
+TOMORROW|Life|Future,Next,Day,After,Wait
+YESTERDAY|Life|Past,Day,Before,Ago,Memory
+SPRING|Nature|Season,Flowers,Warm,Rain,New
+DESERT|Nature|Sand,Hot,Dry,Camel,Cactus
+JUNGLE|Nature|Trees,Wild,Monkey,Rain,Green
+FOREST|Nature|Trees,Woods,Bear,Green,Nature
+ISLAND|Travel|Water,Surround,Beach,Tropical,Boat
+VOLCANO|Nature|Lava,Hot,Erupt,Mountain,Ash
+EARTHQUAKE|Nature|Shake,Ground,Damage,Richter,Disaster
+STORM|Nature|Rain,Thunder,Lightning,Wind,Dark
+THUNDER|Nature|Loud,Storm,Lightning,Boom,Sky
+LIGHTNING|Nature|Flash,Sky,Storm,Electric,Bolt
+RAINBOW|Nature|Colors,Sky,Rain,Sun,Arc
+PLANET|Space|Earth,Mars,Round,Space,Orbit
+SPACE|Space|Stars,Moon,Rocket,Astronaut,Dark
+ROCKET|Space|Fly,Space,Fast,Launch,Moon
+ASTRONAUT|Space|Space,Suit,Moon,NASA,Float
+ALIEN|Space|Space,Green,UFO,Planet,Strange
+ROBOT|Tech|Metal,Machine,AI,Beep,Human
+CARROT|Food|Orange,Vegetable,Rabbit,Eat,Crunch
+POTATO|Food|Fries,Chips,Mash,Brown,Earth
+TOMATO|Food|Red,Pizza,Ketchup,Salad,Round
+ONION|Food|Cry,Cut,Layers,White,Smell
+GARLIC|Food|Smell,Vampire,White,Cook,Clove
+LEMON|Food|Yellow,Sour,Juice,Fruit,Tea
+ORANGE|Food|Fruit,Juice,Peel,Round,Vitamin
+GRAPE|Food|Purple,Wine,Small,Bunch,Fruit
+STRAWBERRY|Food|Red,Sweet,Seeds,Jam,Berry
+WATERMELON|Food|Green,Red,Summer,Seeds,Big
+PINEAPPLE|Food|Yellow,Spiky,Tropical,Sweet,Pizza
+PEACH|Food|Soft,Fuzzy,Fruit,Pink,Sweet
+CHERRY|Food|Red,Small,Cake,Pit,Pair
+PEANUT|Food|Butter,Nut,Allergy,Shell,Snack
+POPCORN|Food|Movie,Butter,White,Corn,Snack
+PILLOW|Home|Sleep,Soft,Head,Bed,Case
+BLANKET|Home|Warm,Bed,Sleep,Cover,Soft
+CARPET|Home|Floor,Rug,Soft,Vacuum,Room
+STAIRS|Home|Steps,Up,Down,Climb,Floor
+ROOF|Home|Top,House,Rain,Shingles,High
+WALL|Home|Room,Paint,Brick,Hang,Four
+FLOOR|Home|Walk,Down,Ground,Sweep,Tile
+GARDEN|Home|Flowers,Grow,Yard,Plants,Water
+POOL|Fun|Swim,Water,Blue,Summer,Dive
+BENCH|Life|Sit,Park,Wood,Rest,Long
+BRIDGE|Travel|River,Cross,Road,Span,Over
+STATUE|Travel|Stone,Art,Park,Stand,Person
+MUSEUM|Travel|Art,Old,History,Visit,Quiet
+LIBRARY|Life|Books,Quiet,Read,Borrow,Card
+HOSPITAL|Life|Doctor,Sick,Nurse,Bed,Emergency
+POLICE|Job|Cop,Law,Siren,Arrest,Badge
+FIREFIGHTER|Job|Hose,Truck,Flame,Rescue,Red
+CHEF|Job|Cook,Kitchen,Hat,Food,Restaurant
+WAITER|Job|Restaurant,Serve,Menu,Tip,Food
+PILOT|Job|Fly,Plane,Cockpit,Sky,Captain
+DRIVER|Job|Car,Bus,Wheel,Road,License
+SINGER|Job|Song,Voice,Mic,Stage,Music
+ACTOR|Job|Movie,Stage,Play,Role,Famous
+ARTIST|Job|Paint,Draw,Studio,Brush,Create
+WRITER|Job|Book,Author,Pen,Story,Words
+FARMER|Job|Grow,Crops,Cow,Tractor,Land
+BAKER|Job|Bread,Cake,Oven,Flour,Morning
+DENTIST|Job|Teeth,Drill,Mouth,Check,Clean
+NURSE|Job|Hospital,Doctor,Care,Shot,Help
+SOLDIER|Job|Army,Uniform,Fight,War,Country
+JUDGE|Job|Court,Law,Gavel,Guilty,Robe
+LAWYER|Job|Court,Law,Case,Defend,Sue
+CLOWN|Fun|Circus,Red,Nose,Funny,Makeup
+MAGICIAN|Fun|Trick,Hat,Rabbit,Wand,Disappear
+PIRATE|Fun|Ship,Eye,Patch,Treasure,Sea
+NINJA|Fun|Black,Stealth,Sword,Japan,Silent
+KNIGHT|Fun|Armor,Sword,Horse,Castle,Brave
+PRINCESS|Fun|Crown,Castle,Royal,Dress,Queen
+WIZARD|Fun|Magic,Wand,Hat,Spell,Beard
+WITCH|Fun|Broom,Hat,Magic,Halloween,Potion
+VAMPIRE|Fun|Blood,Night,Bat,Garlic,Teeth
+ZOMBIE|Fun|Dead,Brain,Walk,Slow,Scary
+SUPERHERO|Fun|Cape,Power,Save,Fly,Mask
+MONKEY|Animal|Climb,Banana,Zoo,Tail,Smart
+DUCK|Animal|Quack,Pond,Water,Feathers,Yellow
+CHICK|Animal|Yellow,Small,Egg,Peep,Bird
+SHEEP|Animal|Wool,White,Baa,Farm,Flock
+GOAT|Animal|Horns,Beard,Farm,Climb,Milk
+PIG|Animal|Pink,Mud,Oink,Bacon,Farm
+RABBIT|Animal|Ears,Hop,Carrot,Soft,Bunny
+MOUSE|Animal|Small,Cheese,Tail,Cat,Squeak
+RAT|Animal|Sewer,Tail,Mouse,Big,Pest
+BAT|Animal|Night,Fly,Cave,Wings,Blind
+OWL|Animal|Night,Hoot,Wise,Eyes,Tree
+EAGLE|Animal|Fly,Bird,Sharp,Sky,America
+PENGUIN|Animal|Ice,Black,White,Swim,Cold
+WHALE|Animal|Ocean,Big,Blue,Water,Spout
+SHARK|Animal|Teeth,Ocean,Fin,Scary,Swim
+DOLPHIN|Animal|Smart,Ocean,Jump,Swim,Friendly
+OCTOPUS|Animal|Eight,Arms,Ocean,Ink,Sea
+CRAB|Animal|Claws,Beach,Sideways,Red,Shell
+TURTLE|Animal|Shell,Slow,Green,Water,Walk
+SPIDER|Animal|Eight,Legs,Web,Scary,Bug
+ANT|Animal|Small,Bug,Picnic,Strong,Colony
+BEE|Animal|Honey,Sting,Yellow,Buzz,Flower
+BUTTERFLY|Animal|Wings,Colorful,Caterpillar,Fly,Pretty
+MOSQUITO|Animal|Bite,Itch,Blood,Buzz,Summer
+FLY|Animal|Buzz,Wings,Bug,Swat,Annoying
+WORM|Animal|Dirt,Long,Fish,Bait,Rain
+SNAIL|Animal|Slow,Shell,Slime,Garden,Small
+LION|Animal|Mane,Roar,Africa,Pride,King
+ZEBRA|Animal|Stripes,Black,White,Horse,Africa
+GIRAFFE|Animal|Tall,Neck,Spots,Leaves,Africa
+KANGAROO|Animal|Jump,Pouch,Australia,Kick,Tail
+PANDA|Animal|Bamboo,Black,White,China,Bear
+KOALA|Animal|Tree,Australia,Sleep,Cute,Gray
+CAMEL|Animal|Desert,Hump,Sand,Water,Ride
+FOX|Animal|Red,Clever,Tail,Forest,Orange
+WOLF|Animal|Howl,Pack,Moon,Dog,Wild
+DEER|Animal|Antlers,Forest,Run,Bambi,Brown
+SQUIRREL|Animal|Nut,Tail,Tree,Park,Acorn
+HAMSTER|Animal|Wheel,Cage,Pet,Small,Cheeks
+GUINEA PIG|Animal|Pet,Squeak,Small,Cage,Fur
+PARROT|Animal|Talk,Colorful,Bird,Pirate,Repeat
+SWAN|Animal|White,Graceful,Lake,Neck,Bird
+PEACOCK|Animal|Feathers,Colorful,Fan,Bird,Proud
+BEEF|Food|Cow,Steak,Burger,Meat,Grill
+PORK|Food|Pig,Bacon,Ham,Meat,Chop
+BACON|Food|Breakfast,Crispy,Pig,Eggs,Strip
+SAUSAGE|Food|Meat,Grill,Hotdog,Breakfast,Link
+HOTDOG|Food|Bun,Mustard,Sausage,Baseball,Grill
+SANDWICH|Food|Bread,Lunch,Ham,Cheese,Slice
+TOAST|Food|Bread,Morning,Butter,Jam,Warm
+PANCAKE|Food|Syrup,Breakfast,Flat,Stack,Butter
+WAFFLE|Food|Square,Syrup,Breakfast,Crispy,Iron
+CEREAL|Food|Milk,Bowl,Morning,Crunch,Box
+OATMEAL|Food|Hot,Bowl,Healthy,Morning,Spoon
+YOGURT|Food|Creamy,Spoon,Fruit,Dairy,Cold
+HONEY|Food|Bee,Sweet,Yellow,Bear,Tea
+JAM|Food|Fruit,Bread,Sweet,Jar,Toast
+PEANUT BUTTER|Food|Sandwich,Sticky,Nut,Brown,Jelly
+KETCHUP|Food|Red,Tomato,Fries,Bottle,Burger
+MUSTARD|Food|Yellow,Hotdog,Sauce,Tangy,Seed
+MAYO|Food|White,Sandwich,Egg,Creamy,Salad
+SAUCE|Food|Pasta,Dip,Liquid,Tomato,Flavor
+NOODLES|Food|Soup,Long,Asian,Pasta,Slurp
+SPAGHETTI|Food|Long,Italian,Meatball,Sauce,Fork
+TACOS|Food|Mexican,Shell,Meat,Tuesday,Salsa
+BURRITO|Food|Wrap,Mexican,Beans,Rice,Big
+SUSHI|Food|Fish,Rice,Japan,Roll,Chopsticks
+CURRY|Food|Spicy,Indian,Rice,Sauce,Yellow
+STEAK|Food|Beef,Grill,Knife,Rare,Dinner
+CHIPS|Food|Crispy,Potato,Bag,Salt,Snack
+PRETZEL|Food|Twist,Salt,Baked,Snack,Knot
+DONUT|Food|Hole,Sweet,Glaze,Coffee,Round
+MUFFIN|Food|Bake,Blueberry,Cupcake,Morning,Sweet
+PIE|Food|Crust,Apple,Bake,Slice,Sweet
+PUDDING|Food|Soft,Dessert,Chocolate,Spoon,Cup
+JELLO|Food|Wiggle,Sweet,Red,Dessert,Cold
+GUM|Food|Chew,Bubble,Mint,Sticky,Mouth
+MINT|Food|Fresh,Green,Breath,Candy,Cool
+LEMONADE|Drink|Yellow,Summer,Sweet,Sour,Stand
+SMOOTHIE|Drink|Fruit,Blend,Cold,Healthy,Straw
+MILKSHAKE|Drink|Ice,Cream,Thick,Straw,Sweet
+HOT COCOA|Drink|Winter,Chocolate,Warm,Marshmallow,Mug
+COFFEE SHOP|Life|Cafe,Latte,Wifi,Cup,Sit
+RESTAURANT|Life|Eat,Menu,Waiter,Dinner,Table
+BAKERY|Life|Bread,Cake,Smell,Oven,Sweet
+SUPERMARKET|Life|Shop,Cart,Food,Aisle,Checkout
+PHARMACY|Life|Medicine,Pills,Sick,Store,Prescription
+GYM|Sport|Workout,Weights,Sweat,Exercise,Fit
+STADIUM|Sport|Game,Crowd,Seats,Team,Field
+BASKETBALL|Sport|Hoop,Dribble,Tall,Orange,Court
+BASEBALL|Sport|Bat,Home,Run,Pitch,Glove
+FOOTBALL|Sport|Touchdown,Helmet,Tackle,Field,Ball
+GOLF|Sport|Hole,Club,Green,Quiet,Small
+HOCKEY|Sport|Ice,Puck,Stick,Goal,Cold
+BOXING|Sport|Gloves,Ring,Punch,Fight,Round
+WRESTLING|Sport|Mat,Pin,Hold,Match,Strong
+CYCLING|Sport|Bike,Helmet,Race,Pedal,Tour
+SKATING|Sport|Ice,Wheels,Blade,Fall,Spin
+SKIING|Sport|Snow,Mountain,Cold,Sticks,Fast
+SURFING|Sport|Wave,Board,Ocean,Stand,Beach
+BOWLING|Sport|Pins,Strike,Heavy,Alley,Shoes
+CHESS|Fun|King,Queen,Board,Checkmate,Strategy
+CARDS|Fun|Deck,Ace,Poker,Shuffle,Play
+DICE|Fun|Six,Roll,Dots,Luck,Board
+PUZZLE|Fun|Pieces,Fit,Box,Solve,Picture
+TOY|Fun|Kids,Play,Gift,Store,Plastic
+DOLL|Fun|Toy,Girl,House,Hair,Play
+KITE|Fun|Wind,String,Fly,Sky,Park
+BALLOON|Fun|Air,Pop,Party,Float,String
+CLOWN|Fun|Funny,Shoes,Big,Circus,Juggle
+CIRCUS|Fun|Tent,Acrobat,Animals,Clown,Show
+THEATER|Fun|Stage,Play,Seats,Curtain,Act
+CONCERT|Fun|Music,Live,Band,Crowd,Stage
+DANCE FLOOR|Fun|Party,DJ,Lights,Move,Club
+BIRTHDAY CAKE|Food|Candles,Wish,Blow,Frosting,Party
+CANDLELIGHT|Home|Dinner,Romantic,Dark,Flame,Glow
+FIREPLACE|Home|Warm,Wood,Winter,Chimney,Cozy
+CHIMNEY|Home|Smoke,Santa,Roof,Brick,Fire
+GARAGE|Home|Car,Door,Tools,Park,House
+BASEMENT|Home|Downstairs,Dark,Storage,House,Under
+ATTIC|Home|Upstairs,Roof,Old,Boxes,Dust
+BALCONY|Home|Outside,Apartment,View,Rail,Air
+ELEVATOR|Life|Up,Down,Button,Floor,Building
+ESCALATOR|Life|Stairs,Move,Mall,Step,Up
+SUBWAY|Travel|Underground,Train,City,Ticket,Fast
+TAXI|Travel|Yellow,Cab,Ride,Pay,Driver
+TRAFFIC|Travel|Cars,Slow,Red,Light,Jam
+HIGHWAY|Travel|Fast,Cars,Road,Exit,Lane
+GAS STATION|Travel|Fuel,Car,Pump,Pay,Stop
+PARKING|Travel|Car,Spot,Ticket,Lot,Garage
+LUGGAGE|Travel|Suitcase,Trip,Pack,Airport,Wheels
+PASSPORT|Travel|Country,Travel,Photo,Stamp,Airport
+SUITCASE|Travel|Clothes,Pack,Travel,Handle,Zip
+CAMERA|Tech|Lens,Take,Picture,Selfie,Zoom
+SELFIE|Fun|Phone,Camera,Face,Smile,Arm
+TEXT|Tech|Message,Phone,Type,Send,SMS
+CALL|Tech|Phone,Ring,Talk,Answer,Voice
+CHARGER|Tech|Battery,Plug,Cable,Phone,Power
+HEADPHONES|Tech|Music,Ears,Listen,Sound,Wire
+SPEAKER|Tech|Loud,Music,Sound,Bluetooth,Play
+MICROPHONE|Tech|Talk,Sing,Voice,Stage,Record
+KEYBOARD|Tech|Type,Letters,Computer,Keys,Space
+MOUSE|Tech|Click,Computer,Cursor,Scroll,Pad
+SCREEN|Tech|Monitor,TV,Phone,Touch,Glass
+PRINTER|Tech|Paper,Ink,Copy,Office,Print
+TABLET|Tech|Screen,Touch,iPad,App,Flat
+REMOTE|Tech|TV,Buttons,Channel,Battery,Couch
+CLOCK|Home|Time,Alarm,Hands,Minute,Wall
+ALARM|Home|Wake,Morning,Loud,Ring,Clock
+SUNRISE|Nature|Morning,East,Sky,Early,Sun
+SUNSET|Nature|Evening,West,Orange,Pretty,Sky
+MIDNIGHT|Life|Twelve,Dark,Night,Late,Clock
+NOON|Life|Twelve,Lunch,Day,Sun,Middle
+MORNING|Life|Coffee,Wake,Breakfast,AM,Early
+WEEKEND|Life|Saturday,Sunday,Relax,No,Work
+MONDAY|Life|Week,First,Work,Day,Hate
+FRIDAY|Life|Weekend,Last,Work,Happy,Night
+SATURDAY|Life|Weekend,Sleep,Fun,Day,Free
+SUNDAY|Life|Weekend,Rest,Monday,Tomorrow,Church
+JANUARY|Life|First,Month,New,Year,Winter
+DECEMBER|Life|Last,Month,Cold,Holiday,Winter
+OCTOBER|Life|Halloween,Fall,Pumpkin,Month,Ten
+JULY|Life|Summer,Hot,Month,Seven,Vacation
+AUGUST|Life|Summer,Hot,Month,Eight,Beach
+`,
+  normal: `
+AIRPLANE|Travel|Fly,Wings,Pilot,Seatbelt,Turbulence
+AMBULANCE|Life|Emergency,Siren,Hospital,Paramedic,Red
+ANCHOR|Travel|Ship,Heavy,Ocean,Drop,Metal
+ANTENNA|Tech|Signal,TV,Radio,Roof,Receive
+APARTMENT|Home|Rent,Building,Floor,Neighbor,Room
+AQUARIUM|Fun|Fish,Glass,Tank,Water,Shark
+ARCADE|Fun|Games,Coins,Retro,Joystick,Tickets
+ARCHITECT|Job|Design,Building,Blueprint,Draw,House
+ASTRONOMY|Space|Stars,Telescope,Planets,Space,Study
+AUCTION|Life|Bid,Sell,Hammer,Highest,Price
+AUDIENCE|Fun|Crowd,Watch,Clap,Show,Theater
+AUTHOR|Job|Write,Book,Story,Publish,Novel
+AVALANCHE|Nature|Snow,Mountain,Slide,Dangerous,Fast
+AVOCADO|Food|Green,Guacamole,Toast,Pit,Creamy
+BACKPACK|Life|Bag,School,Shoulders,Zipper,Travel
+BADMINTON|Sport|Shuttlecock,Racket,Net,Feather,Court
+BAGGAGE|Travel|Airport,Claim,Suitcase,Weight,Lost
+BALLET|Fun|Dance,Tutu,Toes,Stage,Graceful
+BALLOON|Fun|Helium,Float,Pop,Birthday,Party
+BAMBOO|Nature|Panda,Green,Wood,Tall,Asia
+BANDAGE|Life|Cut,Blood,Heal,Wrap,First-aid
+BARBECUE|Food|Grill,Smoke,Summer,Meat,Charcoal
+BARBER|Job|Haircut,Scissors,Shave,Chair,Shop
+BARGAIN|Life|Cheap,Deal,Discount,Shop,Price
+BARREL|Life|Wood,Wine,Oil,Round,Roll
+BASEBALL|Sport|Diamond,Pitcher,Home,Bat,Inning
+BASKET|Home|Carry,Wicker,Laundry,Picnic,Hold
+BATHTUB|Home|Water,Soak,Bubbles,Soap,Drain
+BATTERY|Tech|Charge,Volt,Dead,Lithium,Power
+BEARD|Body|Face,Hair,Shave,Chin,Mustache
+BEAVER|Animal|Dam,Wood,Teeth,Tail,River
+BEEHIVE|Animal|Bees,Honey,Buzz,Sting,Wax
+BEGGAR|Life|Money,Street,Ask,Poor,Cup
+BELLBOY|Job|Hotel,Luggage,Tip,Lobby,Carry
+BENCHMARK|Tech|Test,Score,Compare,Standard,Speed
+BINOCULARS|Tech|Zoom,Eyes,Birds,Far,Lenses
+BIOLOGY|Science|Life,Cells,Plants,Animals,Study
+BISCUIT|Food|Bake,Cookie,Tea,Butter,British
+BLENDER|Home|Smoothie,Mix,Kitchen,Spin,Blade
+BLIZZARD|Nature|Snow,Storm,Wind,Cold,Whiteout
+BLOGGER|Tech|Write,Internet,Post,Website,Read
+BLUEPRINT|Job|Plan,Building,Blue,Design,Architect
+BOARDGAME|Fun|Dice,Pieces,Table,Turn,Friends
+BONFIRE|Nature|Fire,Beach,Night,Wood,Camp
+BOOKMARK|Life|Page,Read,Save,Ribbon,Book
+BOOMERANG|Fun|Throw,Return,Australia,Curved,Wood
+BOOTS|Clothes|Shoes,Leather,Rain,Winter,Heel
+BORDER|Travel|Country,Line,Cross,Passport,Map
+BOULDER|Nature|Rock,Huge,Heavy,Mountain,Roll
+BOUQUET|Nature|Flowers,Wedding,Smell,Hold,Ribbon
+BOWTIE|Clothes|Neck,Suit,Tuxedo,Formal,Knot
+BRACELET|Clothes|Wrist,Jewelry,Gold,Wear,Beads
+BRAINWAVE|Life|Idea,Smart,Think,Sudden,Flash
+BRAKES|Travel|Stop,Car,Pedal,Slow,Bike
+BRAND|Life|Logo,Company,Name,Product,Famous
+BRIDE|Life|Wedding,White,Dress,Groom,Ring
+BROCCOLI|Food|Green,Vegetable,Tree,Healthy,Steam
+BROOM|Home|Sweep,Floor,Witch,Dust,Bristles
+BROWNIE|Food|Chocolate,Square,Bake,Sweet,Fudge
+BRUISE|Body|Purple,Hit,Skin,Hurt,Blue
+BUBBLE|Fun|Soap,Pop,Round,Air,Float
+BUCKET|Home|Water,Handle,Sand,Mop,Plastic
+BUFFET|Food|All-you-can-eat,Plate,Restaurant,Line,Food
+BUGGY|Travel|Baby,Stroller,Sand,Cart,Wheels
+BULLET|Life|Gun,Fast,Metal,Shoot,Lead
+BUNGEE|Sport|Jump,Cord,Bridge,Fall,Extreme
+BURGLAR|Life|Steal,House,Mask,Night,Crime
+BUTCHER|Job|Meat,Cut,Shop,Knife,Beef
+CABIN|Travel|Woods,Wood,Lake,Small,Stay
+CACTUS|Nature|Desert,Spikes,Green,Water,Prickly
+CAFETERIA|Life|School,Tray,Lunch,Line,Food
+CALCULATOR|Tech|Math,Numbers,Add,Buttons,Screen
+CALENDAR|Life|Schedule,Date,Month,Plan,Year
+CAMCORDER|Tech|Video,Film,Record,Tape,Lens
+CAMOUFLAGE|Life|Hide,Army,Green,Blend,Pattern
+CAMPFIRE|Nature|Wood,Smoke,Marshmallow,Night,Tent
+CANAL|Travel|Water,Boat,Venice,Narrow,City
+CANYON|Nature|Deep,Rock,Grand,Valley,River
+CAPTAIN|Job|Ship,Team,Leader,Plane,Pirate
+CARAVAN|Travel|Desert,Camels,Trailer,Travel,Group
+CARDBOARD|Life|Box,Brown,Recycle,Pack,Paper
+CARNIVAL|Fun|Rides,Games,Cotton,Candy,Parade
+CARPENTER|Job|Wood,Hammer,Nails,Build,Saw
+CARROT|Food|Orange,Bunny,Soup,Salad,Root
+CARTOON|Fun|Animated,Kids,TV,Draw,Funny
+CASCADE|Nature|Waterfall,Flow,Drop,Steps,Water
+CASHIER|Job|Register,Pay,Money,Store,Receipt
+CASINO|Fun|Gambling,Cards,Dice,Slots,Vegas
+CASSEROLE|Food|Bake,Dish,Oven,Cheese,Dinner
+CATALOG|Life|Book,Shop,List,Pages,Order
+CATERPILLAR|Animal|Butterfly,Crawl,Green,Leaf,Cocoon
+CATHEDRAL|Travel|Church,Big,Old,Stained,Glass
+CAVERN|Nature|Cave,Dark,Underground,Bat,Echo
+CELEBRITY|Fun|Famous,Actor,Paparazzi,Star,Red
+CELLAR|Home|Wine,Underground,Basement,Dark,Cold
+CEMENT|Life|Concrete,Sidewalk,Hard,Gray,Mix
+CEMETERY|Life|Grave,Ghost,Quiet,Stone,Dead
+CENSUS|Life|Count,People,Population,Survey,Government
+CENTURY|Life|Hundred,Years,Time,History,Era
+CEREMONY|Life|Wedding,Award,Formal,Speech,Event
+CERTIFICATE|Life|Paper,Award,Pass,Name,Official
+CHAINSAW|Life|Cut,Tree,Loud,Blade,Wood
+CHALK|Life|Board,White,School,Dust,Draw
+CHAMPION|Sport|Winner,First,Trophy,Best,Medal
+CHANDELIER|Home|Light,Ceiling,Crystal,Fancy,Hang
+CHANNEL|Tech|TV,YouTube,Remote,Switch,Water
+CHAOS|Life|Mess,Crazy,Disorder,Confused,Wild
+CHARCOAL|Life|Grill,Black,Burn,Draw,BBQ
+CHARITY|Life|Donate,Help,Money,Poor,Give
+CHECKLIST|Life|Tasks,Tick,Done,List,Plan
+CHEETAH|Animal|Fast,Spots,Run,Africa,Cat
+CHEMISTRY|Science|Lab,Atoms,Mix,Science,Experiment
+CHESSBOARD|Fun|Squares,Black,White,Pieces,Game
+CHESTNUT|Food|Nut,Roast,Tree,Fall,Brown
+CHILLI|Food|Spicy,Red,Hot,Pepper,Beans
+CHIMNEY|Home|Smoke,Roof,Santa,Brick,Fire
+CHIMPANZEE|Animal|Ape,Smart,Jungle,Monkey,Banana
+CHIN|Body|Face,Below,Mouth,Beard,Jaw
+CHIPMUNK|Animal|Small,Stripes,Cheeks,Nuts,Squirrel
+CHISEL|Life|Carve,Wood,Stone,Tool,Hammer
+CHOIR|Fun|Sing,Church,Group,Voice,Harmony
+CHOPSTICKS|Food|Asian,Eat,Rice,Two,Wood
+CHORUS|Fun|Song,Repeat,Sing,Catchy,Part
+CINEMA|Fun|Movie,Popcorn,Dark,Big,Screen
+CINNAMON|Food|Spice,Roll,Brown,Sweet,Smell
+CIRCUIT|Tech|Electric,Board,Loop,Wire,Power
+CIRCUS|Fun|Clown,Tent,Lion,Acrobat,Show
+CITIZEN|Life|Country,Passport,Live,Rights,Vote
+CLAP|Fun|Hands,Applause,Show,Loud,Bravo
+CLARINET|Fun|Music,Instrument,Woodwind,Blow,Black
+CLAW|Animal|Sharp,Cat,Crab,Scratch,Nail
+CLAY|Fun|Pottery,Sculpt,Mud,Soft,Shape
+CLIFF|Nature|High,Rock,Edge,Ocean,Fall
+CLIMATE|Nature|Weather,Warm,Global,Change,Zone
+CLIPBOARD|Life|Paper,Hold,Coach,Write,Metal
+CLOSET|Home|Clothes,Door,Hang,Dark,Room
+CLOVER|Nature|Green,Four,Leaf,Luck,Irish
+CLUE|Fun|Hint,Mystery,Detective,Solve,Find
+COACH|Sport|Team,Train,Whistle,Leader,Bus
+COASTER|Home|Cup,Table,Wet,Ring,Roller
+COBWEB|Home|Spider,Dust,Corner,Old,Halloween
+COCKPIT|Travel|Pilot,Plane,Controls,Front,Fly
+COCKROACH|Animal|Bug,Gross,Kitchen,Fast,Survive
+COCONUT|Food|Palm,Tree,White,Milk,Shell
+COCOON|Nature|Butterfly,Caterpillar,Silk,Wrap,Sleep
+COFFEEHOUSE|Life|Cafe,Latte,Espresso,Work,WiFi
+COFFIN|Life|Vampire,Dead,Box,Funeral,Wood
+COIN|Life|Money,Metal,Flip,Penny,Quarter
+COLLAR|Clothes|Shirt,Neck,Dog,Leash,White
+COLLEGE|Life|University,Student,Degree,Dorm,Study
+COLONY|Nature|Ants,Space,Group,Settle,Bee
+COMEDIAN|Fun|Funny,Joke,Standup,Laugh,Mic
+COMET|Space|Ice,Tail,Space,Sky,Orbit
+COMIC|Fun|Book,Superhero,Funny,Strip,Draw
+COMPASS|Travel|North,South,Direction,Map,Needle
+COMPOSER|Fun|Music,Write,Mozart,Orchestra,Song
+CONCERT|Fun|Live,Band,Crowd,Tickets,Music
+CONCRETE|Life|Sidewalk,Hard,Gray,Building,Mix
+CONFETTI|Fun|Party,Paper,Throw,Celebrate,Color
+CONTEST|Fun|Win,Prize,Compete,Judge,Enter
+CONTINENT|Travel|Asia,Europe,Africa,Land,Seven
+CONTRACT|Life|Sign,Paper,Legal,Deal,Agree
+CONTROLLER|Tech|Game,Console,Buttons,Play,Xbox
+COOKIE|Food|Oven,Chip,Sweet,Jar,Milk
+COOLER|Home|Ice,Drinks,Picnic,Cold,Box
+CORAL|Nature|Reef,Ocean,Fish,Colorful,Sea
+CORK|Home|Wine,Bottle,Pop,Wood,Float
+CORN|Food|Yellow,Popcorn,Cob,Farm,Sweet
+CORNER|Home|Edge,Wall,Turn,Street,Angle
+COSTUME|Fun|Halloween,Wear,Dress,Party,Mask
+COTTAGE|Home|Small,House,Country,Cozy,Woods
+COTTON|Clothes|Soft,White,Shirt,Plant,Fabric
+COUCH|Home|Sofa,TV,Sit,Cushion,Nap
+COUGH|Body|Sick,Throat,Cold,Sound,Cover
+COUNTER|Home|Kitchen,Top,Shop,Pay,Numbers
+COUPON|Life|Discount,Save,Store,Paper,Code
+COURAGE|Life|Brave,Fear,Hero,Strong,Heart
+COURT|Sport|Tennis,Basketball,Judge,Law,Trial
+COUSIN|Life|Family,Aunt,Uncle,Relative,Kid
+COWBOY|Fun|Horse,Hat,West,Boots,Rope
+CRAB|Animal|Beach,Pinch,Shell,Red,Walk
+CRACKER|Food|Cheese,Salty,Crunch,Soup,Square
+CRADLE|Home|Baby,Rock,Sleep,Bed,Wood
+CRANBERRY|Food|Red,Sauce,Juice,Tart,Thanksgiving
+CRANE|Life|Build,Lift,Bird,Tall,Heavy
+CRATER|Space|Moon,Hole,Meteor,Round,Volcano
+CRAYON|Fun|Color,Wax,Draw,Kids,Box
+CREAM|Food|Milk,Whip,Ice,Coffee,White
+CREATURE|Fun|Monster,Animal,Living,Weird,Wild
+CREDIT|Life|Card,Bank,Score,Buy,Debt
+CREEK|Nature|Stream,Water,Small,Forest,Fish
+CREW|Life|Team,Ship,Plane,Work,Movie
+CRICKET|Animal|Bug,Jump,Night,Sport,Bat
+CRIME|Life|Police,Law,Steal,Jail,Guilty
+CRITIC|Fun|Review,Movie,Food,Judge,Rate
+CROCODILE|Animal|Teeth,River,Green,Alligator,Swamp
+CROISSANT|Food|French,Pastry,Butter,Crescent,Breakfast
+CROW|Animal|Black,Bird,Caw,Scarecrow,Smart
+CROWD|Life|People,Many,Concert,Busy,Cheer
+CROWN|Life|King,Queen,Gold,Head,Royal
+CRUISE|Travel|Ship,Vacation,Ocean,Buffet,Island
+CRUMB|Food|Bread,Small,Cookie,Floor,Piece
+CRUTCH|Life|Broken,Leg,Walk,Hospital,Lean
+CRYSTAL|Nature|Clear,Glass,Shiny,Rock,Magic
+CUBE|Life|Square,Six,Ice,Rubik,Box
+CUCKOO|Animal|Clock,Bird,Crazy,Sound,Hour
+CUCUMBER|Food|Green,Salad,Pickle,Water,Slice
+CUPBOARD|Home|Kitchen,Plates,Door,Shelf,Store
+CUPCAKE|Food|Frosting,Sweet,Small,Cake,Sprinkle
+CURFEW|Life|Time,Home,Night,Parents,Late
+CURTAIN|Home|Window,Stage,Close,Fabric,Hang
+CUSHION|Home|Sofa,Soft,Pillow,Sit,Chair
+CUSTOMER|Life|Buy,Shop,Store,Service,Pay
+CUSTOMS|Travel|Airport,Passport,Border,Bag,Declare
+CYCLONE|Nature|Storm,Wind,Spin,Hurricane,Weather
+CYLINDER|Life|Round,Tube,Can,Shape,Engine
+DAFFODIL|Nature|Yellow,Flower,Spring,Bulb,Bloom
+DAIRY|Food|Milk,Cheese,Cow,Yogurt,Butter
+DAISY|Nature|White,Yellow,Flower,Petal,Pick
+DAMAGE|Life|Break,Hurt,Repair,Cost,Hit
+DANDELION|Nature|Yellow,Weed,Blow,Wish,Grass
+DANGER|Life|Risk,Careful,Sign,Safe,Warning
+DARKNESS|Life|Night,Light,Scary,Black,Blind
+DASHBOARD|Tech|Car,Speed,Screen,Data,Control
+DATABASE|Tech|Data,Store,Table,Server,Query
+DAYDREAM|Life|Think,Class,Stare,Imagine,Drift
+DEADLINE|Job|Time,Due,Late,Finish,Work
+DEAF|Body|Hear,Sign,Language,Ears,Silent
+DEALER|Fun|Cards,Car,Sell,Shuffle,Casino
+DEBATE|Life|Argue,Topic,Two,Sides,Speech
+DEBT|Life|Money,Owe,Bank,Loan,Pay
+DECADE|Life|Ten,Years,Time,Century,Era
+DECK|Fun|Cards,Ship,Wood,House,Patio
+DECORATE|Home|Christmas,Paint,Room,Pretty,Tree
+DEED|Life|House,Paper,Good,Own,Act
+DEEP|Nature|Ocean,Bottom,Down,Shallow,Dark
+DEER|Animal|Forest,Antlers,Fast,Hunt,Brown
+DEFEND|Sport|Protect,Goal,Lawyer,Shield,Guard
+DEGREE|Life|College,Angle,Hot,Temperature,Diploma
+DELAY|Travel|Late,Flight,Wait,Slow,Traffic
+DELIVERY|Food|Pizza,Package,Door,Driver,Order
+DEMOCRACY|Life|Vote,People,Election,Free,Government
+DEMON|Fun|Devil,Scary,Evil,Horns,Monster
+DENTIST|Job|Teeth,Cavity,Brush,Chair,Floss
+DEODORANT|Home|Smell,Armpit,Fresh,Spray,Stick
+DEPARTURE|Travel|Airport,Leave,Flight,Gate,Time
+DEPOSIT|Life|Bank,Money,Put,Rent,Save
+DESSERT|Food|Sweet,Cake,Ice,Cream,After
+DETECTIVE|Job|Clue,Mystery,Solve,Police,Magnifying
+DETOUR|Travel|Road,Turn,Closed,Way,Sign
+DIAMOND|Life|Ring,Hard,Expensive,Shiny,Card
+DIAPER|Life|Baby,Change,Wet,Clean,Wear
+DIARY|Life|Write,Secret,Book,Daily,Lock
+DICTIONARY|Life|Words,Meaning,Define,Alphabet,Book
+DIET|Food|Healthy,Lose,Weight,Salad,Calories
+DINOSAUR|Animal|Extinct,T-Rex,Fossil,Big,Old
+DIPLOMA|Life|Graduate,School,Paper,Degree,Frame
+DIRECTOR|Job|Movie,Action,Cut,Film,Boss
+DISASTER|Nature|Earthquake,Bad,Emergency,Flood,Mess
+DISCOUNT|Life|Sale,Percent,Off,Cheap,Price
+DISEASE|Life|Sick,Doctor,Virus,Cure,Health
+DISHWASHER|Home|Kitchen,Clean,Plates,Soap,Machine
+DISK|Tech|Drive,Save,Round,Hard,Computer
+DISPLAY|Tech|Screen,Show,Monitor,Store,View
+DISTANCE|Travel|Far,Miles,Measure,Long,Space
+DIVE|Sport|Pool,Water,Jump,Ocean,Deep
+DIVORCE|Life|Marriage,Split,Lawyer,End,Court
+DOCK|Travel|Boat,Water,Wood,Port,Ship
+DOLPHIN|Animal|Ocean,Smart,Jump,Whistle,Gray
+DOMINO|Fun|Dots,Fall,Tile,Game,Line
+DONATE|Life|Give,Charity,Blood,Money,Help
+DONKEY|Animal|Ears,Stubborn,Horse,Farm,Gray
+DONUT|Food|Sweet,Coffee,Round,Hole,Glaze
+DOORKNOB|Home|Turn,Open,Door,Round,Handle
+DOORMAT|Home|Welcome,Shoes,Wipe,Front,Door
+DOSAGE|Life|Medicine,Pills,Amount,Doctor,Take
+DOUBLE|Life|Two,Twice,Twin,Same,More
+DOUGH|Food|Bread,Pizza,Bake,Flour,Soft
+DOUGHNUT|Food|Glaze,Coffee,Hole,Sweet,Fried
+DOVE|Animal|White,Bird,Peace,Fly,Wing
+DOWNLOAD|Tech|Internet,File,Save,App,Fast
+DRAGONFLY|Animal|Wings,Pond,Bug,Fly,Blue
+DRAIN|Home|Sink,Water,Pipe,Clog,Tub
+DRAMA|Fun|Play,Act,Cry,TV,Story
+DRAWER|Home|Desk,Pull,Socks,Open,Clothes
+DRESSER|Home|Bedroom,Clothes,Drawers,Mirror,Wood
+DRIBBLE|Sport|Basketball,Bounce,Soccer,Ball,Run
+DRIFT|Travel|Car,Snow,Slide,Turn,Fast
+DRILL|Home|Hole,Tool,Wall,Dentist,Practice
+DRIP|Home|Faucet,Water,Drop,Leak,Slow
+DRIVEWAY|Home|Car,Park,Garage,House,Concrete
+DRONE|Tech|Fly,Camera,Remote,Propeller,Sky
+DROUGHT|Nature|Dry,No,Rain,Water,Desert
+DRUMMER|Fun|Band,Sticks,Beat,Music,Loud
+DRYER|Home|Clothes,Hot,Laundry,Spin,Wet
+DUCKLING|Animal|Yellow,Baby,Duck,Cute,Pond
+DUEL|Fun|Fight,Two,Sword,Western,Challenge
+DUMBBELL|Sport|Weight,Gym,Lift,Muscle,Heavy
+DUMPSTER|Life|Trash,Big,Green,Alley,Garbage
+DUNGEON|Fun|Castle,Dark,Dragon,Prison,Game
+DUPLICATE|Life|Copy,Two,Same,Clone,Extra
+DUSTPAN|Home|Sweep,Broom,Dirt,Floor,Clean
+DWARF|Fun|Short,Seven,Snow,White,Fantasy
+DYNAMITE|Fun|Boom,Explode,Red,Stick,Blast
+EARBUD|Tech|Music,Wireless,Ear,Small,Listen
+EARRING|Clothes|Ear,Gold,Jewelry,Pair,Wear
+EARTHWORM|Animal|Dirt,Rain,Long,Garden,Fish
+EASEL|Fun|Paint,Stand,Canvas,Art,Wood
+ECLIPSE|Space|Sun,Moon,Dark,Shadow,Sky
+ECONOMY|Life|Money,Market,Jobs,Country,Trade
+EDGE|Life|Side,Sharp,Cliff,Border,End
+EDITOR|Job|Cut,Write,Video,Book,Fix
+EDUCATE|Life|Teach,School,Learn,Knowledge,Class
+EEL|Animal|Fish,Long,Electric,Ocean,Snake
+EFFECT|Life|Result,Cause,Special,Movie,Sound
+EFFORT|Life|Try,Hard,Work,Energy,Push
+EGGPLANT|Food|Purple,Vegetable,Cook,Oval,Food
+ELBOW|Body|Arm,Bend,Joint,Bump,Funny
+ELECTION|Life|Vote,President,Ballot,Campaign,Win
+ELECTRICITY|Tech|Power,Light,Shock,Wire,Plug
+ELEVATOR|Life|Lift,Floor,Button,Building,Up
+ELF|Fun|Santa,Ears,Small,Christmas,Magic
+EMERALD|Life|Green,Gem,Ring,Shiny,Expensive
+EMERGENCY|Life|911,Ambulance,Help,Urgent,Hospital
+EMOJI|Tech|Face,Text,Smile,Phone,Icon
+EMOTION|Life|Feel,Happy,Sad,Cry,Heart
+EMPEROR|Life|King,Rome,Rule,Penguin,Empire
+EMPLOYER|Job|Boss,Hire,Company,Pay,Job
+EMPTY|Life|Full,Nothing,Zero,Hollow,Box
+ENCYCLOPEDIA|Life|Book,Facts,Know,Alphabet,Old
+ENEMY|Life|Friend,Fight,Hate,Rival,War
+ENERGY|Science|Power,Solar,Run,Battery,Tired
+ENGINE|Tech|Car,Motor,Gas,Noise,Power
+ENGINEER|Job|Build,Design,Math,Bridge,Code
+ENVELOPE|Life|Letter,Mail,Stamp,Paper,Seal
+ENVIRONMENT|Nature|Earth,Green,Recycle,Nature,Clean
+ENVY|Life|Jealous,Green,Want,Other,Feeling
+EPISODE|Fun|TV,Show,Series,Part,Watch
+EQUATOR|Travel|Earth,Middle,Hot,Line,Globe
+EQUIPMENT|Sport|Gear,Tools,Gym,Sport,Use
+ERUPTION|Nature|Volcano,Lava,Ash,Boom,Hot
+ESCALATOR|Life|Mall,Moving,Stairs,Step,Ride
+ESCAPE|Fun|Run,Jail,Room,Free,Hide
+ESPRESSO|Drink|Coffee,Strong,Shot,Italian,Bean
+ESSAY|Life|Write,School,Paper,Paragraph,Topic
+ESTATE|Home|House,Big,Land,Real,Rich
+ETHICS|Life|Right,Wrong,Moral,Rules,Good
+EVAPORATE|Science|Water,Steam,Sun,Dry,Gas
+EVENING|Life|Night,Dinner,Sunset,PM,Dark
+EVENT|Fun|Party,Ticket,Plan,Date,Special
+EVIDENCE|Life|Clue,Proof,Court,Police,Show
+EVOLUTION|Science|Darwin,Change,Time,Species,Adapt
+EXAM|Life|Test,School,Study,Grade,Pass
+EXCHANGE|Life|Trade,Money,Swap,Return,Store
+EXCUSE|Life|Reason,Late,Sorry,Blame,Lie
+EXERCISE|Sport|Run,Gym,Fit,Sweat,Healthy
+EXHAUST|Tech|Car,Pipe,Smoke,Tired,Out
+EXHIBIT|Fun|Museum,Art,Show,Display,Gallery
+EXIT|Travel|Out,Door,Sign,Leave,Way
+EXOTIC|Nature|Rare,Tropical,Foreign,Animal,Fruit
+EXPAND|Life|Grow,Bigger,Stretch,Wide,Space
+EXPECT|Life|Wait,Hope,Think,Future,Baby
+EXPENSE|Life|Cost,Money,Pay,Bill,Spend
+EXPERIMENT|Science|Lab,Test,Science,Try,Result
+EXPERT|Job|Pro,Know,Master,Skill,Best
+EXPLODE|Fun|Boom,Bomb,Burst,Loud,Fire
+EXPLORE|Travel|Travel,Discover,Map,New,Adventure
+EXPORT|Life|Send,Sell,Country,Ship,Goods
+EXPRESS|Travel|Fast,Train,Face,Feel,Delivery
+EXTEND|Life|Longer,Stretch,Time,Arm,Add
+EXTINCT|Animal|Dinosaur,Gone,Dead,Forever,Species
+EXTRA|Life|More,Bonus,Add,Spare,Plus
+EXTREME|Sport|Max,Wild,Crazy,Limit,Sports
+EYEBROW|Body|Face,Hair,Above,Raise,Eye
+EYELASH|Body|Eye,Blink,Hair,Makeup,Wish
+FABRIC|Clothes|Cloth,Sew,Shirt,Soft,Material
+FACTORY|Job|Make,Machines,Workers,Build,Smoke
+FAILURE|Life|Fail,Lose,Mistake,Try,Zero
+FAINT|Body|Pass,Out,Weak,Fall,Dizzy
+FAIRY|Fun|Wings,Magic,Tooth,Dust,Small
+FAITH|Life|Believe,Trust,Hope,Religion,Strong
+FALCON|Animal|Bird,Fast,Hunt,Fly,Sharp
+FAME|Fun|Famous,Star,Movie,Rich,Known
+FANATIC|Fun|Fan,Crazy,Sports,Love,Obsessed
+FANG|Animal|Teeth,Vampire,Snake,Sharp,Bite
+FANTASY|Fun|Magic,Dragon,Dream,Imagine,Story
+FAREWELL|Life|Goodbye,Leave,Party,Bye,See
+FASHION|Clothes|Style,Clothes,Model,Trend,Wear
+FASTFOOD|Food|Burger,Fries,Drive,Quick,Cheap
+FATHER|Life|Dad,Parent,Son,Man,Family
+FAUCET|Home|Sink,Water,Tap,Turn,Kitchen
+FEAST|Food|Big,Meal,Thanksgiving,Eat,Food
+FEATHER|Animal|Bird,Light,Pillow,Soft,Tickle
+FEATURE|Tech|App,Part,Special,Face,Movie
+FEE|Life|Pay,Money,Charge,Ticket,Cost
+FEEDBACK|Job|Review,Comment,Opinion,Mic,Noise
+FELLOW|Life|Guy,Man,Friend,Partner,Group
+FEMALE|Life|Woman,Girl,Lady,She,Gender
+FENCE|Home|Yard,Wood,Gate,Dog,Border
+FERRY|Travel|Boat,Cars,Water,Cross,Island
+FESTIVAL|Fun|Music,Food,Crowd,Summer,Fun
+FEVER|Body|Hot,Sick,Thermometer,Flu,Forehead
+FICTION|Life|Story,Fake,Book,Sci-Fi,Novel
+FIELD|Nature|Grass,Farm,Soccer,Open,Green
+FIERCE|Life|Strong,Angry,Lion,Wild,Scary
+FIG|Food|Fruit,Newton,Tree,Sweet,Purple
+FIGHTER|Sport|Boxer,Jet,UFC,Brave,Punch
+FIGURE|Life|Number,Shape,Body,Toy,Math
+FILE|Tech|Folder,Document,Computer,Save,Paper
+FILLING|Life|Tooth,Dentist,Pie,Gas,Full
+FILTER|Tech|Photo,Coffee,Water,Instagram,Clean
+FINALE|Fun|End,Last,Show,Fireworks,Season
+FINANCE|Life|Money,Bank,Budget,Invest,Loan
+FINGERNAIL|Body|Hand,Polish,Cut,Grow,Tip
+FIREPLACE|Home|Warm,Log,Smoke,Winter,Living
+FIREPROOF|Life|Burn,Safe,Metal,Suit,Heat
+FIREWOOD|Nature|Logs,Chop,Burn,Camp,Winter
+FIRM|Life|Hard,Company,Law,Solid,Strict
+FIRSTAID|Life|Bandage,Kit,Help,Hurt,Box
+FISHERMAN|Job|Boat,Net,Catch,River,Rod
+FIST|Body|Hand,Punch,Closed,Fingers,Bump
+FITNESS|Sport|Gym,Health,Workout,Run,Strong
+FIXTURE|Home|Light,Bathroom,Attach,Wall,Hold
+FLAG|Travel|Country,Wave,Pole,Colors,Nation
+FLAME|Nature|Fire,Candle,Hot,Orange,Burn
+FLAMINGO|Animal|Pink,Bird,One,Leg,Stand
+FLANNEL|Clothes|Shirt,Plaid,Warm,Soft,Wood
+FLASHLIGHT|Tech|Dark,Batteries,Light,Camp,Beam
+FLAVOR|Food|Taste,Ice,Cream,Sweet,Spicy
+FLEA|Animal|Dog,Itch,Jump,Small,Bug
+FLEET|Travel|Ships,Cars,Navy,Group,Many
+FLESH|Body|Skin,Meat,Fruit,Body,Bone
+FLEXIBLE|Sport|Bend,Yoga,Stretch,Easy,Soft
+FLIGHT|Travel|Plane,Airport,Ticket,Fly,Hours
+FLING|Fun|Throw,Toss,Short,Romance,Far
+FLINT|Nature|Spark,Fire,Stone,Hard,Strike
+FLIPPER|Animal|Dolphin,Swim,Penguin,Feet,Diving
+FLIRT|Life|Smile,Wink,Crush,Talk,Cute
+FLOCK|Animal|Birds,Sheep,Group,Fly,Together
+FLOOD|Nature|Water,Rain,River,Damage,Deep
+FLOUR|Food|Bread,White,Bake,Cake,Powder
+FLUFFY|Life|Soft,Cloud,Cat,Pillow,Dog
+FLUID|Science|Liquid,Water,Flow,Gas,Smooth
+FLUTE|Fun|Instrument,Blow,Music,Silver,High
+FOAM|Life|Bubbles,Beer,Mattress,Sea,White
+FOCUS|Life|Look,Attention,Camera,Blur,Study
+FOG|Nature|Cloud,Low,See,Gray,Morning
+FOIL|Home|Aluminum,Wrap,Kitchen,Shiny,Sword
+FOLDER|Tech|Files,Paper,Yellow,Computer,Organize
+FOLK|Fun|Music,People,Story,Guitar,Traditional
+FOLLOWER|Tech|Social,Media,Instagram,Fan,Follow
+FONDUE|Food|Cheese,Melt,Chocolate,Dip,Pot
+FOOL|Fun|Silly,Trick,April,Idiot,Clown
+FOOTPRINT|Body|Sand,Snow,Shoe,Track,Walk
+FOOTSTEP|Body|Walk,Sound,Stairs,Follow,Step
+FORCE|Science|Push,Pull,Star,Wars,Strong
+FOREHEAD|Body|Head,Face,Above,Eyes,Fever
+FOREIGN|Travel|Country,Language,New,Travel,Other
+FOREMAN|Job|Boss,Factory,Build,Jury,Lead
+FORK|Home|Spoon,Knife,Eat,Road,Prongs
+FORMULA|Science|Math,Baby,Milk,Racing,Secret
+FORTUNE|Life|Luck,Rich,Cookie,Money,Future
+FOSSIL|Science|Dinosaur,Rock,Old,Bone,Museum
+FOUNTAIN|Travel|Water,Park,Coins,Wish,Drink
+FRACTION|Math|Half,Number,Math,Part,Pie
+FRAGILE|Life|Break,Glass,Box,Careful,Handle
+FRAME|Home|Picture,Photo,Glasses,Wall,Wood
+FRANCHISE|Life|McDonalds,Business,Chain,Team,Movie
+FRECKLE|Body|Face,Spots,Sun,Skin,Cute
+FREEZER|Home|Ice,Cold,Food,Fridge,Frozen
+FREIGHT|Travel|Train,Cargo,Ship,Heavy,Goods
+FRICTION|Science|Rub,Heat,Slow,Physics,Slide
+FRIDGE|Home|Cold,Milk,Kitchen,Magnet,Food
+FRINGE|Clothes|Edge,Hair,Bangs,Jacket,Outside
+FROST|Nature|Cold,Ice,Window,Winter,White
+FROSTING|Food|Cake,Sweet,Sugar,Cupcake,Spread
+FROWN|Body|Sad,Face,Smile,Upside,Mouth
+FROZEN|Nature|Ice,Cold,Movie,Elsa,Food
+FUEL|Travel|Gas,Car,Burn,Energy,Rocket
+FUNERAL|Life|Dead,Sad,Coffin,Church,Flowers
+FUNNEL|Home|Pour,Kitchen,Oil,Tornado,Cone
+FURNACE|Home|Heat,Winter,Basement,Warm,House
+FURNITURE|Home|Sofa,Table,Chair,Room,Wood
+FURY|Life|Anger,Mad,Fast,Rage,Storm
+FUSE|Tech|Bomb,Light,Box,Blow,Wire
+FUTURE|Life|Tomorrow,Time,Sci-Fi,Next,Space
+GADGET|Tech|Device,Tool,Small,Tech,Smart
+GALAXY|Space|Stars,Milky,Way,Space,Phone
+GALLERY|Fun|Art,Paintings,Museum,Photos,Phone
+GALLON|Life|Milk,Gas,Four,Quarts,Liquid
+GALOSHES|Clothes|Rain,Boots,Rubber,Wet,Puddles
+GAMBLE|Fun|Bet,Casino,Money,Luck,Risk
+GANG|Life|Group,Friends,Street,Crime,Crew
+GARAGE|Home|Car,Tools,Sale,Park,Door
+GARBAGE|Home|Trash,Can,Truck,Smell,Throw
+GARGOYLE|Travel|Stone,Statue,Roof,Monster,Gothic
+GARLAND|Home|Flowers,Christmas,Hang,Door,Green
+GARMENT|Clothes|Clothes,Dress,Bag,Wear,Fabric
+GARNISH|Food|Plate,Parsley,Lemon,Decorate,Food
+GAZEBO|Home|Park,Roof,Garden,Wood,Sit
+GEAR|Tech|Bike,Car,Shift,Wheel,Equipment
+GECKO|Animal|Lizard,Wall,Green,Tail,Small
+GELATIN|Food|Jello,Wiggle,Dessert,Clear,Sweet
+GEM|Life|Diamond,Ruby,Stone,Jewelry,Shiny
+GENDER|Life|Male,Female,Boy,Girl,Identity
+GENE|Science|DNA,Parents,Inherit,Body,Biology
+GENERAL|Job|Army,Star,Common,Idea,Leader
+GENERATOR|Tech|Power,Electric,Backup,Gas,Outage
+GENIUS|Life|Smart,Einstein,Brain,IQ,Clever
+GENRE|Fun|Music,Movie,Book,Style,Type
+GENTLEMAN|Life|Man,Polite,Door,Suit,Hat
+GEOMETRY|Math|Shapes,Triangle,Circle,Math,Angle
+GERM|Science|Sick,Bacteria,Wash,Hands,Small
+GESTURE|Body|Hand,Wave,Sign,Body,Move
+GEYSER|Nature|Water,Hot,Steam,Yellowstone,Shoot
+GHOST|Fun|Haunted,Spirit,Sheet,Scary,Boo
+GIANT|Fun|Big,Tall,Beanstalk,Huge,Monster
+GIGGLE|Fun|Laugh,Quiet,Silly,Cute,Smile
+GILL|Animal|Fish,Breathe,Water,Side,Shark
+GINGER|Food|Spice,Hair,Red,Tea,Bread
+GIRAFFE|Animal|Neck,Tall,Spots,Zoo,Africa
+GLACIER|Nature|Ice,Huge,Cold,Melt,Mountain
+GLADIATOR|Fun|Rome,Arena,Fight,Sword,Movie
+GLAMOUR|Life|Fashion,Makeup,Star,Fancy,Shiny
+GLANCE|Body|Look,Quick,Eyes,See,Peek
+GLARE|Body|Stare,Angry,Sun,Bright,Light
+GLASSES|Life|Vision,Read,Eyes,Sun,Contacts
+GLAZE|Food|Donut,Shiny,Sugar,Pottery,Coat
+GLIDER|Travel|Fly,No,Engine,Plane,Wind
+GLITTER|Fun|Sparkle,Craft,Glue,Shiny,Mess
+GLOBE|Travel|Earth,World,Round,Spin,Map
+GLOOM|Life|Dark,Sad,Rain,Cloudy,Mood
+GLORY|Life|Win,Honor,Fame,Victory,Praise
+GLOVE|Clothes|Hand,Baseball,Winter,Box,Finger
+GLOW|Life|Light,Dark,Neon,Firefly,Shine
+GNOME|Fun|Garden,Hat,Beard,Small,Lawn
+GOALIE|Sport|Soccer,Hockey,Net,Save,Block
+GOBLIN|Fun|Green,Monster,Fantasy,Small,Gold
+GOGGLES|Sport|Swim,Eyes,Ski,Lab,Protect
+GOLDFISH|Animal|Orange,Bowl,Pet,Small,Memory
+GONDOLA|Travel|Venice,Boat,Ski,Lift,Cable
+GOOSE|Animal|Bird,Honk,Chase,Feathers,Lake
+GORILLA|Animal|Ape,Big,Chest,Jungle,Strong
+GOSSIP|Life|Talk,Secret,Rumor,Whisper,Drama
+GOURMET|Food|Fancy,Chef,Food,Expensive,Taste
+GOVERNOR|Job|State,Leader,Politician,Vote,Law
+GOWN|Clothes|Dress,Prom,Hospital,Graduate,Long
+GRACE|Life|Smooth,Dance,Polite,Elegant,Prayer
+GRADE|Life|School,A,Test,Hill,Slope
+GRAIN|Food|Wheat,Rice,Sand,Wood,Cereal
+GRAMMAR|Life|English,Rules,Sentence,Verb,Noun
+GRANDMA|Life|Old,Cookies,Mom,Family,Knit
+GRANITE|Nature|Rock,Counter,Kitchen,Hard,Gray
+GRAPEFRUIT|Food|Sour,Pink,Citrus,Breakfast,Big
+GRAPH|Math|Chart,Line,Bar,Data,Math
+GRASSHOPPER|Animal|Green,Jump,Bug,Legs,Field
+GRATE|Home|Cheese,Shred,Drain,Fire,Metal
+GRAVEL|Nature|Rocks,Small,Driveway,Road,Crunch
+GRAVITY|Science|Fall,Newton,Earth,Space,Pull
+GRAVY|Food|Turkey,Brown,Mashed,Potatoes,Sauce
+GREASE|Food|Oil,Fat,Car,Pan,Slippery
+GREED|Life|Money,Want,More,Selfish,Gold
+GREENHOUSE|Nature|Plants,Glass,Warm,Grow,Gas
+GREETING|Life|Hello,Hi,Card,Wave,Welcome
+GRENADE|Life|Pin,Explode,Throw,Army,Boom
+GREYHOUND|Animal|Dog,Fast,Bus,Thin,Race
+GRILL|Home|BBQ,Burgers,Hot,Charcoal,Cook
+GRIN|Body|Smile,Big,Teeth,Happy,Cheshire
+GRIND|Life|Coffee,Beans,Skate,Work,Teeth
+GROCERY|Life|Store,Food,Bag,Shop,List
+GROOM|Life|Wedding,Bride,Tuxedo,Dog,Brush
+GROOVE|Fun|Music,Record,Dance,Rhythm,Line
+GROTTO|Nature|Cave,Water,Blue,Rock,Garden
+GROUCH|Life|Grumpy,Mad,Complain,Oscar,Mood
+GROUND|Nature|Dirt,Floor,Earth,Coffee,Electric
+GROUP|Life|People,Team,Together,Chat,Class
+GROVE|Nature|Trees,Orange,Small,Woods,Fruit
+GROWTH|Life|Tall,Plant,Money,Change,Bigger
+GRUDGE|Life|Mad,Forgive,Past,Hate,Hold
+GRUMPY|Life|Mood,Mad,Dwarf,Morning,Cranky
+GUACAMOLE|Food|Avocado,Chips,Green,Lime,Dip
+GUARD|Job|Protect,Security,Gate,Watch,Basket
+GUAVA|Food|Tropical,Fruit,Pink,Juice,Sweet
+GUESS|Fun|Think,Answer,Maybe,Game,Try
+GUIDE|Travel|Tour,Book,Lead,Map,Show
+GUILT|Life|Sorry,Bad,Crime,Conscience,Feel
+GUITARIST|Fun|Band,Play,Strings,Rock,Solo
+GULF|Nature|Ocean,Water,Bay,Mexico,Oil
+GULL|Animal|Seagull,Beach,Bird,Steal,White
+GULP|Body|Swallow,Drink,Nervous,Fast,Big
+GUMDROP|Food|Candy,Sugar,Sweet,Gingerbread,Soft
+GUMMY|Food|Bear,Candy,Chew,Worm,Sweet
+GUTTER|Home|Roof,Rain,Street,Bowling,Ball
+GYMNAST|Sport|Flip,Balance,Beam,Olympics,Stretch
+HABIT|Life|Daily,Routine,Bad,Good,Repeat
+HABITAT|Nature|Home,Animal,Nature,Forest,Live
+HACK|Tech|Computer,Code,Break,Shortcut,Password
+HAIL|Nature|Ice,Storm,Rain,Fall,Car
+HAIRBRUSH|Home|Comb,Hair,Morning,Tangle,Mirror
+HAIRCUT|Life|Barber,Salon,Scissors,Trim,Short
+HAIRDRYER|Home|Blow,Wet,Hot,Bathroom,Noise
+HALFWAY|Life|Middle,Fifty,Percent,Point,There
+HALLWAY|Home|Door,Walk,School,Corridor,Long
+HALO|Fun|Angel,Ring,Head,Game,Light
+HAMBURGER|Food|Beef,Bun,Cheese,Grill,Fast
+HAMMER|Home|Nail,Hit,Tool,Thor,Wood
+HAMMOCK|Home|Swing,Trees,Sleep,Net,Relax
+HANDCUFFS|Life|Police,Arrest,Metal,Wrists,Lock
+HANDLE|Home|Door,Hold,Bag,Cup,Name
+HANDSHAKE|Life|Meet,Grip,Deal,Hello,Hands
+HANGAR|Travel|Plane,Airport,Big,Park,Building
+HANGER|Home|Coat,Closet,Shirt,Wire,Plastic
+HARBOR|Travel|Ships,Water,Port,Safe,Boats
+HARDDRIVE|Tech|Computer,Storage,Save,GB,Data
+HARMONICA|Fun|Mouth,Instrument,Blues,Blow,Small
+HARMONY|Fun|Music,Peace,Together,Voices,Sing
+HARP|Fun|Angel,Strings,Gold,Play,Instrument
+HARPOON|Travel|Whale,Spear,Rope,Throw,Sea
+HARVEST|Nature|Fall,Crops,Farm,Pick,Corn
+HAUNT|Fun|Ghost,House,Scary,Spooky,Spirit
+HAWK|Animal|Bird,Hunt,Eyes,Fly,Sharp
+HAZARD|Life|Danger,Warning,Yellow,Sign,Risk
+HAZELNUT|Food|Nutella,Coffee,Chocolate,Brown,Nut
+HEADACHE|Body|Pain,Head,Aspirin,Loud,Stress
+HEADBAND|Clothes|Hair,Sweat,Wear,Forehead,Sport
+HEADLIGHT|Travel|Car,Night,Bright,Beam,Front
+HEADLINE|Life|News,Newspaper,Title,Big,Top
+HEADPHONES|Tech|Audio,Ears,Music,Noise,Cancel
+HEADQUARTERS|Job|Main,Office,Boss,Base,Company
+HEAL|Life|Doctor,Better,Cut,Medicine,Game
+HEALTH|Life|Body,Fit,Doctor,Sick,Good
+HEARTBEAT|Body|Pulse,Doctor,Love,Chest,Fast
+HEATER|Home|Warm,Winter,Hot,Room,Electric
+HEAVEN|Life|Sky,Angels,Clouds,Good,Peace
+HEDGE|Home|Bush,Green,Trim,Yard,Wall
+HEDGEHOG|Animal|Spikes,Sonic,Cute,Small,Roll
+HEEL|Body|Shoe,Foot,High,Back,Dog
+HEIR|Life|King,Money,Will,Family,Son
+HELICOPTER|Travel|Blades,Fly,Spin,Chop,Rescue
+HELIUM|Science|Balloon,Voice,High,Float,Gas
+HELMET|Sport|Head,Bike,Protect,Hard,Football
+HERB|Food|Plant,Basil,Mint,Cook,Spice
+HERD|Animal|Cows,Group,Elephants,Together,Move
+HERO|Fun|Save,Brave,Cape,Rescue,Good
+HERRING|Animal|Fish,Red,Clue,Pickled,Sea
+HIBERNATE|Animal|Bear,Winter,Sleep,Cave,Cold
+HICCUP|Body|Sound,Water,Scare,Breath,Chest
+HIDEAWAY|Life|Secret,Place,Cabin,Escape,Hide
+HIGHLIGHT|Life|Marker,Yellow,Hair,Best,Sports
+HIGHWAY|Travel|Road,Speed,Car,Exit,Interstate
+HIKE|Travel|Mountain,Walk,Trail,Boots,Nature
+HILL|Nature|Slope,Climb,Small,Mountain,Grass
+HINGE|Home|Door,Creak,Swing,Metal,Open
+HINT|Fun|Clue,Help,Guess,Subtle,Tip
+HIPPO|Animal|Water,Big,Africa,Mouth,Heavy
+HISTORY|Life|Past,Old,School,War,Museum
+HITCHHIKE|Travel|Thumb,Ride,Road,Car,Free
+HIVE|Animal|Bees,Honey,Buzz,Swarm,Nest
+HOBBY|Fun|Free,Time,Collect,Paint,Fun
+HOCKEY|Sport|Puck,Ice,Rink,Goal,Stick
+HOLLOW|Life|Empty,Tree,Log,Inside,Hole
+HOLLYWOOD|Fun|Movies,LA,Sign,Stars,Actors
+HOLOGRAM|Space|3D,Light,Sci-Fi,Image,Project
+HOMEWORK|Life|School,Study,Night,Teacher,Assignment
+HONEST|Life|Truth,Lie,Trust,Fair,Real
+HONEYBEE|Animal|Sting,Hive,Sweet,Yellow,Pollen
+HONEYCOMB|Food|Hexagon,Bees,Sweet,Cereal,Wax
+HONEYMOON|Travel|Wedding,Trip,Couple,Beach,Love
+HOODIE|Clothes|Sweatshirt,Warm,Cap,Pocket,Wear
+HOOF|Animal|Horse,Foot,Cow,Hard,Shoe
+HOOK|Fun|Fish,Pirate,Hang,Coat,Curve
+HOOP|Sport|Basketball,Hula,Round,Ring,Shoot
+HORIZON|Nature|Sky,Ocean,Sun,Line,Far
+HOROSCOPE|Fun|Zodiac,Stars,Sign,Future,Read
+HORROR|Fun|Scary,Movie,Scream,Blood,Ghost
+HOSE|Home|Water,Garden,Firefighter,Spray,Long
+HOSTAGE|Life|Capture,Police,Ransom,Prisoner,Free
+HOSTEL|Travel|Cheap,Hotel,Backpack,Bed,Travel
+HOTDOG|Food|Bun,Ketchup,Mustard,Sausage,Stand
+HOTEL|Travel|Lobby,Room,Key,Stay,Bed
+HOTSPOT|Tech|WiFi,Phone,Internet,Share,Connect
+HOURGLASS|Life|Sand,Time,Flip,Glass,Minutes
+HOUSEWORK|Home|Clean,Vacuum,Chores,Wash,Dishes
+HOVER|Tech|Float,Air,Drone,Board,Mouse
+HOWL|Animal|Wolf,Moon,Dog,Wind,Loud
+HUDDLE|Sport|Team,Football,Circle,Talk,Cold
+HUG|Life|Arms,Love,Squeeze,Friend,Warm
+HUMANITY|Life|People,Earth,Kindness,World,Race
+HUMBLE|Life|Modest,Quiet,Brag,Simple,Kind
+HUMID|Nature|Wet,Air,Hot,Sticky,Summer
+HUMMINGBIRD|Animal|Small,Fast,Wings,Flower,Hover
+HUMOR|Fun|Funny,Joke,Laugh,Comedy,Sense
+HUMP|Animal|Camel,Back,Hill,Wednesday,Bump
+HUNGER|Body|Eat,Food,Stomach,Starve,Empty
+HUNTER|Job|Deer,Forest,Bow,Gun,Track
+HURDLE|Sport|Jump,Track,Race,Obstacle,Over
+HURRICANE|Nature|Storm,Wind,Ocean,Rain,Spin
+HUSBAND|Life|Wife,Marriage,Ring,Man,Partner
+HUT|Home|Small,Straw,Beach,Wood,Roof
+HYBRID|Tech|Car,Electric,Gas,Mix,Two
+HYDRANT|Life|Fire,Red,Street,Dog,Water
+HYENA|Animal|Laugh,Africa,Lion,Wild,Scavengers
+HYMN|Fun|Song,Church,Sing,Praise,Book
+HYPNOTIZE|Fun|Sleep,Watch,Swing,Mind,Trance
+`,
+  hard: `
+ABBREVIATION|Language|Short,Word,Letters,Dot,Acronym
+ACCOMPLICE|Crime|Partner,Helper,Crime,Guilty,Aid
+ACOUSTIC|Music|Guitar,Sound,Unplugged,Echo,Room
+ACRONYM|Language|Letters,Initials,NASA,Word,Short
+ADAPTATION|Media|Book,Movie,Change,Adjust,Version
+ADRENALINE|Science|Rush,Heart,Fast,Fear,Hormone
+ADVERSARY|Life|Enemy,Opponent,Rival,Fight,Foe
+ALGORITHM|Tech|Code,Math,Steps,Sort,Computer
+ALIBI|Crime|Excuse,Where,Proof,Innocent,Court
+ALLERGY|Health|Sneeze,Peanut,Pollen,Itch,Reaction
+ALPHABET|Language|Letters,A-Z,Twenty-six,Spell,Order
+ALTITUDE|Travel|Height,Mountain,Plane,High,Air
+AMBIGUOUS|Language|Unclear,Two,Meanings,Confusing,Vague
+AMBITION|Life|Goal,Dream,Success,Drive,Work
+AMNESIA|Health|Memory,Forget,Head,Lost,Who
+ANALOGY|Language|Compare,Like,Metaphor,Explain,Similar
+ANATOMY|Science|Body,Bones,Organs,Study,Medical
+ANCESTOR|Life|Family,Past,Old,Great,History
+ANECDOTE|Language|Short,Story,Funny,Personal,Tell
+ANIMOSITY|Life|Hate,Anger,Enemy,Hostile,Grudge
+ANNIVERSARY|Life|Year,Celebrate,Wedding,Date,Gift
+ANONYMOUS|Tech|Unknown,Name,Secret,Hide,Mask
+ANTIBIOTIC|Health|Medicine,Bacteria,Infection,Pill,Doctor
+ANTIDOTE|Health|Poison,Cure,Venom,Save,Medicine
+ANTIQUE|Life|Old,Valuable,Shop,Vintage,History
+APOLOGY|Life|Sorry,Forgive,Mistake,Regret,Say
+APPETITE|Food|Hungry,Eat,Food,Stomach,Full
+APPLAUSE|Fun|Clap,Hands,Audience,Cheer,Bravo
+APPRENTICE|Job|Learn,Master,Beginner,Train,Intern
+AQUEDUCT|History|Water,Rome,Bridge,Carry,Stone
+ARBITRARY|Life|Random,Choice,Reason,Rule,Unfair
+ARCHAEOLOGY|Science|Dig,Old,Ruins,Fossil,History
+ARCHITECTURE|Job|Buildings,Design,Style,Columns,Plan
+ARCHIVE|Tech|Old,Store,Files,History,Save
+ARGUMENT|Life|Fight,Disagree,Debate,Yell,Point
+ARISTOCRAT|History|Noble,Rich,Lord,Royal,Title
+ARITHMETIC|Math|Add,Subtract,Numbers,Basic,Math
+ARMISTICE|History|War,Peace,Stop,Treaty,Truce
+AROMA|Life|Smell,Coffee,Nice,Scent,Nose
+ARROGANT|Life|Proud,Ego,Brag,Rude,Think
+ARTIFACT|History|Museum,Old,Object,Ancient,Find
+ARTIFICIAL|Tech|Fake,Man-made,AI,Plastic,Natural
+ARTILLERY|History|Cannons,Army,Heavy,Guns,War
+ASCEND|Life|Climb,Up,Rise,Go,Mountain
+ASPHALT|Travel|Road,Black,Pave,Street,Tar
+ASSASSIN|Fun|Kill,Secret,Ninja,Target,Contract
+ASSERTIVE|Life|Confident,Speak,Strong,Clear,Stand
+ASSESSMENT|Job|Test,Judge,Evaluate,Grade,Check
+ASTEROID|Space|Space,Rock,Dinosaur,Belt,Crash
+ASTROLOGY|Fun|Zodiac,Stars,Horoscope,Sign,Future
+ASYMMETRY|Math|Uneven,Different,Sides,Balance,Shape
+ATMOSPHERE|Science|Air,Earth,Mood,Gas,Sky
+ATOM|Science|Small,Proton,Electron,Matter,Nucleus
+AUCTIONEER|Job|Fast,Talk,Sell,Bid,Hammer
+AUDITION|Fun|Tryout,Actor,Singer,Role,Stage
+AUTHENTIC|Life|Real,Original,Fake,Genuine,True
+AUTOBIOGRAPHY|Book|Life,Story,Self,Write,Memoir
+AUTOCRAT|History|Dictator,Rule,Power,One,King
+AUTOMATION|Tech|Robot,Factory,Auto,Replace,Machine
+AVALANCHE|Nature|Snow,Slide,Mountain,Bury,Loud
+AVANT-GARDE|Art|Weird,Modern,New,Experimental,Style
+AVERSION|Life|Hate,Dislike,Avoid,Strong,Fear
+AWKWARD|Life|Silence,Social,Weird,Embarrassed,Clumsy
+AXIS|Math|Line,Spin,Earth,Graph,Center
+BACHELOR|Life|Single,Man,Degree,College,Unmarried
+BACKFIRE|Life|Wrong,Plan,Car,Opposite,Fail
+BACKLASH|Life|Reaction,Angry,Public,Criticism,Push
+BACKSTAGE|Fun|Theater,Behind,Actors,Concert,Curtain
+BACTERIA|Science|Germ,Microscope,Sick,Cell,Wash
+BADGE|Job|Police,Sheriff,Pin,Name,ID
+BAFFLED|Life|Confused,Puzzle,Mystery,Lost,Clueless
+BALANCE|Life|Scale,Fall,Even,Yoga,Bank
+BALLAD|Music|Slow,Song,Love,Story,Sad
+BALLISTIC|Science|Missile,Rocket,Crazy,Mad,Path
+BANDWIDTH|Tech|Internet,Speed,Data,Stream,Limit
+BANISH|Life|Exile,Kick,Out,Send,Away
+BANKRUPT|Life|Broke,Money,Debt,Fail,Zero
+BANQUET|Food|Feast,Dinner,Big,Formal,Table
+BARBARIAN|History|Wild,Viking,Fight,Uncivilized,Sword
+BAROMETER|Science|Weather,Pressure,Air,Measure,Storm
+BARRICADE|Life|Block,Wall,Street,Stop,Police
+BATTERY|Tech|Charge,Power,Acid,Phone,Energy
+BEACON|Travel|Light,Tower,Signal,Guide,Ship
+BEHAVIOR|Life|Act,Good,Bad,Psychology,Way
+BENEFIT|Life|Good,Help,Job,Insurance,Advantage
+BETRAYAL|Life|Trust,Backstab,Secret,Friend,Cheat
+BEVERAGE|Drink|Drink,Liquid,Coffee,Soda,Menu
+BIAS|Life|Unfair,Opinion,Lean,Side,Prejudice
+BIBLIOGRAPHY|Book|Sources,List,Books,End,Essay
+BILINGUAL|Language|Two,Languages,Speak,Fluent,Translate
+BILLIONAIRE|Life|Rich,Money,Musk,Bezos,Yacht
+BIOGRAPHY|Book|Life,Story,Person,Write,Real
+BIOSPHERE|Science|Earth,Life,Nature,Zone,Eco
+BIZARRE|Life|Weird,Strange,Odd,Crazy,Unusual
+BLACKMAIL|Crime|Secret,Money,Threat,Pay,Force
+BLASPHEMY|Life|Religion,Insult,God,Sacred,Wrong
+BLIND|Body|See,Eyes,Dark,Cane,Guide
+BLIZZARD|Nature|Snow,Wind,Storm,Freeze,White
+BLOCKADE|History|Ships,Stop,Port,War,Block
+BLOODLINE|Life|Family,Ancestors,Royal,Gene,History
+BLOSSOM|Nature|Flower,Cherry,Spring,Bloom,Tree
+BLUNDER|Life|Mistake,Stupid,Chess,Error,Big
+BLURRY|Life|Clear,Glasses,Focus,Camera,Fuzzy
+BOAST|Life|Brag,Proud,Show,Off,Ego
+BOYCOTT|Life|Refuse,Buy,Protest,Company,Stop
+BRAINSTORM|Job|Ideas,Group,Think,Whiteboard,Plan
+BRANDING|Job|Logo,Marketing,Name,Image,Company
+BREACH|Tech|Hack,Security,Break,Data,Wall
+BREAKTHROUGH|Science|Discovery,New,Success,Wall,Big
+BRIBE|Crime|Money,Secret,Pay,Illegal,Corrupt
+BRIEFCASE|Job|Suit,Work,Papers,Handle,Lawyer
+BRILLIANT|Life|Smart,Bright,Genius,Idea,Shine
+BROADCAST|Media|TV,Radio,Live,Signal,News
+BROCHURE|Life|Paper,Fold,Travel,Info,Ad
+BRONZE|Metal|Third,Medal,Statue,Copper,Tin
+BRUTAL|Life|Cruel,Hard,Violent,Honest,Rough
+BUDGET|Life|Money,Plan,Spend,Limit,Save
+BUFFER|Tech|Load,Wait,Video,Memory,Slow
+BULLETIN|Life|Board,News,Update,Notice,Short
+BUREAUCRACY|Life|Paperwork,Government,Slow,Forms,Rules
+BURGLARY|Crime|Break,House,Steal,Night,Thief
+BYPASS|Travel|Road,Around,Heart,Surgery,Skip
+CABINET|Home|Kitchen,Ministers,Wood,Door,Store
+CACHE|Tech|Memory,Fast,Clear,Browser,Hide
+CADENCE|Music|Rhythm,Beat,Voice,Flow,March
+CAFETERIA|Life|Lunch,Tray,School,Food,Line
+CALAMITY|Life|Disaster,Bad,Tragedy,Crisis,Event
+CALCULATE|Math|Numbers,Math,Count,Figure,Add
+CALIBRATE|Tech|Adjust,Accurate,Measure,Scale,Set
+CAMOUFLAGE|Nature|Hide,Color,Army,Lizard,Blend
+CAMPAIGN|Life|Election,Ad,Vote,Run,Plan
+CANCEL|Life|Stop,Delete,Event,Flight,Twitter
+CANDIDATE|Job|Job,Election,Interview,Vote,Run
+CANIBAL|Horror|Eat,Human,Flesh,Tribe,Movie
+CANNON|History|Pirate,Ball,Blast,Ship,War
+CANOPY|Nature|Trees,Forest,Tent,Cover,Top
+CANTEEN|Life|Water,Bottle,Army,Lunch,School
+CANVAS|Art|Paint,Tent,Art,Cloth,Stretch
+CAPABILITY|Life|Skill,Able,Power,Do,Can
+CAPACITY|Life|Full,Limit,Room,Hold,Volume
+CAPITAL|Travel|City,Money,Letter,Big,Country
+CAPSULE|Space|Pill,Space,Time,Tiny,Coffee
+CAPTION|Media|Text,Photo,Subtitle,Below,Funny
+CAPTIVATE|Life|Attract,Charm,Attention,Hold,Fascinate
+CAPTURE|Life|Catch,Photo,Video,Prisoner,Flag
+CARBIDE|Science|Hard,Tool,Metal,Carbon,Tip
+CARBOHYDRATE|Food|Bread,Pasta,Energy,Sugar,Diet
+CARDIOLOGY|Health|Heart,Doctor,Medical,Beat,Blood
+CAREER|Job|Job,Work,Life,Path,Success
+CARGO|Travel|Ship,Plane,Boxes,Heavy,Freight
+CARICATURE|Art|Draw,Funny,Big,Nose,Cartoon
+CARNIVAL|Fun|Ferris,Games,Parade,Brazil,Fun
+CARNIVORE|Animal|Meat,Lion,Eat,Teeth,Animal
+CAROUSEL|Fun|Horses,Spin,Music,Park,Round
+CARTOGRAPHY|Travel|Maps,Draw,World,Geography,Chart
+CASCADE|Nature|Waterfall,Fall,Steps,Flow,Effect
+CASSETTE|Tech|Tape,Music,80s,Rewind,Pencil
+CASUALTY|Life|War,Hurt,Dead,Accident,Victim
+CATALYST|Science|Speed,Reaction,Change,Chemistry,Spark
+CATASTROPHE|Life|Disaster,Terrible,End,Crisis,Huge
+CATEGORY|Life|Group,Type,Sort,Class,Kind
+CAUSE|Life|Reason,Effect,Charity,Make,Why
+CAUTION|Life|Warning,Yellow,Careful,Sign,Slow
+CAVALRY|History|Horses,Soldiers,Army,Charge,Sword
+CEASEFIRE|History|Stop,War,Shooting,Peace,Truce
+CELEBRATION|Fun|Party,Win,Cake,Cheers,Happy
+CELLULAR|Tech|Phone,Data,Biology,Tower,Signal
+CENSORSHIP|Media|Ban,Hide,Speech,Block,Bleep
+CENTIPEDE|Animal|Hundred,Legs,Bug,Crawl,Long
+CENTRIFUGE|Science|Spin,Lab,Fast,Separate,Blood
+CERAMIC|Art|Clay,Mug,Pottery,Tile,Break
+CEREBRAL|Science|Brain,Smart,Think,Head,Mind
+CERTAINTY|Life|Sure,100%,Doubt,Fact,Know
+CHALLENGE|Fun|Hard,Dare,Test,Compete,Try
+CHAMBER|Home|Room,Heart,Echo,Secret,Gun
+CHAMELEON|Animal|Color,Change,Lizard,Eyes,Blend
+CHAMPIONSHIP|Sport|Final,Trophy,Winner,League,Title
+CHANCELLOR|Job|Leader,Germany,University,Head,Prime
+CHAOTIC|Life|Crazy,Mess,Random,Disorder,Wild
+CHARACTER|Fun|Person,Movie,Letter,Good,Trait
+CHARISMA|Life|Charm,Leader,Likeable,Smile,Social
+CHARITY|Life|Donate,Give,Poor,Help,Money
+CHARLATAN|Life|Fake,Fraud,Liar,Scam,Trick
+CHASM|Nature|Deep,Gap,Canyon,Cliff,Split
+CHAUFFEUR|Job|Drive,Rich,Limo,Car,Uniform
+CHECKPOINT|Travel|Border,Guard,Save,Game,Stop
+CHEF-D'OEUVRE|Art|Masterpiece,Best,Art,French,Great
+CHEMISTRY|Science|Elements,Lab,Mix,Love,Periodic
+CHERISH|Life|Love,Treasure,Care,Hold,Memory
+CHIVALRY|History|Knight,Polite,Door,Honor,Code
+CHLOROPHYLL|Science|Green,Plant,Leaf,Sun,Photo
+CHOREOGRAPHY|Fun|Dance,Steps,Move,Stage,Plan
+CHRONICLE|Book|Story,History,Time,Record,Book
+CHRONOLOGY|Time|Order,Time,Dates,Sequence,History
+CIPHER|Tech|Code,Secret,Zero,Decode,Encrypt
+CIRCUITRY|Tech|Wires,Board,Chip,Electric,Design
+CIRCULATION|Health|Blood,Heart,Air,Newspaper,Flow
+CIRCUMSTANCE|Life|Situation,Condition,Fact,Event,Case
+CITATION|Life|Ticket,Police,Quote,Source,Award
+CIVILIZATION|History|Human,Cities,Ancient,Society,Culture
+CLAIRVOYANT|Fun|Psychic,Future,See,Mind,Ghost
+CLAMOR|Life|Noise,Loud,Crowd,Shout,Yell
+CLANDESTINE|Life|Secret,Spy,Hidden,Night,Covert
+CLARIFY|Language|Explain,Clear,Make,Sure,Understand
+CLASH|Life|Fight,Colors,Sword,Conflict,Noise
+CLASSIC|Life|Old,Best,Movie,Car,Timeless
+CLASSIFY|Science|Sort,Group,Secret,Label,Type
+CLAUSTROPHOBIA|Health|Tight,Space,Elevator,Fear,Small
+CLEMENCY|Law|Mercy,Forgive,Governor,Sentence,Spare
+CLICHE|Language|Overused,Phrase,Boring,Movie,Common
+CLIENT|Job|Customer,Lawyer,Computer,Server,Pay
+CLIMAX|Fun|Peak,Movie,End,Exciting,Story
+CLINIC|Health|Doctor,Small,Hospital,Health,Visit
+CLIPPING|Media|Newspaper,Cut,Audio,Nail,Video
+CLONE|Science|Copy,Exact,Sheep,Sci-Fi,Same
+CLOSURE|Life|End,Door,Peace,Move,On
+CLUMSY|Life|Drop,Trip,Awkward,Fall,Hands
+CLUSTER|Science|Group,Bunch,Stars,Data,Close
+COALITION|Life|Group,Allies,Parties,Together,Team
+COAX|Life|Persuade,Gentle,Convince,Talk,Sweet
+COBALT|Science|Blue,Metal,Battery,Color,Element
+COEXIST|Life|Together,Peace,Live,Bumper,Sticker
+COGNITIVE|Science|Brain,Think,Mind,Mental,Memory
+COHERENT|Language|Clear,Sense,Logical,Speech,Understand
+COINCIDENCE|Life|Luck,Same,Time,Accident,Chance
+COLLABORATE|Job|Work,Together,Team,Project,Help
+COLLAPSE|Life|Fall,Building,Down,Tired,Crash
+COLLATERAL|Life|Loan,Bank,Damage,Side,Security
+COLLEAGUE|Job|Coworker,Office,Job,Partner,Team
+COLLECTOR|Fun|Art,Stamps,Rare,Hobby,Buy
+COLLISION|Travel|Crash,Car,Hit,Impact,Physics
+COLLOQUIAL|Language|Slang,Casual,Speak,Everyday,Word
+COLOSSAL|Life|Huge,Giant,Big,Massive,Size
+COMBUSTION|Science|Burn,Engine,Fire,Gas,Explode
+COMFORTABLE|Life|Cozy,Soft,Chair,Rich,Easy
+COMMANDER|Job|Army,Leader,Order,Ship,Boss
+COMMEMORATE|Life|Remember,Statue,Holiday,Honor,Event
+COMMERCE|Life|Trade,Buy,Sell,Business,Online
+COMMISSION|Job|Pay,Percent,Art,Group,Sales
+COMMITMENT|Life|Promise,Marriage,Stick,Work,Dedicated
+COMMODITY|Life|Gold,Oil,Wheat,Trade,Good
+COMMONWEALTH|History|British,Nations,State,Group,Rich
+COMMOTION|Life|Noise,Crowd,Chaos,Trouble,Loud
+COMMUTE|Travel|Drive,Work,Train,Daily,Traffic
+COMPACT|Life|Small,Car,Makeup,Agreement,Dense
+COMPANION|Life|Friend,Dog,Travel,Partner,With
+COMPASSION|Life|Kind,Care,Heart,Help,Pity
+COMPATIBLE|Tech|Match,Work,Together,Software,Couple
+COMPEL|Life|Force,Make,Strong,Reason,Must
+COMPENSATE|Job|Pay,Money,Make,Up,Salary
+COMPETITION|Sport|Rival,Win,Race,Business,Contest
+COMPILE|Tech|Code,Put,Together,List,Program
+COMPLACENT|Life|Lazy,Satisfied,Care,Change,Stop
+COMPLAINT|Life|Unhappy,Manager,Problem,Report,Cry
+COMPLEMENT|Life|Match,Go,Well,Wine,Complete
+COMPLEX|Life|Hard,Simple,Building,Math,Complicated
+COMPLIMENT|Life|Nice,Say,Pretty,Praise,Kind
+COMPONENT|Tech|Part,Piece,Machine,Build,Inside
+COMPOSE|Music|Write,Music,Calm,Poem,Create
+COMPOUND|Science|Mix,Two,Chemistry,Word,House
+COMPREHEND|Language|Understand,Read,Know,Get,Brain
+COMPRESS|Tech|Zip,File,Squeeze,Small,Air
+COMPROMISE|Life|Meet,Middle,Agree,Both,Give
+COMPULSORY|Life|Must,Required,School,Law,Choice
+CONCEAL|Life|Hide,Secret,Cover,Mask,Show
+CONCEDE|Life|Admit,Lose,Give,Up,Election
+CONCEIT|Life|Proud,Ego,Vain,Mirror,Brag
+CONCENTRATE|Life|Focus,Think,Study,Juice,Hard
+CONCEPT|Life|Idea,Design,Car,Thought,New
+CONCERN|Life|Worry,Care,Business,Problem,Matter
+CONCISE|Language|Short,Clear,Words,Brief,Exact
+CONCLUDE|Life|End,Finish,Decide,Essay,Finally
+CONCRETE|Life|Real,Cement,Sidewalk,Hard,Proof
+CONCUR|Life|Agree,Same,Opinion,Yes,Judge
+CONDEMN|Law|Judge,Bad,Building,Punish,Guilt
+CONDENSE|Science|Short,Water,Cloud,Milk,Small
+CONDITION|Life|State,Health,If,Rule,Terms
+CONDUCT|Music|Orchestra,Behave,Wire,Heat,Lead
+CONFESS|Crime|Admit,Truth,Secret,Police,Priest
+CONFIDE|Life|Secret,Trust,Tell,Friend,Private
+CONFIDENT|Life|Sure,Brave,Self,Believe,Strong
+CONFINE|Life|Limit,Prison,Small,Room,Keep
+CONFIRM|Life|Yes,Verify,Email,Sure,Flight
+CONFISCATE|Law|Take,Teacher,Police,Away,Rule
+CONFLICT|Life|Fight,War,Schedule,Problem,Clash
+CONFORM|Life|Follow,Rules,Same,Crowd,Fit
+CONFRONT|Life|Face,Argue,Problem,Stand,Up
+CONFUSION|Life|Lost,Question,Mix,Brain,Huh
+CONGENIAL|Life|Friendly,Nice,Pleasant,Warm,Easy
+CONGESTION|Travel|Traffic,Nose,Sick,Crowd,Jam
+CONGRATULATE|Fun|Win,Happy,Bravo,Well,Done
+CONGREGATE|Life|Gather,Group,Church,Meet,Crowd
+CONGRESS|Law|Government,Laws,Senate,USA,Vote
+CONJECTURE|Science|Guess,Theory,No,Proof,Think
+CONJUNCTION|Language|And,But,Word,Grammar,Space
+CONJURE|Fun|Magic,Ghost,Wizard,Pull,Hat
+CONQUER|History|Win,Take,Over,Army,King
+CONSCIENCE|Life|Right,Wrong,Guilt,Voice,Angel
+CONSCIOUS|Health|Awake,Aware,Mind,Knock,Out
+CONSECUTIVE|Math|Row,Order,Next,Three,Days
+CONSENSUS|Life|Agree,All,Group,Decision,Vote
+CONSENT|Law|Yes,Allow,Permission,Sign,Agree
+CONSEQUENCE|Life|Result,Punish,Action,Effect,Bad
+CONSERVATION|Nature|Save,Nature,Animals,Energy,Park
+CONSIDER|Life|Think,About,Care,Option,Maybe
+CONSISTENT|Life|Same,Always,Steady,Reliable,Every
+CONSOLE|Tech|PlayStation,Xbox,Comfort,Sad,Panel
+CONSPIRACY|Fun|Secret,Plot,Aliens,Theory,Government
+CONSTANT|Math|Always,Never,Change,Steady,Same
+CONSTELLATION|Space|Stars,Sky,Orion,Shape,Night
+CONSTITUTION|Law|Law,Country,Document,Rights,USA
+CONSTRAIN|Life|Limit,Hold,Back,Tight,Force
+CONSTRUCT|Job|Build,House,Make,Worker,Lego
+CONSULTANT|Job|Advice,Expert,Pay,Business,Help
+CONSUME|Life|Eat,Buy,Use,Fire,Time
+CONTACT|Life|Touch,Phone,Lens,Eye,Call
+CONTAGION|Health|Virus,Spread,Sick,Movie,Touch
+CONTAIN|Life|Hold,Inside,Box,Stop,Spread
+CONTAMINATE|Science|Dirty,Poison,Water,Pure,Ruin
+CONTEMPLATE|Life|Think,Deep,Stare,Consider,Plan
+CONTEMPORARY|Art|Modern,Now,Same,Time,Art
+CONTEMPT|Law|Court,Hate,Disrespect,Judge,Look
+CONTEND|Sport|Compete,Argue,Claim,Fight,Title
+CONTENT|Tech|Video,Happy,Inside,Social,Media
+CONTESTANT|Fun|Game,Show,Win,Compete,Player
+CONTEXT|Language|Meaning,Around,Words,Situation,Clue
+CONTINENT|Travel|Land,World,Seven,Europe,Asia
+CONTINGENCY|Job|Backup,Plan,Emergency,If,Case
+CONTINUE|Life|Go,On,Keep,Pause,Next
+CONTOUR|Art|Line,Shape,Makeup,Map,Edge
+CONTRABAND|Crime|Illegal,Smuggle,Border,Airport,Hide
+CONTRADICT|Language|Opposite,Say,Wrong,Argue,Lie
+CONTRARY|Life|Opposite,Against,Stubborn,Mary,View
+CONTRAST|Art|Compare,Different,Black,White,Screen
+CONTRIBUTE|Life|Give,Help,Money,Team,Add
+CONTROL|Tech|Button,Remote,Boss,Power,Limit
+CONTROVERSY|Media|Argue,News,Scandal,Public,Split
+CONVENIENT|Life|Easy,Near,Store,Time,Save
+CONVENT|Life|Nuns,Church,Building,Quiet,Pray
+CONVENTION|Fun|Comic,Con,Meeting,Rule,Big
+CONVERGE|Math|Meet,Point,Lines,Together,Come
+CONVERSE|Language|Talk,Shoes,Opposite,Chat,Speak
+CONVERT|Tech|Change,File,Religion,Points,Turn
+CONVEY|Life|Carry,Message,Move,Show,Express
+CONVICT|Crime|Guilty,Prison,Judge,Jail,Criminal
+CONVINCE|Life|Persuade,Believe,Talk,Sure,Win
+CONVOLUTED|Language|Twisted,Confusing,Long,Story,Hard
+CONVOY|Travel|Trucks,Cars,Group,Escort,Road
+COOPERATE|Life|Work,Together,Help,Team,Police
+COORDINATE|Math|Map,GPS,Match,Plan,XY
+COPE|Life|Handle,Stress,Deal,Survive,Hard
+COPYCAT|Fun|Copy,Same,Imitate,Steal,Cat
+COPYRIGHT|Law|Legal,Symbol,Copy,Steal,Author
+CORDIAL|Life|Friendly,Warm,Drink,Polite,Sweet
+CORE|Science|Apple,Earth,Center,Abs,Hard
+CORNERSTONE|Job|First,Stone,Important,Base,Build
+CORONATION|History|King,Queen,Crown,Ceremony,Royal
+CORPORATE|Job|Business,Company,Office,Suit,Big
+CORPSE|Horror|Dead,Body,Ghost,Movie,Crime
+CORRECT|Life|Right,True,Fix,Check,Answer
+CORRELATE|Science|Connect,Link,Data,Match,Graph
+CORRESPOND|Life|Write,Letters,Match,News,Reporter
+CORRIDOR|Home|Hallway,Long,Doors,Hotel,School
+CORRODE|Science|Rust,Acid,Metal,Eat,Decay
+CORRUPT|Crime|Bribe,File,Bad,Politician,Broken
+COSMETIC|Life|Makeup,Lipstick,Face,Beauty,Surgery
+COSMIC|Space|Space,Stars,Universe,Ray,Big
+COSMOPOLITAN|Travel|City,World,Drink,Magazine,Diverse
+COSTUME|Fun|Dress,Halloween,Actor,Mask,Wear
+COUNCIL|Law|City,Group,Meet,Advise,Leaders
+COUNSEL|Law|Lawyer,Advice,Help,Therapy,Guide
+COUNTDOWN|Space|Ten,Nine,Rocket,New,Year
+COUNTERFEIT|Crime|Fake,Money,Copy,Illegal,Print
+COUNTERPART|Job|Equal,Other,Side,Match,Role
+COURIER|Job|Deliver,Package,Bike,Fast,Message
+COURTESY|Life|Polite,Manners,Free,Please,Thank
+COVENANT|Law|Promise,Contract,Sacred,Agree,Old
+COVERT|Life|Secret,Spy,Hidden,Operation,CIA
+COVET|Life|Want,Jealous,Envy,Other,Desire
+COWARD|Life|Scared,Brave,Chicken,Run,Fear
+COZY|Home|Warm,Blanket,Small,Sofa,Comfortable
+CRAFTY|Life|Clever,Sly,Art,Make,Fox
+CRAMP|Body|Muscle,Leg,Pain,Swim,Tight
+CRANIUM|Body|Skull,Head,Brain,Bone,Protect
+CRASH|Tech|Car,Computer,Loud,Sleep,Market
+CRAVE|Food|Want,Chocolate,Hungry,Need,Desire
+CRAWL|Body|Baby,Slow,Bug,Ground,Hands
+CRAZE|Fun|Trend,Fad,Crazy,Popular,Short
+CREATION|Life|Make,Art,World,New,Invent
+CREDENTIAL|Tech|Login,Password,ID,Badge,Proof
+CREDIBLE|Life|Trust,Believable,Source,True,Witness
+CREED|Life|Belief,Assassin,Movie,Code,Faith
+CREEPY|Horror|Scary,Weird,Spider,Night,Stalk
+CREMATE|Life|Burn,Ashes,Funeral,Fire,Dead
+CRESCENDO|Music|Louder,Build,Music,Peak,Sound
+CREST|Nature|Wave,Top,Toothpaste,Bird,Family
+CREVASSE|Nature|Ice,Deep,Crack,Glacier,Fall
+CRINGE|Fun|Awkward,Embarrassed,Face,Video,Wince
+CRISIS|Life|Emergency,Problem,Big,Help,Panic
+CRISP|Food|Chips,Apple,Cold,Air,Fresh
+CRITERION|Life|Rule,Standard,Test,Judge,List
+CRITICAL|Life|Important,Hospital,Judge,Movie,Health
+CROOKED|Life|Straight,Bent,Crime,Teeth,Line
+CROP|Food|Farm,Cut,Photo,Corn,Harvest
+CROSSROAD|Travel|Intersection,Choice,Decide,Four,Way
+CRUCIAL|Life|Important,Key,Need,Vital,Moment
+CRUDE|Life|Oil,Rude,Rough,Joke,Unrefined
+CRUEL|Life|Mean,Hurt,Kind,Villain,Harsh
+CRUISE|Travel|Ship,Car,Slow,Vacation,Ocean
+CRUMBLE|Food|Cookie,Fall,Apart,Wall,Bread
+CRUSADE|History|Knight,War,Cause,Campaign,Old
+CRUSH|Life|Love,Soda,Can,Press,Candy
+CRUST|Food|Pizza,Bread,Earth,Pie,Hard
+CRYPT|Horror|Tomb,Underground,Dead,Skeleton,Dark
+CRYPTIC|Language|Mystery,Code,Puzzle,Hidden,Message
+CRYPTOGRAPHY|Tech|Encrypt,Secret,Code,Bitcoin,Math
+CUBICLE|Job|Office,Desk,Walls,Box,Work
+CUISINE|Food|Cooking,French,Food,Style,Chef
+CULPRIT|Crime|Guilty,Did,It,Crime,Catch
+CULTIVATE|Nature|Farm,Grow,Soil,Skill,Friend
+CULTURE|Life|Country,Art,Food,Music,Tradition
+CUMBERSOME|Life|Heavy,Awkward,Hard,Carry,Slow
+CUNNING|Life|Smart,Fox,Trick,Clever,Sly
+CURATE|Art|Museum,Choose,Art,Playlist,List
+CURATOR|Job|Museum,Art,Gallery,Organize,Show
+CURFEW|Life|Night,Home,Time,Strict,Late
+CURIOSITY|Life|Cat,Wonder,Ask,Learn,Mars
+CURRENCY|Life|Money,Dollar,Euro,Cash,Exchange
+CURRENT|Nature|Now,River,Electric,Flow,News
+CURRICULUM|Life|School,Subjects,Plan,Class,Teach
+CURSE|Fun|Witch,Bad,Word,Magic,Luck
+CURSIVE|Language|Write,Handwriting,Connect,Script,School
+CURTAIL|Life|Cut,Short,Limit,Reduce,Stop
+CUSTARD|Food|Yellow,Dessert,Egg,Cream,Pie
+CUSTODY|Law|Police,Child,Prison,Hold,Parent
+CUSTOM|Life|Tradition,Made,Order,Suit,Habit
+CUTLERY|Home|Fork,Knife,Spoon,Silver,Eat
+CYBERNETICS|Tech|Robot,Human,Cyborg,Tech,Control
+CYCLE|Life|Bike,Repeat,Circle,Wash,Life
+CYNICAL|Life|Doubt,Negative,Trust,Sarcastic,People
+`,
+  extreme: `
+ABERRATION|Science|Weird,Normal,Different,Error,Rare
+ABEYANCE|Law|Pause,Hold,Wait,Stop,Temporary
+ABHORRENT|Life|Hate,Disgusting,Awful,Gross,Evil
+ABJURE|Law|Swear,Give,Up,Reject,Oath
+ABLUTION|Life|Wash,Clean,Water,Ritual,Hands
+ABNEGATION|Life|Deny,Self,Give,Up,Sacrifice
+ABOMINABLE|Fun|Snowman,Terrible,Gross,Monster,Bad
+ABORIGINAL|History|Native,First,Australia,People,Old
+ABORTIVE|Life|Fail,Early,Stop,Attempt,Short
+ABRIDGE|Book|Shorten,Book,Cut,Summary,Edit
+ABROGATE|Law|Cancel,Law,End,Repeal,Official
+ABSCOND|Crime|Run,Away,Hide,Steal,Escape
+ABSOLUTION|Life|Forgive,Sin,Priest,Free,Guilt
+ABSTAIN|Life|Vote,No,Stop,Alcohol,Refuse
+ABSTEMIOUS|Life|Moderate,Eat,Drink,Simple,Strict
+ABSTRACT|Art|Idea,Concept,Art,Real,Hard
+ABSTRUSE|Language|Hard,Understand,Deep,Complex,Confusing
+ABYSS|Nature|Deep,Hole,Dark,Ocean,Bottomless
+ACADEMIA|Job|University,Professor,Research,School,Study
+ACCEDE|Law|Agree,Join,King,Throne,Yes
+ACCELERATE|Science|Fast,Gas,Pedal,Speed,Up
+ACCESSORY|Clothes|Bag,Belt,Crime,Extra,Phone
+ACCLAIM|Fun|Praise,Award,Critics,Clap,Famous
+ACCLIMATE|Nature|Adjust,Weather,Altitude,Used,To
+ACCOLADE|Fun|Award,Honor,Oscar,Praise,Trophy
+ACCOMMODATE|Travel|Hotel,Room,Help,Fit,Space
+ACCOST|Life|Approach,Aggressive,Street,Talk,Stop
+ACCRETION|Science|Grow,Layers,Slow,Space,Build
+ACCRUE|Finance|Interest,Bank,Grow,Add,Time
+ACERBIC|Language|Sour,Sharp,Sarcastic,Bitter,Tone
+ACHROMATIC|Art|Black,White,No,Color,Gray
+ACIDITY|Science|Sour,Lemon,pH,Stomach,Burn
+ACME|Life|Top,Peak,Best,Cartoon,Company
+ACQUIESCE|Life|Agree,Quiet,Give,In,Accept
+ACQUITTAL|Law|Not,Guilty,Court,Free,Jury
+ACRIMONY|Life|Bitter,Anger,Divorce,Fight,Words
+ACROPHOBIA|Health|Heights,Fear,High,Look,Down
+ACTUARY|Finance|Insurance,Math,Risk,Death,Stats
+ACUMEN|Job|Smart,Business,Sharp,Quick,Skill
+ADAGE|Language|Saying,Proverb,Old,Wise,Quote
+ADAMANT|Life|Stubborn,No,Change,Firm,Hard
+ADDENDUM|Book|End,Book,Add,Extra,Note
+ADEPT|Life|Skilled,Good,Pro,Expert,Master
+ADHERE|Life|Stick,Glue,Follow,Rules,Close
+ADJOURN|Law|Pause,Meeting,Court,End,Break
+ADJUNCT|Job|Professor,Part,Time,Extra,Add
+ADMONISH|Life|Scold,Warn,Teacher,Gentle,Stop
+ADROIT|Life|Clever,Skillful,Hands,Quick,Smart
+ADULATION|Fun|Praise,Fans,Worship,Flatter,Love
+ADULTERATE|Science|Mix,Pure,Fake,Ruin,Add
+ADVENT|Life|Arrive,Christmas,Start,New,Come
+ADVERSITY|Life|Hardship,Trouble,Overcome,Bad,Luck
+ADVOCATE|Law|Support,Lawyer,Speak,For,Cause
+AESTHETIC|Art|Pretty,Look,Style,Beauty,Vibe
+AFFABLE|Life|Friendly,Nice,Easy,Talk,Warm
+AFFECTATION|Life|Fake,Act,Accent,Pretend,Show
+AFFIDAVIT|Law|Swear,Paper,Court,Sign,Truth
+AFFINITY|Life|Like,Match,Natural,Connection,Attract
+AFFLUENCE|Finance|Rich,Wealth,Money,Luxury,High
+AFFRONT|Life|Insult,Offend,Slap,Rude,Pride
+AFICIONADO|Fun|Fan,Expert,Coffee,Wine,Love
+AGGRANDIZE|Life|Exaggerate,Power,Bigger,Ego,Rich
+AGGRAVATE|Life|Annoy,Worse,Mad,Irritate,Bother
+AGGREGATE|Math|Total,Sum,Combine,Rock,Group
+AGHAST|Life|Shocked,Horror,Mouth,Open,Scared
+AGILE|Sport|Fast,Move,Software,Cat,Flexible
+AGNOSTIC|Life|God,Doubt,Know,Religion,Maybe
+AGRARIAN|Nature|Farm,Land,Crops,Rural,Soil
+ALACRITY|Life|Eager,Fast,Happy,Ready,Quick
+ALCHEMY|History|Gold,Magic,Lead,Medieval,Science
+ALDERMAN|Law|City,Council,Leader,Vote,Local
+ALIAS|Crime|Fake,Name,Spy,Known,As
+ALIENATE|Life|Push,Away,Alone,Isolate,Friend
+ALIGN|Tech|Line,Up,Straight,Wheels,Agree
+ALLAY|Life|Calm,Fear,Ease,Worry,Reduce
+ALLEGORY|Book|Story,Hidden,Meaning,Symbol,Animal
+ALLEVIATE|Health|Pain,Ease,Better,Medicine,Help
+ALLITERATION|Language|Same,Letter,Sound,Poem,Peter
+ALLOCATE|Finance|Budget,Give,Share,Time,Assign
+ALLUDE|Language|Hint,Mention,Indirect,Refer,Book
+ALLURE|Life|Attract,Charm,Tempt,Beauty,Draw
+ALOOF|Life|Cold,Distant,Cat,Alone,Snob
+ALTRUISM|Life|Selfless,Help,Others,Kind,Charity
+AMALGAMATE|Job|Merge,Combine,Mix,Companies,Two
+AMATEUR|Sport|Beginner,Pro,Hobby,Free,Unpaid
+AMBIENCE|Fun|Mood,Restaurant,Lights,Music,Vibe
+AMBIDEXTROUS|Body|Both,Hands,Write,Left,Right
+AMBIVALENT|Life|Mixed,Feelings,Unsure,Both,Sides
+AMELIORATE|Life|Improve,Better,Bad,Situation,Fix
+AMENABLE|Life|Open,Agree,Willing,Easy,Change
+AMENDMENT|Law|Change,Law,Constitution,Add,Fix
+AMENITY|Travel|Hotel,Pool,Wifi,Comfort,Extra
+AMIABLE|Life|Friendly,Nice,Smile,Easy,Good
+AMICABLE|Life|Peaceful,Divorce,Friendly,Agree,No
+AMITY|Life|Friendship,Peace,Nations,Good,Harmony
+AMNESTY|Law|Pardon,Forgive,Crime,Prison,Free
+AMORAL|Life|Right,Wrong,No,Morals,Care
+AMORPHOUS|Science|No,Shape,Blob,Liquid,Change
+AMORTIZE|Finance|Loan,Pay,Monthly,Debt,Bank
+AMPHIBIAN|Animal|Frog,Water,Land,Both,Salamander
+AMPLIFY|Tech|Loud,Sound,Guitar,Bigger,Increase
+AMULET|Fun|Charm,Necklace,Magic,Luck,Protect
+ANACHRONISM|History|Wrong,Time,Watch,Medieval,Movie
+ANALOGOUS|Language|Similar,Compare,Same,Like,Function
+ANARCHY|Law|No,Rules,Chaos,Government,Mad
+ANATHEMA|Life|Hate,Curse,Ban,Church,Enemy
+ANCILLARY|Job|Extra,Help,Support,Side,Secondary
+ANDROGYNOUS|Life|Both,Male,Female,Look,Gender
+ANEMIA|Health|Blood,Iron,Tired,Pale,Red
+ANESTHESIA|Health|Sleep,Surgery,Pain,Numb,Doctor
+ANGUISH|Life|Pain,Sad,Suffer,Heartbreak,Cry
+ANIMATED|Fun|Cartoon,Lively,Energy,Move,Pixar
+ANNALS|History|Records,History,Year,Books,Archive
+ANNEX|History|Take,Land,Building,Add,Country
+ANNIHILATE|Fun|Destroy,Zero,Total,Wipe,Out
+ANNOTATE|Book|Notes,Margin,Comment,Highlight,Read
+ANNUITY|Finance|Money,Year,Retire,Pay,Insurance
+ANNUL|Law|Cancel,Marriage,Void,Zero,End
+ANOMALY|Science|Weird,Different,Error,Space,Outlier
+ANTAGONIST|Book|Villain,Enemy,Hero,Against,Story
+ANTECEDENT|Language|Before,Grammar,Pronoun,Past,Cause
+ANTEDILUVIAN|History|Old,Flood,Ancient,Noah,Outdated
+ANTHOLOGY|Book|Collection,Stories,Poems,Book,Various
+ANTHROPOLOGY|Science|Humans,Culture,Study,Past,Tribe
+ANTIPATHY|Life|Hate,Dislike,Strong,Feeling,Against
+ANTITHESIS|Language|Opposite,Exact,Contrast,Idea,Clash
+APATHY|Life|Care,Nothing,Bored,Lazy,Emotion
+APEX|Nature|Top,Predator,Peak,Best,Point
+APHORISM|Language|Short,Wise,Saying,Quote,Truth
+APLOMB|Life|Calm,Confident,Grace,Pressure,Cool
+APOCALYPSE|Fun|End,World,Zombie,Disaster,Bible
+APOCRYPHAL|Book|Fake,Story,Doubt,Legend,True
+APOGEE|Space|Highest,Point,Orbit,Moon,Peak
+APOLOGETIC|Life|Sorry,Guilty,Regret,Excuse,Tone
+APPALLING|Life|Shocking,Awful,Terrible,Horrible,Bad
+APPARATUS|Science|Machine,Lab,Gym,Gear,Equipment
+APPARITION|Horror|Ghost,Appear,Spirit,See,Scary
+APPEASE|Life|Calm,Angry,Give,In,Peace
+APPELLATION|Language|Name,Title,Call,Label,Word
+APPEND|Tech|Add,End,File,Attach,List
+APPLAUD|Fun|Clap,Praise,Hands,Show,Approve
+APPOSITE|Language|Fit,Right,Exact,Relevant,Apt
+APPRAISE|Finance|Value,House,Worth,Price,Judge
+APPREHEND|Crime|Arrest,Catch,Understand,Police,Fear
+APPRISE|Job|Inform,Tell,Update,News,Let
+APPROPRIATE|Life|Right,Fit,Steal,Money,Proper
+APTITUDE|Job|Talent,Skill,Test,Natural,Smart
+AQUATIC|Nature|Water,Fish,Swim,Pool,Ocean
+ARABLE|Nature|Farm,Land,Grow,Soil,Crops
+ARBITER|Law|Judge,Decide,Fair,Ref,Dispute
+ARCANE|Fun|Secret,Magic,Mysterious,Old,Few
+ARCHAIC|Language|Old,Ancient,Outdated,Word,Time
+ARCHETYPE|Book|Original,Model,Hero,Pattern,Classic
+ARCHIPELAGO|Travel|Islands,Chain,Group,Ocean,Hawaii
+ARDENT|Life|Passionate,Hot,Fan,Love,Strong
+ARDUOUS|Life|Hard,Climb,Work,Tiring,Difficult
+ARIA|Music|Opera,Solo,Song,Sing,Voice
+ARID|Nature|Dry,Desert,No,Rain,Sand
+ARMADA|History|Ships,Fleet,Spain,War,Navy
+ARRAIGN|Law|Court,Charge,Crime,Judge,Guilty
+ARRAY|Tech|List,Data,Many,Solar,Display
+ARREARS|Finance|Late,Money,Owe,Debt,Rent
+ARROGANCE|Life|Ego,Proud,Think,Better,Rude
+ARSENAL|Life|Weapons,Guns,Soccer,Team,Store
+ARTICULATE|Language|Speak,Clear,Words,Well,Joint
+ARTIFICE|Life|Trick,Fake,Clever,Deceive,Craft
+ARTISAN|Job|Craft,Handmade,Bread,Cheese,Skill
+ASCETIC|Life|Monk,Simple,No,Luxury,Fast
+ASCRIBE|Life|Credit,Cause,Attribute,Give,Reason
+ASPERSION|Life|Insult,Slander,Rumor,Cast,Bad
+ASPIRE|Life|Dream,Goal,Hope,High,Aim
+ASSAIL|Life|Attack,Questions,Hit,Critics,Storm
+ASSENT|Law|Agree,Yes,Nod,Approve,Sign
+ASSIDUOUS|Job|Hard,Work,Careful,Detail,Focus
+ASSIMILATE|Science|Blend,Culture,Borg,Absorb,Learn
+ASSUAGE|Life|Ease,Pain,Hunger,Calm,Less
+ASTUTE|Life|Smart,Sharp,Notice,Clever,Business
+ATAVISM|Science|Ancient,Return,Gene,Throwback,Past
+ATHEIST|Life|God,No,Believe,Religion,Science
+ATONE|Life|Sorry,Sin,Make,Up,Pay
+ATROCIOUS|Life|Terrible,Evil,Bad,Horrible,Awful
+ATROPHY|Health|Muscle,Shrink,Weak,Use,Waste
+ATTENUATE|Science|Weak,Less,Thin,Reduce,Signal
+ATTEST|Law|Swear,Truth,Witness,Sign,Proof
+ATTIRE|Clothes|Clothes,Wear,Formal,Suit,Dress
+ATTRIBUTE|Life|Quality,Trait,Credit,Cause,Tag
+AUDACIOUS|Life|Bold,Dare,Brave,Rude,Risk
+AUDIBLE|Sound|Hear,Loud,Football,Sound,Clear
+AUGMENT|Tech|Add,Bigger,Reality,Increase,VR
+AUGUR|History|Predict,Future,Sign,Omen,Roman
+AUGUST|Life|Grand,Respect,Month,Noble,High
+AURA|Fun|Glow,Energy,Vibe,Around,Color
+AUSPICIOUS|Life|Lucky,Good,Start,Sign,Fortune
+AUSTERE|Life|Strict,Plain,Simple,Cold,Budget
+AUTONOMY|Law|Free,Self,Rule,Robot,Control
+AVARICE|Life|Greed,Money,Gold,Want,Hoard
+AVENGE|Fun|Revenge,Hero,Payback,Hurt,Justice
+AVER|Law|Claim,State,True,Swear,Say
+AVID|Fun|Fan,Eager,Reader,Love,Crazy
+AVOW|Law|Swear,Admit,Open,Promise,Declare
+AWRY|Life|Wrong,Crooked,Plan,Off,Sideways
+AXIOM|Math|Truth,Rule,Self,Evident,Math
+BABEL|Language|Noise,Tower,Languages,Confuse,Talk
+BACCHANAL|Fun|Party,Wine,Wild,Drunk,Roman
+BADGER|Animal|Annoy,Bug,Pester,Black,White
+BAFFLE|Life|Confuse,Puzzle,Mystery,Stump,Trick
+BALEFUL|Life|Evil,Threat,Scary,Harm,Dark
+BALLAST|Travel|Ship,Heavy,Balance,Weight,Water
+BALM|Health|Soothing,Lip,Cream,Heal,Calm
+BANAL|Language|Boring,Common,Original,Dull,Cliché
+BANE|Life|Ruin,Curse,Batman,Poison,Enemy
+BANTER|Fun|Joke,Tease,Chat,Funny,Playful
+BARD|Fun|Poet,Sing,Shakespeare,Story,Lute
+BAROQUE|Art|Fancy,Gold,Music,Art,1600s
+BARRAGE|Life|Questions,Bombs,Many,Fast,Hit
+BARREN|Nature|Empty,Desert,No,Plants,Child
+BASELESS|Life|No,Proof,False,Rumor,Ground
+BASTION|History|Fort,Strong,Defend,Castle,Wall
+BATHOS|Art|Cheesy,Sad,Funny,Fail,Drama
+BAUBLE|Life|Cheap,Jewelry,Shiny,Toy,Tree
+BEAM|Home|Wood,Light,Smile,Laser,Balance
+BEATITUDE|Life|Blessed,Happy,Peace,Saint,Joy
+BEDLAM|Life|Chaos,Crazy,Noise,Mad,Asylum
+BEFRIEND|Life|Friend,Make,Nice,Help,New
+BEGET|Life|Cause,Create,Father,Lead,To
+BEGRUDGE|Life|Envy,Jealous,Give,Reluctant,Mad
+BEGUILE|Life|Charm,Trick,Deceive,Enchant,Smile
+BEHEMOTH|Fun|Giant,Huge,Monster,Company,Big
+BEHEST|Life|Order,Request,Command,Wish,Ask
+BELABOR|Language|Explain,Too,Long,Beat,Point
+BELEAGUER|Life|Trouble,Surround,Stress,Army,Siege
+BELIE|Life|Hide,Contradict,False,Show,True
+BELITTLE|Life|Small,Insult,Mean,Down,Mock
+BELLICOSE|Life|Fight,War,Angry,Aggressive,Argue
+BELLIGERENT|Life|Drunk,Fight,Rude,Hostile,War
+BEMOAN|Life|Complain,Sad,Cry,Cry,Over
+BEMUSED|Life|Confused,Puzzled,Lost,Blank,Thought
+BENEDICTION|Life|Blessing,Prayer,End,Church,Good
+BENEFACTOR|Life|Rich,Give,Help,Donate,Secret
+BENEVOLENT|Life|Kind,Good,Nice,Charity,Heart
+BENIGN|Health|Safe,Harmless,Cancer,Kind,Gentle
+BEQUEATH|Law|Will,Leave,Die,Money,Give
+BERATE|Life|Yell,Scold,Angry,Critique,Harsh
+BEREFT|Life|Lost,Sad,Empty,Without,Grief
+BERSERK|Fun|Crazy,Mad,Wild,Viking,Out
+BESEECH|Life|Beg,Please,Ask,Pray,Kneel
+BESET|Life|Trouble,Attack,Surround,Problems,Hit
+BESMIRCH|Life|Dirty,Ruin,Reputation,Name,Slander
+BESTIAL|Animal|Beast,Wild,Cruel,Animal,Brutal
+BESTOW|Life|Give,Honor,Award,Gift,King
+BETROTHED|Life|Engaged,Fiance,Marry,Ring,Promise
+BEVY|Life|Group,Birds,Many,Crowd,Girls
+BIANNUAL|Time|Twice,Year,Six,Months,Event
+BICKER|Life|Argue,Petty,Kids,Couples,Fight
+BIENNIAL|Time|Two,Years,Once,Plant,Event
+BIGOT|Life|Hate,Prejudice,Unfair,Racist,Narrow
+BILATERAL|Law|Two,Sides,Treaty,Both,Country
+BILK|Crime|Cheat,Money,Scam,Steal,Trick
+BILLOW|Nature|Smoke,Cloud,Sail,Wind,Swell
+BINARY|Tech|Zero,One,Two,Code,Computer
+BIPARTISAN|Law|Two,Parties,Agree,Politics,Vote
+BIZARRE|Life|Strange,Weird,Crazy,Odd,Alien
+BLANCH|Food|White,Boil,Vegetables,Pale,Fear
+BLAND|Food|No,Taste,Boring,Salt,Plain
+BLASE|Life|Bored,Cool,Care,Unimpressed,Seen
+BLATANT|Life|Obvious,Clear,Lie,Loud,Hide
+BLEAK|Life|Cold,Gray,No,Hope,Sad
+BLEMISH|Body|Pimple,Spot,Flaw,Skin,Mark
+BLIGHT|Nature|Plant,Disease,Ruin,City,Decay
+BLISS|Life|Happy,Pure,Joy,Heaven,Peace
+BLITHE|Life|Carefree,Happy,Ignore,Light,Cheer
+BLOAT|Body|Full,Gas,Software,Big,Swell
+BLUDGEON|Crime|Club,Hit,Heavy,Weapon,Beat
+BLUFF|Fun|Poker,Fake,Lie,Cliff,Trick
+BLUNT|Life|Honest,Dull,Knife,Direct,Rude
+BLURT|Language|Say,Sudden,Secret,Mouth,Fast
+BLUSTER|Nature|Wind,Loud,Brag,Empty,Threat
+BODE|Life|Sign,Future,Good,Bad,Omen
+BOGUS|Life|Fake,False,Not,Real,Scam
+BOISTEROUS|Life|Loud,Rowdy,Happy,Party,Kids
+BOLSTER|Life|Support,Boost,Pillow,Strong,Help
+BOMBARD|Life|Attack,Questions,Bombs,Hit,Many
+BOMBASTIC|Language|Big,Words,Loud,Show,Off
+BONANZA|Finance|Gold,Rich,Luck,Windfall,Big
+BONDAGE|History|Slave,Chains,Tied,Free,Prison
+BONMOT|Language|Clever,Joke,Witty,French,Remark
+BOON|Life|Gift,Blessing,Help,Benefit,Good
+BOOR|Life|Rude,Man,Manners,Loud,Crude
+BOOTLEG|Crime|Illegal,Copy,Alcohol,Movie,Fake
+BOREAL|Nature|North,Forest,Cold,Snow,Woods
+BOTCH|Life|Mess,Up,Fail,Ruin,Clumsy
+BOUNTIFUL|Nature|Many,Food,Plenty,Generous,Harvest
+BOURGEOIS|History|Middle,Class,Rich,Fancy,French
+BOUT|Sport|Boxing,Fight,Sick,Flu,Short
+BOVINE|Animal|Cow,Beef,Moo,Farm,Milk
+BOWDLERIZE|Book|Censor,Cut,Clean,Words,Book
+BOYCOTT|Life|Stop,Buy,Protest,Company,Ban
+BRAGGART|Life|Brag,Boast,Ego,Talk,Show
+BRANDISH|Life|Wave,Sword,Gun,Threat,Show
+BRASH|Life|Rude,Fast,Bold,Reckless,Loud
+BRASS|Music|Metal,Trumpet,Tuba,Nerve,Band
+BRAVADO|Life|Fake,Brave,Show,Off,Swagger
+BRAWN|Body|Muscle,Strong,Brain,Power,Lift
+BRAZEN|Life|Bold,Shameless,Brass,Face,Rude
+BREVITY|Language|Short,Brief,Time,Words,Wit
+BRIGAND|History|Bandit,Robber,Forest,Thief,Outlaw
+BRINK|Life|Edge,Cliff,War,Almost,Point
+BRISK|Nature|Fast,Cold,Walk,Fresh,Tea
+BRISTLE|Body|Hair,Brush,Pig,Angry,Sharp
+BRITTLE|Science|Break,Easy,Bone,Candy,Hard
+BROACH|Language|Topic,Bring,Up,Start,Pin
+BROMIDE|Language|Boring,Cliché,Quote,Calm,Chemical
+BROOD|Animal|Think,Sad,Chicks,Eggs,Dark
+BROWBEAT|Life|Bully,Scare,Boss,Force,Intimidate
+BRUNT|Life|Force,Main,Hit,Take,Attack
+BRUSQUE|Life|Short,Rude,Blunt,Quick,Talk
+BUCOLIC|Nature|Farm,Country,Sheep,Peace,Nature
+BUFFOON|Fun|Clown,Idiot,Fool,Funny,Silly
+BULWARK|History|Wall,Defend,Fort,Protect,Strong
+BUMPTIOUS|Life|Loud,Proud,Rude,Pushy,Ego
+BUNGLE|Life|Mess,Up,Clumsy,Drop,Fail
+BUOYANT|Science|Float,Water,Happy,Cheer,Light
+BURGEON|Nature|Grow,Fast,Bloom,Bud,Expand
+BURLESQUE|Fun|Show,Comedy,Dance,Parody,Stage
+BURNISH|Life|Polish,Shine,Metal,Rub,Bright
+BUTTRESS|Home|Wall,Support,Church,Hold,Up
+CABAL|Crime|Secret,Group,Plot,Power,Plan
+CACHE|Tech|Hide,Treasure,Memory,Store,Fast
+CACOPHONY|Sound|Noise,Loud,Bad,Clash,Ears
+CADAVER|Health|Dead,Body,Medical,School,Morgue
+CAJOLE|Life|Flatter,Persuade,Sweet,Talk,Trick
+CALAMITOUS|Life|Disaster,Terrible,Bad,Ruin,Tragic
+CALCIFY|Science|Bone,Hard,Stone,Old,Stubborn
+CALCULATING|Life|Sly,Plan,Cold,Math,Scheme
+CALIBRE|Life|Gun,Quality,Size,Talent,High
+CALLOUS|Body|Cold,Heart,Skin,Foot,Mean
+CALLOW|Life|Young,Green,Immature,New,Inexperienced
+CALUMNY|Law|Lie,Slander,Ruin,Name,False
+CAMARADERIE|Life|Friends,Team,Trust,Army,Bond
+CAMEO|Fun|Actor,Short,Movie,Jewelry,Brief
+CANARD|Language|Fake,News,Rumor,Hoax,Lie
+CANDID|Life|Honest,Photo,Frank,Truth,Open
+CANDOR|Life|Honest,Truth,Open,Frank,Direct
+CANINE|Animal|Dog,Tooth,Wolf,Pet,Sharp
+CANON|Book|Rule,Law,Star,Wars,Church
+CANT|Language|Slang,Fake,Talk,Slope,Tilt
+CANTANKEROUS|Life|Grumpy,Argue,Old,Mean,Cranky
+CANVASS|Life|Vote,Ask,Door,Survey,Campaign
+CAPACIOUS|Home|Big,Room,Space,Hold,Much
+CAPILLARY|Health|Blood,Tiny,Tube,Vein,Body
+CAPITULATE|History|Surrender,Give,Up,War,Lose
+CAPRICIOUS|Life|Change,Mood,Unpredictable,Whim,Fickle
+CAPTIOUS|Life|Pick,Faults,Critique,Nag,Petty
+CARAPACE|Animal|Shell,Turtle,Crab,Hard,Back
+CARCASS|Animal|Dead,Animal,Body,Meat,Bones
+CARDINAL|Nature|Red,Bird,Church,Main,Number
+CAREEN|Travel|Swerve,Car,Fast,Out,Control
+CARNAGE|Life|Blood,War,Kill,Mess,Slaughter
+CARNAL|Life|Body,Flesh,Desire,Earthly,Physical
+CARP|Animal|Fish,Complain,Nag,Pond,Gold
+CARRION|Animal|Dead,Vulture,Meat,Rot,Eat
+CARTE BLANCHE|Law|Blank,Check,Free,Do,Anything
+CARTEL|Finance|Drugs,Price,Group,Monopoly,Illegal
+CASCADE|Nature|Waterfall,Series,Fall,Effect,Flow
+CASTIGATE|Life|Scold,Punish,Harsh,Critique,Beat
+CASUALTY|Life|War,Death,Injury,Victim,Accident
+CATACLYSM|Nature|Disaster,Flood,Earthquake,End,Big
+CATAPULT|History|Throw,Castle,Rock,Launch,Sling
+CATCH-22|Life|Trap,Impossible,Rule,Loop,Book
+CATEGORICAL|Language|Absolute,Clear,No,Doubt,Group
+CATHARSIS|Life|Cry,Release,Emotion,Relief,Art
+CATHOLIC|Life|Universal,Church,Pope,Wide,All
+CAUCUS|Law|Meeting,Politics,Vote,Party,Iowa
+CAUSTIC|Science|Burn,Acid,Sarcastic,Sharp,Mean
+CAVALIER|History|Careless,Knight,Arrogant,Horse,Easy
+CAVEAT|Law|Warning,Condition,Catch,Note,Latin
+CAVIL|Life|Complain,Petty,Nitpick,Argue,Small
+CAVORT|Fun|Jump,Dance,Play,Happy,Run
+CEDE|Law|Give,Up,Land,Yield,Surrender
+CELERITY|Life|Speed,Fast,Quick,Swift,Haste
+CELESTIAL|Space|Sky,Stars,Heaven,Moon,Angel
+CELIBATE|Life|Single,No,Sex,Monk,Vow
+CENSURE|Law|Scold,Official,Blame,Congress,Bad
+CENTENARIAN|Life|Hundred,Years,Old,Person,Age
+CENTRIPETAL|Science|Center,Spin,Force,Circle,Inward
+CEREBRATION|Science|Think,Brain,Mind,Thought,Process
+CHAGRIN|Life|Embarrassed,Disappointed,Fail,Shame,Upset
+CHALICE|History|Cup,Gold,Wine,Grail,Church
+CHAMPION|Sport|Support,Winner,Defend,First,Best
+CHANCELLERY|Law|Office,Embassy,Leader,State,Desk
+CHARADE|Fun|Act,Game,Fake,Pretend,Guess
+CHARISMATIC|Life|Charm,Leader,Attractive,People,Love
+CHARY|Life|Careful,Cautious,Shy,Trust,Wary
+CHASTE|Life|Pure,Simple,No,Sex,Clean
+CHASTISE|Life|Scold,Punish,Beat,Teacher,Harsh
+CHAUVINISM|Life|Superior,Country,Men,Proud,Blind
+CHICANERY|Crime|Trick,Lawyer,Deceive,Clever,Cheat
+CHIDE|Life|Scold,Gentle,Nag,Kid,Mild
+CHIMERA|Fun|Monster,Dream,Impossible,Lion,Goat
+CHOLERIC|Life|Angry,Hot,Temper,Mad,Quick
+CHRONIC|Health|Long,Time,Pain,Always,Habit
+CHRONOMETER|Tech|Clock,Exact,Time,Ship,Watch
+CHURLISH|Life|Rude,Mean,Grumpy,Manners,Stubborn
+CIRCUITOUS|Travel|Long,Way,Round,Indirect,Twist
+CIRCUMLOCUTION|Language|Many,Words,Indirect,Long,Talk
+CIRCUMSPECT|Life|Careful,Look,Around,Risk,Safe
+CIRCUMVENT|Life|Avoid,Bypass,Rule,Trick,Around
+CITADEL|History|Fort,Castle,City,High,Defend
+CIVIC|Life|City,Citizen,Duty,Honda,Vote
+CLAMBER|Sport|Climb,Hands,Feet,Awkward,Rock
+CLAMMY|Body|Wet,Cold,Hands,Sweat,Skin
+CLAMOROUS|Sound|Loud,Noisy,Crowd,Shout,Yell
+CLANGOR|Sound|Metal,Loud,Bell,Noise,Ring
+CLARION|Sound|Clear,Loud,Trumpet,Call,Bright
+CLEAVE|Life|Split,Cut,Stick,Together,Axe
+CLEMENT|Nature|Mild,Weather,Mercy,Kind,Gentle
+CLERICAL|Job|Office,Church,Priest,Paperwork,Desk
+CLIFFHANGER|Fun|End,Suspense,Season,Wait,Edge
+CLIMATE|Nature|Weather,Zone,Global,Average,Temp
+CLIQUE|Life|Group,High,School,Friends,Exclusive
+CLOISTER|Life|Monk,Quiet,Hide,Convent,Shut
+CLOUT|Life|Power,Influence,Hit,Fame,Social
+COAGULATE|Health|Blood,Clot,Thick,Milk,Solid
+COALESCE|Science|Merge,Together,Combine,Grow,Group
+CODDLE|Life|Baby,Spoil,Egg,Boil,Soft
+CODICIL|Law|Will,Add,Change,Law,End
+COERCE|Crime|Force,Threat,Make,Do,Bullying
+COGENT|Language|Strong,Argument,Clear,Convince,Logic
+COGITATE|Life|Think,Deep,Brain,Plan,Ponder
+COGNATE|Language|Same,Root,Word,Language,Related
+COGNIZANT|Life|Aware,Know,Mind,Notice,See
+COHESION|Science|Stick,Together,Water,Team,Unity
+COHORT|History|Group,Friend,Roman,Age,Partner
+COLLATE|Job|Sort,Pages,Order,Data,Put
+COLLOQUY|Language|Talk,Formal,Conversation,Meeting,Speak
+COLLUSION|Crime|Secret,Cheat,Deal,Illegal,Two
+COMATOSE|Health|Coma,Sleep,Dead,Deep,Unconscious
+COMBUSTIBLE|Science|Burn,Fire,Gas,Easy,Explode
+COMELY|Life|Pretty,Nice,Look,Attractive,Face
+COMITY|Law|Polite,Nations,Peace,Respect,Friend
+COMMENSURATE|Job|Equal,Pay,Size,Match,Fair
+COMMISERATE|Life|Sympathy,Sad,Share,Pity,Friend
+COMMODIOUS|Home|Roomy,Big,Space,House,Large
+COMMUTATION|Law|Sentence,Less,Train,Change,Prison
+COMPENDIUM|Book|Summary,Book,List,All,Facts
+COMPLACENCY|Life|Smug,Lazy,Safe,Care,Stop
+COMPLIANT|Law|Follow,Rules,Obey,Yes,Bend
+COMPLICITY|Crime|Help,Crime,Guilty,Partner,Secret
+COMPUNCTION|Life|Guilt,Sorry,Regret,Conscience,Feel
+CONCAVE|Math|Cave,In,Lens,Spoon,Curve
+CONCEITED|Life|Vain,Mirror,Proud,Ego,Self
+CONCILIATE|Life|Peace,Make,Up,Calm,Argue
+CONCLAVE|Life|Secret,Meeting,Pope,Cardinals,Lock
+CONCOCT|Food|Mix,Plan,Story,Potion,Cook
+CONCOMITANT|Life|Same,Time,With,Accompany,Together
+CONCORD|Life|Peace,Agree,Harmony,Grape,Plane
+CONCOURSE|Travel|Airport,Crowd,Hall,Walk,Open
+CONCUPISCENCE|Life|Desire,Lust,Want,Strong,Flesh
+CONCURRENT|Tech|Same,Time,Parallel,Together,Run
+CONDESCEND|Life|Look,Down,Snob,Talk,Patronize
+CONDIGN|Law|Deserved,Punish,Fair,Right,Just
+CONDOLE|Life|Sad,Funeral,Sorry,Sympathy,Loss
+CONDONE|Life|Allow,Forgive,Ignore,Bad,Accept
+CONDUCIVE|Life|Help,Lead,To,Good,Environment
+CONDUIT|Tech|Pipe,Wire,Channel,Water,Pass
+CONFABULATE|Language|Chat,Make,Up,Memory,Story
+CONFECTION|Food|Candy,Sweet,Cake,Sugar,Shop
+CONFEDERATE|History|Ally,South,Union,Partner,Crime
+CONFER|Job|Talk,Give,Degree,Meet,Discuss
+CONFIDANT|Life|Friend,Secret,Trust,Tell,Close
+CONFLAGRATION|Nature|Huge,Fire,Burn,Forest,War
+CONFLUENCE|Nature|Rivers,Meet,Crowd,Join,Flow
+CONFORMITY|Life|Same,Rules,Follow,Crowd,Fit
+CONFOUND|Life|Confuse,Puzzle,Mix,Up,Surprise
+CONGEAL|Food|Thick,Cold,Grease,Jello,Solid
+CONGENITAL|Health|Birth,Born,Disease,Gene,Defect
+CONGESTED|Health|Nose,Traffic,Full,Blocked,Crowd
+CONGLOMERATE|Finance|Huge,Company,Rock,Mix,Merge
+CONGREGATE|Life|Meet,Group,Church,Crowd,Gather
+CONGRUENT|Math|Same,Shape,Size,Triangle,Match
+CONIFER|Nature|Pine,Tree,Cone,Evergreen,Needle
+CONJUGAL|Law|Marriage,Husband,Wife,Visit,Prison
+CONJURE|Fun|Magic,Spell,Ghost,Pull,Imagine
+CONNIVE|Crime|Plot,Secret,Ignore,Cheat,Plan
+CONNOISSEUR|Food|Expert,Wine,Art,Taste,Fine
+CONNOTATION|Language|Feeling,Word,Extra,Meaning,Imply
+CONSANGUINITY|Law|Blood,Family,Related,Same,Gene
+CONSCIENTIOUS|Job|Careful,Honest,Hard,Work,Right
+CONSCRIPT|History|Draft,Army,Soldier,Force,War
+CONSECRATE|Life|Sacred,Holy,Church,Bless,Ground
+CONSENSUAL|Law|Agree,Both,Yes,Consent,Allowed
+CONSEQUENTIAL|Life|Important,Result,Big,Effect,Follow
+CONSERVATORY|Music|Music,School,Glass,Plants,Room
+CONSIGN|Job|Send,Sell,Shop,Give,Ship
+CONSOLE|Life|Comfort,Sad,Game,Panel,Desk
+CONSOLIDATE|Job|Combine,Debt,Merge,Strong,One
+CONSONANCE|Music|Agree,Harmony,Sound,Rhyme,Peace
+CONSPICUOUS|Life|Notice,Stand,Out,Obvious,See
+CONSPIRATOR|Crime|Plot,Secret,Partner,Treason,Plan
+CONSTERNATION|Life|Shock,Worry,Dismay,Fear,Sudden
+CONSTITUENT|Law|Voter,Part,Ingredient,District,Member
+CONSTRICT|Animal|Snake,Tight,Squeeze,Narrow,Throat
+CONSTRUE|Language|Interpret,Understand,Read,Mean,Explain
+CONSUMMATE|Life|Perfect,Complete,Master,Skill,Marriage
+CONTAGIOUS|Health|Laugh,Yawn,Sick,Spread,Catch
+CONTAMINANT|Science|Dirty,Poison,Pollute,Water,Bad
+CONTEMPLATIVE|Life|Quiet,Think,Deep,Monk,Stare
+CONTEMPTIBLE|Life|Hate,Deserve,Mean,Low,Pathetic
+CONTEND|Life|Fight,Argue,Compete,Claim,Say
+CONTENTIOUS|Life|Argue,Fight,Topic,Debate,Quarrel
+CONTIGUOUS|Travel|Touch,Border,Next,To,States
+CONTINENCE|Health|Self,Control,Hold,Bladder,Restrain
+CONTORT|Body|Twist,Body,Face,Bend,Circus
+CONTRABAND|Crime|Smuggle,Illegal,Drugs,Hide,Border
+CONTRACTILE|Science|Shrink,Muscle,Pull,Tight,Small
+CONTRAVENE|Law|Break,Rule,Law,Against,Violate
+CONTRITE|Life|Sorry,Guilt,Repent,Sin,Ashamed
+CONTRIVE|Life|Plan,Clever,Fake,Device,Invent
+CONTROVERT|Language|Argue,Deny,Disprove,Debate,Opposite
+CONTUMACIOUS|Law|Stubborn,Rebel,Court,Disobey,Defy
+CONTUSION|Health|Bruise,Hit,Purple,Skin,Hurt
+CONUNDRUM|Fun|Riddle,Puzzle,Hard,Problem,Mystery
+CONVALESCE|Health|Recover,Sick,Rest,Better,Heal
+CONVENIENCE|Life|Easy,Store,Fast,Comfort,Save
+CONVERGENCE|Tech|Meet,Point,Media,Lines,Same
+CONVERSANT|Language|Know,Familiar,Speak,Topic,Well
+CONVICTION|Law|Guilty,Strong,Belief,Prison,Judge
+CONVIVIAL|Fun|Party,Friendly,Happy,Food,Drink
+CONVOKE|Law|Call,Meeting,Together,Parliament,Summon
+CONVOLUTED|Language|Complex,Twist,Confuse,Hard,Long
+COPIOUS|Life|Many,Notes,Plenty,Lots,Rich
+COQUETTE|Life|Flirt,Woman,Tease,Playful,Charm
+CORDIALITY|Life|Warm,Friendly,Polite,Welcome,Nice
+CORNUCOPIA|Food|Horn,Plenty,Thanksgiving,Fruit,Full
+COROLLARY|Math|Result,Follow,Proof,Fact,Natural
+CORPOREAL|Life|Body,Physical,Ghost,Touch,Real
+CORPULENT|Body|Fat,Heavy,Big,Stout,Body
+CORROBORATE|Law|Confirm,Witness,Story,Proof,Back
+CORROSIVE|Science|Acid,Rust,Eat,Metal,Burn
+CORRUGATED|Life|Cardboard,Box,Wavy,Roof,Metal
+COSSET|Life|Pamper,Spoil,Baby,Pet,Soft
+COTERIE|Life|Group,Friends,Exclusive,Circle,Club
+COUNTENANCE|Body|Face,Allow,Approve,Look,Expression
+COUNTERACT|Science|Stop,Cancel,Effect,Poison,Fight
+COUNTERVAIL|Life|Balance,Against,Equal,Force,Offset
+COUP|History|Overthrow,Government,Army,Sudden,Take
+COURIER|Job|Deliver,Mail,Bike,Fast,Package
+COVEN|Fun|Witches,Thirteen,Magic,Group,Circle
+COVERT|Life|Secret,Hidden,Spy,Mission,Quiet
+COVETOUS|Life|Greedy,Jealous,Want,Other,Envy
+COWER|Body|Hide,Scared,Shrink,Dog,Fear
+COY|Life|Shy,Flirt,Quiet,Secret,Play
+CRABBED|Life|Grumpy,Handwriting,Small,Hard,Read
+CRAFTY|Life|Sly,Clever,Trick,Art,Fox
+CRASS|Life|Rude,Stupid,Insensitive,Crude,Money
+CRAVEN|Life|Coward,Scared,Brave,Fear,Weak
+CREDENCE|Life|Believe,Trust,True,Accept,Faith
+CREDULOUS|Life|Gullible,Believe,Easy,Fool,Trick
+CREED|Life|Belief,Code,Religion,Motto,Faith
+CRESTFALLEN|Life|Sad,Disappointed,Fail,Head,Down
+CREVICE|Nature|Crack,Rock,Narrow,Wall,Gap
+CRINGE|Body|Wince,Awkward,Shrink,Embarrassed,Pain
+CRITERIA|Life|Rules,List,Judge,Standard,Test
+CRITIQUE|Art|Review,Judge,Art,Essay,Point
+CRONY|Life|Friend,Corrupt,Job,Buddy,Boss
+CROON|Music|Sing,Soft,Sinatra,Low,Love
+CROTCHETY|Life|Grumpy,Old,Man,Cranky,Weird
+CRUX|Life|Main,Point,Heart,Problem,Core
+CRYPTIC|Language|Hidden,Puzzle,Secret,Short,Mystery
+CUBISM|Art|Picasso,Shapes,Art,Paint,Squares
+CUDGEL|Crime|Club,Stick,Hit,Beat,Wood
+CULINARY|Food|Cook,Chef,Kitchen,Food,School
+CULMINATE|Life|End,Peak,Finish,Top,Result
+CULPABLE|Law|Guilty,Blame,Fault,Crime,Wrong
+CUMULATIVE|Math|Add,Up,Total,Grade,All
+CUPIDITY|Life|Greed,Money,Love,Gold,Desire
+CURMUDGEON|Life|Grumpy,Old,Mean,Stubborn,Man
+CURSORY|Life|Quick,Fast,Look,Surface,Rush
+CURT|Language|Short,Rude,Blunt,Reply,Brief
+CYNIC|Life|Doubt,People,Selfish,Trust,Sarcastic
+CYNOSURE|Life|Center,Attention,Star,Look,Eye
+`,
+};
+
+window.WordDeck = class WordDeck {
+  constructor() {
+    this.packs = {};
+    for (const [diff, raw] of Object.entries(window.RAW_WORD_PACKS)) {
+      this.packs[diff] = this.parseRaw(raw, diff);
+    }
+    this.customCards = [];
+    this.usedKeys = new Set();
+  }
+
+  parseRaw(raw, diff) {
+    return raw
+      .trim()
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(Boolean)
+      .map(line => {
+        const parts = line.split('|');
+        const word = (parts[0] || '').trim();
+        const category = (parts[1] || diff).trim();
+        const forbidden = (parts[2] || '')
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
+          .slice(0, 5);
+        return { word, category, forbidden, diff };
+      })
+      .filter(c => c.word && c.forbidden.length >= 3);
+  }
+
+  setCustomCards(cards) {
+    this.customCards = Array.isArray(cards) ? cards : [];
+  }
+
+  getTotalCount() {
+    return (
+      Object.values(this.packs).reduce((sum, arr) => sum + arr.length, 0) +
+      this.customCards.length
+    );
+  }
+
+  resetSession() {
+    this.usedKeys.clear();
+  }
+
+  drawCard(diff = 'normal', isSuddenDeath = false) {
+    let pool = [];
+    if (isSuddenDeath) {
+      pool = [...this.packs.extreme, ...this.packs.hard];
+    } else {
+      pool = [...(this.packs[diff] || this.packs.normal)];
+      if (this.customCards.length > 0) {
+        pool = pool.concat(this.customCards);
+      }
+    }
+
+    let available = pool.filter(c => !this.usedKeys.has(`${c.diff}:${c.word}`));
+    if (available.length === 0) {
+      this.usedKeys.clear();
+      available = pool;
+    }
+
+    const pick = available[Math.floor(Math.random() * available.length)];
+    this.usedKeys.add(`${pick.diff}:${pick.word}`);
+    return pick;
+  }
+};
+
+
+</script>
+    <script>
+/* === game.js === */
+/**
+ * BuzzWord Cipher - Clean 16-Word Multiplayer Game Engine (Free4Talk Compliant)
+ */
+(function () {
+  const bridge = window.Free4TalkBridge();
+  const sound = new window.SoundFX();
+  const deck = new window.WordDeck();
+
+  const BOARD_SIZE = 16;
+  const RING_CIRC = 2 * Math.PI * 17; // 106.8
+
+  const DIFF_POINTS = {
+    easy: 10,
+    normal: 20,
+    hard: 30,
+    extreme: 40,
+    custom: 20,
+  };
+
+  function getCardPoints(card) {
+    const wordLen = card && card.word ? card.word.replace(/\s+/g, '').length : 5;
+    let pts = DIFF_POINTS[(card && card.diff) || 'normal'] || 20;
+    if (state.settings.diff === 'mixed') {
+      if (wordLen >= 10 && pts < 40) pts += 10;
+      else if (wordLen <= 4 && pts > 10) pts -= 10;
+    }
+    return pts;
+  }
+
+  function levenshtein(a, b) {
+    const m = a.length;
+    const n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+    return dp[m][n];
+  }
+
+  function checkGuessMatch(rawGuess, targetWord, allowTypos) {
+    const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const g = norm(rawGuess);
+    const t = norm(targetWord);
+    if (!g || !t) return { matched: false, corrected: false };
+    if (g === t) return { matched: true, corrected: false };
+    if (!allowTypos) return { matched: false, corrected: false };
+
+    const maxDist = t.length <= 3 ? 0 : t.length <= 6 ? 1 : t.length <= 10 ? 2 : 3;
+    if (maxDist > 0 && levenshtein(g, t) <= maxDist) {
+      return { matched: true, corrected: true };
+    }
+    return { matched: false, corrected: false };
+  }
+
+  function formatClock(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${r < 10 ? '0' : ''}${r}`;
+  }
+
+  const $ = sel => document.querySelector(sel);
+  const showScreen = name => {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    $(`#screen-${name}`).classList.add('active');
+  };
+
+  let me = { id: '', role: 'GUEST' };
+  let participants = [];
+  let timerHandle = null;
+  let countdownHandle = null;
+
+  let state = {
+    phase: 'lobby', // 'lobby' | 'preturn' | 'countdown' | 'playing' | 'round_end' | 'victory'
+    settings: {
+      totalRounds: 4,
+      roundTime: 90,
+      diff: 'normal', // easy | normal | hard | extreme | mixed
+      mode: 'party', // party (individual) | team (two teams)
+      typos: 'allowed', // allowed | exact
+      descPts: 'half', // half | off
+    },
+    teams: {}, // { [id]: 't1' | 't2' }
+    scores: {}, // { [id]: number } or { t1: number, t2: number }
+    roundScores: {}, // delta earned this turn
+    round: 1,
+    turnOrder: [],
+    turnIdx: 0,
+    speakerId: '',
+    countdown: 3,
+    timeLeft: 90,
+    streak: 0,
+    board: [], // 16 cards
+    guessFeed: [], // { whoId, text, hit, pts, descBonus }
+    roundTotalPts: 0,
+    customCount: 0,
+  };
+
+  const isOwner = () => me.role === 'OWNER';
+  const otherIds = () => participants.map(p => p.id).filter(id => id !== me.id);
+  const ownerIds = () => {
+    const owners = participants.filter(p => p.role === 'OWNER').map(p => p.id);
+    return owners.length > 0 ? owners : otherIds();
+  };
+
+  function broadcastState() {
+    if (!isOwner()) return;
+    bridge.sendTcp(otherIds(), { type: 'STATE_SYNC', state });
+  }
+
+  function broadcastEvent(payload) {
+    bridge.sendTcp(otherIds(), payload);
+  }
+
+  function syncRoster() {
+    participants.forEach((p, idx) => {
+      if (!state.teams[p.id]) {
+        state.teams[p.id] = idx % 2 === 0 ? 't1' : 't2';
+      }
+      if (state.settings.mode === 'party' && state.scores[p.id] === undefined) {
+        state.scores[p.id] = 0;
+      }
+    });
+  }
+
+  function renderProfileChip(container, id, size = 28) {
+    container.innerHTML = '';
+    const av = document.createElement('div');
+    av.className = 'avatar-wrap';
+    av.style.width = `${size}px`;
+    av.style.height = `${size}px`;
+    av.appendChild(
+      bridge.createClientIframe('avatar', id, { width: `${size}px`, height: `${size}px` })
+    );
+
+    const nm = document.createElement('div');
+    nm.className = 'name-wrap';
+    nm.appendChild(
+      bridge.createClientIframe('name', id, {
+        fontSize: '13px',
+        fontWeight: '700',
+        color: '#f8fafc',
+        width: '120px',
+        height: '18px',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+      })
+    );
+
+    container.append(av, nm);
+  }
+
+  function getMyScore() {
+    if (state.settings.mode === 'team') {
+      const t = state.teams[me.id] || 't1';
+      return state.scores[t] || 0;
+    }
+    return state.scores[me.id] || 0;
+  }
+
+  function renderTopBar() {
+    const isActive = state.phase === 'playing';
+    $('#top-lobby-label').classList.toggle('hidden', isActive);
+    $('#top-timer-strip').classList.toggle('hidden', !isActive);
+
+    if (!isActive) {
+      const labels = {
+        lobby: `Lobby · ${participants.length} ${participants.length === 1 ? 'player' : 'players'}`,
+        preturn: `Round ${state.round}/${state.settings.totalRounds}`,
+        countdown: 'Starting…',
+        round_end: `Round ${state.round} done`,
+        victory: 'Match complete',
+      };
+      $('#top-lobby-label').textContent = labels[state.phase] || 'BuzzWord Cipher';
+      return;
+    }
+
+    $('#hud-clock').textContent = formatClock(state.timeLeft);
+    $('#hud-round-text').textContent = `R${state.round}/${state.settings.totalRounds}`;
+    $('#hud-my-score').innerHTML = `You <strong>${getMyScore()}</strong>`;
+
+    const pct = Math.max(0, Math.min(1, state.timeLeft / Math.max(1, state.settings.roundTime)));
+    const fg = $('#ring-fg');
+    if (fg) {
+      fg.style.strokeDashoffset = String(RING_CIRC * (1 - pct));
+    }
+    $('#ring-timer').classList.toggle('urgent', state.timeLeft <= 10);
+  }
+
+  function renderLobby() {
+    const isTeam = state.settings.mode === 'team';
+    $('#player-count-pill').textContent = `${participants.length}/16`;
+    $('#lobby-solo-box').classList.toggle('hidden', isTeam);
+    $('#lobby-teams-box').classList.toggle('hidden', !isTeam);
+    $('#host-badge-note').textContent = isOwner() ? "You're the host" : 'Host controls';
+
+    const buildRow = p => {
+      const row = document.createElement('div');
+      row.className = 'player-row';
+      const ident = document.createElement('div');
+      ident.className = 'player-ident';
+      renderProfileChip(ident, p.id, 30);
+      row.appendChild(ident);
+      if (p.role === 'OWNER') {
+        const badge = document.createElement('span');
+        badge.className = 'host-tag';
+        badge.textContent = 'HOST';
+        row.appendChild(badge);
+      }
+      return row;
+    };
+
+    if (!isTeam) {
+      const list = $('#lobby-players');
+      list.innerHTML = '';
+      participants.forEach(p => list.appendChild(buildRow(p)));
+    } else {
+      const t1 = participants.filter(p => (state.teams[p.id] || 't1') === 't1');
+      const t2 = participants.filter(p => state.teams[p.id] === 't2');
+      $('#t1-count').textContent = `${t1.length}/8`;
+      $('#t2-count').textContent = `${t2.length}/8`;
+      const l1 = $('#team-1-list');
+      const l2 = $('#team-2-list');
+      l1.innerHTML = '';
+      l2.innerHTML = '';
+      t1.forEach(p => l1.appendChild(buildRow(p)));
+      t2.forEach(p => l2.appendChild(buildRow(p)));
+    }
+
+    $('#opt-rounds').value = String(state.settings.totalRounds);
+    $('#opt-time').value = String(state.settings.roundTime);
+    $('#opt-diff').value = state.settings.diff;
+    $('#opt-mode').value = state.settings.mode;
+    $('#opt-typos').value = state.settings.typos;
+    $('#opt-desc-pts').value = state.settings.descPts;
+    $('#custom-count').textContent = String(state.customCount || 0);
+
+    ['#opt-rounds', '#opt-time', '#opt-diff', '#opt-mode', '#opt-typos', '#opt-desc-pts', '#btn-open-custom'].forEach(
+      sel => {
+        const el = $(sel);
+        if (el) el.disabled = !isOwner();
+      }
+    );
+
+    const diffLabel = {
+      easy: 'Easy words score 10 points each.',
+      normal: 'Normal words score 20 points each.',
+      hard: 'Hard words score 30 points each.',
+      extreme: 'Extreme words score 40 points each.',
+      mixed: 'Mixed words score 10–40 points by complexity.',
+    };
+    $('#settings-summary').textContent = diffLabel[state.settings.diff] || '';
+
+    const canStart = isOwner() && participants.length >= 1;
+    $('#btn-start-game').disabled = !canStart;
+    $('#start-helper').textContent = isOwner()
+      ? participants.length < 2
+        ? 'You can preview solo or invite friends into this Free4Talk room.'
+        : `${participants.length} players ready!`
+      : 'Waiting for the host to start…';
+  }
+
+  function renderPreturn() {
+    const amSpeaker = me.id === state.speakerId;
+    $('#preturn-kicker').textContent = `ROUND ${state.round} OF ${state.settings.totalRounds} · ${state.settings.roundTime} SEC`;
+    $('#preturn-title').textContent = amSpeaker ? "You're describing" : 'Get ready to guess';
+    $('#preturn-sub').textContent = amSpeaker
+      ? "Describe as many words as you can. Don't say the word itself."
+      : 'Listen closely on voice chat and type any word from the 16-word board.';
+
+    const spkChip = $('#preturn-speaker-chip');
+    spkChip.classList.toggle('hidden', amSpeaker);
+    if (!amSpeaker && state.speakerId) {
+      renderProfileChip(spkChip, state.speakerId, 26);
+    }
+
+    const canTrigger = amSpeaker || isOwner();
+    $('#btn-begin-turn').classList.toggle('hidden', !canTrigger);
+    $('#preturn-wait').classList.toggle('hidden', canTrigger);
+  }
+
+  function renderCountdown() {
+    $('#countdown-num').textContent = String(Math.max(1, state.countdown));
+  }
+
+  function renderSideScores() {
+    const el = $('#side-scores');
+    const hash = JSON.stringify({
+      mode: state.settings.mode,
+      scores: state.scores,
+      ids: participants.map(p => p.id),
+    });
+    if (el.dataset.hash === hash) return;
+    el.dataset.hash = hash;
+    el.innerHTML = '';
+
+    if (state.settings.mode === 'team') {
+      [
+        ['t1', 'Team 1', '#1cb8ff'],
+        ['t2', 'Team 2', '#fb7185'],
+      ].forEach(([key, label, color]) => {
+        const row = document.createElement('div');
+        row.className = 'score-row';
+        row.innerHTML = `<span style="color:${color};font-weight:700">${label}</span><span class="score-num">${
+          state.scores[key] || 0
+        }</span>`;
+        el.appendChild(row);
+      });
+      return;
+    }
+
+    const sorted = [...participants].sort(
+      (a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0)
+    );
+    sorted.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'score-row';
+      const ident = document.createElement('div');
+      ident.className = 'player-ident';
+      renderProfileChip(ident, p.id, 24);
+      const num = document.createElement('span');
+      num.className = 'score-num';
+      num.textContent = String(state.scores[p.id] || 0);
+      row.append(ident, num);
+      el.appendChild(row);
+    });
+  }
+
+  function renderGuessFeed(targetEl = $('#guess-feed')) {
+    if (!targetEl) return;
+    const feed = Array.isArray(state.guessFeed) ? state.guessFeed : [];
+    const hash = JSON.stringify(feed);
+    if (targetEl.dataset.hash === hash) return;
+    targetEl.dataset.hash = hash;
+    targetEl.innerHTML = '';
+
+    feed.slice(-12).forEach(item => {
+      const row = document.createElement('div');
+      row.className = `feed-row ${item.hit ? 'hit' : 'miss'}`;
+      const left = document.createElement('span');
+      if (item.hit) {
+        left.textContent = item.text;
+      } else {
+        left.innerHTML = `<span class="feed-who">${item.whoId === me.id ? 'You' : 'Guess'}</span>${item.text}`;
+      }
+      row.appendChild(left);
+
+      if (item.hit) {
+        const right = document.createElement('span');
+        right.className = 'feed-pts';
+        right.textContent =
+          item.descBonus > 0 ? `+${item.pts} · Desc +${item.descBonus}` : `+${item.pts}`;
+        row.appendChild(right);
+      }
+      targetEl.appendChild(row);
+    });
+    targetEl.scrollTop = targetEl.scrollHeight;
+  }
+
+  function renderGame() {
+    const amSpeaker = me.id === state.speakerId;
+    const isTeam = state.settings.mode === 'team';
+    const isOppTeam = isTeam && state.teams[me.id] !== state.teams[state.speakerId];
+    const canSeeWords = amSpeaker || isOppTeam;
+    const canGuess = !amSpeaker && !isOppTeam;
+
+    const solvedCount = state.board.filter(c => c.solved).length;
+    const leftCount = Math.max(0, state.board.length - solvedCount);
+
+    $('#board-role-label').textContent = amSpeaker
+      ? 'Describe any word'
+      : isOppTeam
+      ? 'Watch for forbidden words'
+      : 'Guess any word on the board';
+    $('#board-right-stat').textContent = amSpeaker
+      ? `+${state.roundTotalPts} so far`
+      : `${leftCount} / ${state.board.length} left`;
+
+    $('#guess-form').classList.toggle('hidden', !canGuess);
+    $('#btn-buzzer').classList.toggle('hidden', amSpeaker);
+    $('#btn-end-game').classList.toggle('hidden', !isOwner());
+    $('#feed-turn-label').textContent =
+      state.guessFeed.length === 0
+        ? 'Guesses will appear here'
+        : `Round ${state.round} · Live guesses`;
+
+    renderSideScores();
+    renderGuessFeed($('#guess-feed'));
+
+    const boardEl = $('#word-board');
+    const boardHash = JSON.stringify({
+      canSeeWords,
+      amSpeaker,
+      cards: state.board.map(c => `${c.word}:${c.solved}:${c.pts}:${c.typedRaw || ''}`),
+    });
+    if (boardEl.dataset.hash === boardHash) return;
+    boardEl.dataset.hash = boardHash;
+    boardEl.innerHTML = '';
+
+    state.board.forEach((card, i) => {
+      const tile = document.createElement('div');
+      const isGold = card.pts >= 30;
+      if (!canSeeWords && !card.solved) {
+        tile.className = 'cipher-tile mystery';
+        tile.textContent = '?';
+      } else {
+        tile.className = `cipher-tile ${isGold ? 'tier-gold' : ''} ${
+          card.solved ? 'solved' : ''
+        } ${amSpeaker && !card.solved ? 'describer-tile' : ''}`;
+
+        const pts = document.createElement('span');
+        pts.className = 'tile-pts';
+        pts.textContent = String(card.pts);
+        tile.appendChild(pts);
+
+        const w = document.createElement('div');
+        w.className = 'tile-word';
+        w.textContent = card.word;
+        tile.appendChild(w);
+
+        if (card.solved) {
+          const sub = document.createElement('div');
+          sub.className = 'tile-sub';
+          sub.textContent = card.wasCorrected ? `Fixed: ${card.typedRaw}` : `✓ +${card.pts}`;
+          tile.appendChild(sub);
+        } else if (amSpeaker) {
+          tile.title = 'Tap to mark solved if guessed on voice chat';
+          tile.addEventListener('click', () => {
+            if (isOwner()) solveTile(i);
+            else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'SOLVE_IDX', idx: i });
+          });
+        }
+      }
+      boardEl.appendChild(tile);
+    });
+  }
+
+  function renderLeaderboard(targetEl) {
+    targetEl.innerHTML = '';
+    if (state.settings.mode === 'team') {
+      const rows = [
+        { label: 'Team 1', key: 't1', color: '#1cb8ff' },
+        { label: 'Team 2', key: 't2', color: '#fb7185' },
+      ].sort((a, b) => (state.scores[b.key] || 0) - (state.scores[a.key] || 0));
+
+      rows.forEach((r, idx) => {
+        const el = document.createElement('div');
+        el.className = `lb-row ${idx === 0 ? 'first' : ''}`;
+        const delta = state.roundScores[r.key] || 0;
+        el.innerHTML = `<div class="player-ident"><span class="lb-rank">${
+          idx + 1
+        }</span><strong style="color:${r.color}">${r.label}</strong></div>
+          <div class="lb-right">${
+            delta > 0 ? `<span class="lb-delta">+${delta}</span>` : ''
+          }<span class="lb-total">${state.scores[r.key] || 0}</span></div>`;
+        targetEl.appendChild(el);
+      });
+      return;
+    }
+
+    const sorted = [...participants].sort(
+      (a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0)
+    );
+    sorted.forEach((p, idx) => {
+      const el = document.createElement('div');
+      el.className = `lb-row ${idx === 0 ? 'first' : ''}`;
+      const left = document.createElement('div');
+      left.className = 'player-ident';
+      const rank = document.createElement('span');
+      rank.className = 'lb-rank';
+      rank.textContent = String(idx + 1);
+      const prof = document.createElement('div');
+      prof.className = 'player-ident';
+      renderProfileChip(prof, p.id, 24);
+      left.append(rank, prof);
+
+      const right = document.createElement('div');
+      right.className = 'lb-right';
+      const delta = state.roundScores[p.id] || 0;
+      if (delta > 0) {
+        const dEl = document.createElement('span');
+        dEl.className = 'lb-delta';
+        dEl.textContent = `+${delta}`;
+        right.appendChild(dEl);
+      }
+      const tot = document.createElement('span');
+      tot.className = 'lb-total';
+      tot.textContent = String(state.scores[p.id] || 0);
+      right.appendChild(tot);
+
+      el.append(left, right);
+      targetEl.appendChild(el);
+    });
+  }
+
+  function renderRoundEnd() {
+    const found = state.board.filter(c => c.solved).length;
+    const missed = state.board.length - found;
+    $('#sum-kicker').textContent = `ROUND ${state.round} OF ${state.settings.totalRounds} COMPLETE`;
+    $('#sum-total-pts').textContent = `+${state.roundTotalPts}`;
+    $('#sum-found-sub').textContent = `${found} of ${state.board.length} words found`;
+    $('#sum-words-ratio').textContent = `${found} found · ${missed} missed`;
+
+    const pills = $('#sum-pills');
+    pills.innerHTML = '';
+    const myDelta =
+      state.settings.mode === 'team'
+        ? state.roundScores[state.teams[me.id] || 't1'] || 0
+        : state.roundScores[me.id] || 0;
+    const p1 = document.createElement('span');
+    p1.className = 'sum-pill blue';
+    p1.textContent = `You +${myDelta}`;
+    pills.appendChild(p1);
+
+    const descBonus = state.roundScores[state.speakerId] || 0;
+    if (descBonus > 0 && state.settings.mode === 'party') {
+      const p2 = document.createElement('span');
+      p2.className = 'sum-pill gold';
+      p2.textContent = `Describer +${descBonus}`;
+      pills.appendChild(p2);
+    }
+
+    const isLast =
+      state.round >= state.settings.totalRounds &&
+      state.turnIdx + 1 >= Math.max(1, state.turnOrder.length);
+    $('#next-turn-meta').textContent = isLast ? 'All turns finished' : `Next up`;
+    $('#next-turn-who').textContent = isLast ? 'See final winner' : 'Ready for next turn';
+    $('#btn-next-turn').textContent = isLast
+      ? 'Show winner →'
+      : `Start round ${
+          state.turnIdx + 1 >= state.turnOrder.length ? state.round + 1 : state.round
+        } →`;
+    $('#btn-next-turn').disabled = !isOwner();
+
+    renderLeaderboard($('#sum-leaderboard'));
+
+    const grid = $('#sum-words-grid');
+    grid.innerHTML = '';
+    state.board.forEach(c => {
+      const tile = document.createElement('div');
+      tile.className = `sum-word-tile ${c.solved ? 'found' : ''}`;
+      tile.innerHTML = `<div class="w">${c.word}</div><div class="m">${
+        c.solved ? `✓ +${c.pts}` : `missed · ${c.pts}`
+      }</div>`;
+      grid.appendChild(tile);
+    });
+
+    $('#btn-toggle-guesses').textContent = `Show everyone's guesses (${state.guessFeed.length})`;
+    renderGuessFeed($('#sum-all-guesses'));
+  }
+
+  function renderVictory() {
+    const award = window.AwardsEngine.getRandomVictoryAward();
+    $('#victory-art').innerHTML = award.svg;
+    $('#victory-tag').textContent = award.tag;
+    $('#victory-title').textContent = award.title;
+    $('#victory-caption').textContent = award.caption;
+    renderLeaderboard($('#victory-podium'));
+    $('#btn-play-again').disabled = !isOwner();
+    sound.playVictory();
+    window.AwardsEngine.launchConfetti(3200);
+  }
+
+  function renderAll() {
+    renderTopBar();
+    $('#btn-back-lobby').classList.toggle('hidden', !isOwner() || state.phase === 'lobby');
+
+    if (state.phase === 'lobby') {
+      showScreen('lobby');
+      renderLobby();
+    } else if (state.phase === 'preturn') {
+      showScreen('preturn');
+      renderPreturn();
+    } else if (state.phase === 'countdown') {
+      showScreen('countdown');
+      renderCountdown();
+    } else if (state.phase === 'playing') {
+      showScreen('game');
+      renderGame();
+    } else if (state.phase === 'round_end') {
+      showScreen('round-end');
+      renderRoundEnd();
+    } else if (state.phase === 'victory') {
+      showScreen('victory');
+      renderVictory();
+    }
+  }
+
+  function spawnFloatChip(msg) {
+    const layer = $('#float-toast-layer');
+    if (!layer) return;
+    const chip = document.createElement('div');
+    chip.className = 'float-chip';
+    chip.textContent = msg;
+    layer.appendChild(chip);
+    setTimeout(() => chip.remove(), 1400);
+  }
+
+  function clearTimers() {
+    if (timerHandle) {
+      clearInterval(timerHandle);
+      timerHandle = null;
+    }
+    if (countdownHandle) {
+      clearInterval(countdownHandle);
+      countdownHandle = null;
+    }
+  }
+
+  function dealBoard() {
+    const tiers = ['easy', 'normal', 'hard', 'extreme'];
+    const cards = [];
+    for (let i = 0; i < BOARD_SIZE; i++) {
+      let pickDiff = state.settings.diff;
+      if (state.settings.diff === 'mixed') {
+        pickDiff = tiers[i % tiers.length];
+      }
+      const c = deck.drawCard(pickDiff, false);
+      cards.push({
+        word: c.word,
+        diff: c.diff,
+        pts: getCardPoints(c),
+        solved: false,
+        typedRaw: null,
+        wasCorrected: false,
+      });
+    }
+    state.board = cards;
+  }
+
+  function startCountdownAndPlay() {
+    clearTimers();
+    state.phase = 'countdown';
+    state.countdown = 3;
+    sound.playCountdown(3);
+    broadcastEvent({ type: 'FX', fx: 'COUNTDOWN', step: 3 });
+    broadcastState();
+    renderAll();
+
+    countdownHandle = setInterval(() => {
+      state.countdown -= 1;
+      if (state.countdown > 0) {
+        sound.playCountdown(state.countdown);
+        broadcastEvent({ type: 'FX', fx: 'COUNTDOWN', step: state.countdown });
+        broadcastState();
+        renderAll();
+      } else {
+        clearTimers();
+        sound.playCountdown(0);
+        broadcastEvent({ type: 'FX', fx: 'COUNTDOWN', step: 0 });
+        state.phase = 'playing';
+        state.timeLeft = state.settings.roundTime;
+        state.streak = 0;
+        state.roundScores = {};
+        state.roundTotalPts = 0;
+        state.guessFeed = [];
+        dealBoard();
+        broadcastState();
+        renderAll();
+
+        timerHandle = setInterval(() => {
+          if (!isOwner() || state.phase !== 'playing') {
+            clearTimers();
+            return;
+          }
+          state.timeLeft = Math.max(0, state.timeLeft - 1);
+          if (state.timeLeft > 0 && state.timeLeft <= 10) {
+            sound.playTick();
+          }
+          if (state.timeLeft <= 0) {
+            clearTimers();
+            state.phase = 'round_end';
+            sound.playRoundEnd();
+            broadcastEvent({ type: 'FX', fx: 'ROUND_END' });
+          }
+          broadcastState();
+          renderAll();
+        }, 1000);
+      }
+    }, 900);
+  }
+
+  function solveTile(idx, guesserId = null, rawTyped = null, wasCorrected = false) {
+    const card = state.board[idx];
+    if (!card || card.solved) return;
+
+    card.solved = true;
+    card.typedRaw = rawTyped;
+    card.wasCorrected = wasCorrected;
+
+    const pts = card.pts;
+    let descBonus = 0;
+
+    if (state.settings.mode === 'team') {
+      const t = state.teams[state.speakerId] || 't1';
+      state.scores[t] = (state.scores[t] || 0) + pts;
+      state.roundScores[t] = (state.roundScores[t] || 0) + pts;
+      state.roundTotalPts += pts;
+    } else if (guesserId && guesserId !== state.speakerId) {
+      state.scores[guesserId] = (state.scores[guesserId] || 0) + pts;
+      state.roundScores[guesserId] = (state.roundScores[guesserId] || 0) + pts;
+      state.roundTotalPts += pts;
+
+      if (state.settings.descPts === 'half') {
+        descBonus = Math.round(pts * 0.5);
+        state.scores[state.speakerId] = (state.scores[state.speakerId] || 0) + descBonus;
+        state.roundScores[state.speakerId] =
+          (state.roundScores[state.speakerId] || 0) + descBonus;
+        state.roundTotalPts += descBonus;
+      }
+    } else {
+      state.scores[state.speakerId] = (state.scores[state.speakerId] || 0) + pts;
+      state.roundScores[state.speakerId] = (state.roundScores[state.speakerId] || 0) + pts;
+      state.roundTotalPts += pts;
+    }
+
+    state.streak += 1;
+    sound.playHit(state.streak);
+    broadcastEvent({ type: 'FX', fx: 'HIT', streak: state.streak });
+
+    const chipMsg = rawTyped
+      ? wasCorrected
+        ? `+${pts} ${card.word} (fixed "${rawTyped}")`
+        : `+${pts} ${card.word}`
+      : `+${pts} ${card.word}`;
+    spawnFloatChip(chipMsg);
+    broadcastEvent({ type: 'TOAST', msg: chipMsg });
+
+    state.guessFeed.push({
+      whoId: guesserId || state.speakerId,
+      text: wasCorrected
+        ? `✓ Found ${card.word} (typed "${rawTyped}")`
+        : `✓ Found ${card.word}`,
+      hit: true,
+      pts,
+      descBonus,
+    });
+    if (state.guessFeed.length > 30) state.guessFeed = state.guessFeed.slice(-30);
+
+    // If all 16 solved, automatically end the round cleanly!
+    if (state.board.every(c => c.solved)) {
+      clearTimers();
+      state.phase = 'round_end';
+      sound.playRoundEnd();
+      broadcastEvent({ type: 'FX', fx: 'ROUND_END' });
+    }
+
+    broadcastState();
+    renderAll();
+  }
+
+  function handleTypedGuess(fromId, rawText) {
+    if (state.phase !== 'playing') return;
+    if (fromId === state.speakerId) return;
+    const allowTypos = state.settings.typos === 'allowed';
+
+    for (let i = 0; i < state.board.length; i++) {
+      const card = state.board[i];
+      if (card.solved) continue;
+      const { matched, corrected } = checkGuessMatch(rawText, card.word, allowTypos);
+      if (matched) {
+        solveTile(i, fromId, rawText.trim(), corrected);
+        return;
+      }
+    }
+
+    sound.playMiss();
+    state.guessFeed.push({
+      whoId: fromId,
+      text: rawText.trim(),
+      hit: false,
+      pts: 0,
+      descBonus: 0,
+    });
+    if (state.guessFeed.length > 30) state.guessFeed = state.guessFeed.slice(-30);
+    broadcastEvent({ type: 'FX', fx: 'MISS' });
+    broadcastState();
+    renderAll();
+  }
+
+  function handleBuzzer() {
+    if (state.phase !== 'playing') return;
+    state.streak = 0;
+    state.timeLeft = Math.max(0, state.timeLeft - 5);
+    sound.playBuzzer();
+    const board = $('#word-board');
+    board.classList.remove('shake');
+    void board.offsetWidth;
+    board.classList.add('shake');
+    broadcastEvent({ type: 'FX', fx: 'BUZZER' });
+
+    if (state.timeLeft <= 0) {
+      clearTimers();
+      state.phase = 'round_end';
+    }
+    broadcastState();
+    renderAll();
+  }
+
+  function submitGuess() {
+    const input = $('#guess-input');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    if (isOwner()) handleTypedGuess(me.id, text);
+    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'GUESS', text });
+    input.focus();
+  }
+
+  // ================= EVENT BINDINGS =================
+  const bindSelect = (sel, key, num = false) => {
+    $(sel).addEventListener('change', e => {
+      if (!isOwner()) return;
+      sound.playClick();
+      state.settings[key] = num ? Number(e.target.value) : e.target.value;
+      if (key === 'mode') {
+        state.scores = state.settings.mode === 'team' ? { t1: 0, t2: 0 } : {};
+        syncRoster();
+      }
+      broadcastState();
+      renderLobby();
+    });
+  };
+  bindSelect('#opt-rounds', 'totalRounds', true);
+  bindSelect('#opt-time', 'roundTime', true);
+  bindSelect('#opt-diff', 'diff', false);
+  bindSelect('#opt-mode', 'mode', false);
+  bindSelect('#opt-typos', 'typos', false);
+  bindSelect('#opt-desc-pts', 'descPts', false);
+
+  const joinTeam = team => {
+    sound.playClick();
+    if (isOwner()) {
+      state.teams[me.id] = team;
+      broadcastState();
+      renderLobby();
+    } else {
+      bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'JOIN_TEAM', team });
+    }
+  };
+  $('#btn-join-t1').addEventListener('click', () => joinTeam('t1'));
+  $('#btn-join-t2').addEventListener('click', () => joinTeam('t2'));
+
+  $('#btn-start-game').addEventListener('click', () => {
+    if (!isOwner()) return;
+    sound.ensureCtx();
+    sound.playClick();
+    deck.resetSession();
+    state.round = 1;
+    state.turnIdx = 0;
+    state.turnOrder = participants.map(p => p.id);
+    state.speakerId = state.turnOrder[0] || me.id;
+    state.scores = state.settings.mode === 'team' ? { t1: 0, t2: 0 } : {};
+    if (state.settings.mode === 'party') {
+      participants.forEach(p => (state.scores[p.id] = 0));
+    }
+    state.phase = 'preturn';
+    broadcastState();
+    renderAll();
+  });
+
+  $('#btn-begin-turn').addEventListener('click', () => {
+    sound.ensureCtx();
+    if (isOwner()) startCountdownAndPlay();
+    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'START_TURN' });
+  });
+
+  $('#guess-form').addEventListener('submit', e => {
+    e.preventDefault();
+    submitGuess();
+  });
+  $('#guess-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitGuess();
+    }
+  });
+
+  $('#btn-buzzer').addEventListener('click', () => {
+    if (isOwner()) handleBuzzer();
+    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'BUZZER' });
+  });
+
+  $('#btn-end-game').addEventListener('click', () => {
+    if (!isOwner()) return;
+    clearTimers();
+    state.phase = 'victory';
+    broadcastState();
+    renderAll();
+  });
+
+  $('#btn-next-turn').addEventListener('click', () => {
+    if (!isOwner()) return;
+    sound.playClick();
+    state.turnIdx += 1;
+    if (state.turnIdx >= state.turnOrder.length) {
+      state.turnIdx = 0;
+      state.round += 1;
+    }
+    if (state.round > state.settings.totalRounds) {
+      state.phase = 'victory';
+    } else {
+      state.speakerId = state.turnOrder[state.turnIdx] || me.id;
+      state.phase = 'preturn';
+    }
+    broadcastState();
+    renderAll();
+  });
+
+  $('#btn-play-again').addEventListener('click', () => {
+    if (!isOwner()) return;
+    sound.playClick();
+    state.phase = 'lobby';
+    broadcastState();
+    renderAll();
+  });
+
+  $('#btn-toggle-guesses').addEventListener('click', () => {
+    $('#sum-all-guesses').classList.toggle('hidden');
+  });
+
+  // Modals & Audio Toggle
+  $('#btn-sound').addEventListener('click', () => {
+    const muted = sound.toggleUserMute();
+    $('#btn-sound').textContent = muted ? '🔇' : '🔊';
+    if (!muted) sound.playClick();
+  });
+  $('#btn-menu').addEventListener('click', () => $('#modal-menu').classList.remove('hidden'));
+  $('#btn-close-menu').addEventListener('click', () => $('#modal-menu').classList.add('hidden'));
+  $('#btn-back-lobby').addEventListener('click', () => {
+    if (!isOwner()) return;
+    clearTimers();
+    state.phase = 'lobby';
+    $('#modal-menu').classList.add('hidden');
+    broadcastState();
+    renderAll();
+  });
+
+  $('#btn-open-custom').addEventListener('click', () => $('#modal-custom').classList.remove('hidden'));
+  $('#btn-close-custom').addEventListener('click', () => $('#modal-custom').classList.add('hidden'));
+  $('#btn-clear-custom').addEventListener('click', () => {
+    $('#custom-words-input').value = '';
+    deck.setCustomCards([]);
+    state.customCount = 0;
+    $('#custom-count').textContent = '0';
+  });
+  $('#btn-save-custom').addEventListener('click', () => {
+    const lines = $('#custom-words-input')
+      .value.split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    const parsed = lines.map(line => {
+      const [w, hints] = line.split('|');
+      return {
+        word: (w || '').trim().toUpperCase(),
+        category: 'CUSTOM',
+        forbidden: (hints || '')
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean),
+        diff: 'custom',
+      };
+    }).filter(c => c.word);
+    deck.setCustomCards(parsed);
+    state.customCount = parsed.length;
+    $('#custom-count').textContent = String(parsed.length);
+    $('#modal-custom').classList.add('hidden');
+    broadcastState();
+  });
+
+  // ================= FREE4TALK BRIDGE =================
+  window.addEventListener('free4talk:me', e => {
+    me = e.detail.data || me;
+    renderAll();
+  });
+
+  window.addEventListener('free4talk:participant-list', e => {
+    participants = Array.isArray(e.detail.data) ? e.detail.data : [];
+    syncRoster();
+    if (isOwner()) broadcastState();
+    renderAll();
+  });
+
+  window.addEventListener('free4talk:display-mode', e => {
+    sound.setMinimized(e.detail.data === 'MINIMIZED');
+  });
+
+  window.addEventListener('free4talk:message', e => {
+    const { from, data } = e.detail;
+    if (!data || typeof data !== 'object') return;
+
+    if (data.type === 'STATE_SYNC' && !isOwner()) {
+      state = data.state;
+      renderAll();
+    } else if (data.type === 'FX') {
+      if (data.fx === 'COUNTDOWN') sound.playCountdown(data.step);
+      if (data.fx === 'HIT') sound.playHit(data.streak || 1);
+      if (data.fx === 'MISS') sound.playMiss();
+      if (data.fx === 'ROUND_END') sound.playRoundEnd();
+      if (data.fx === 'BUZZER') {
+        sound.playBuzzer();
+        const b = $('#word-board');
+        b.classList.remove('shake');
+        void b.offsetWidth;
+        b.classList.add('shake');
+      }
+    } else if (data.type === 'TOAST' && data.msg) {
+      spawnFloatChip(data.msg);
+    } else if (data.type === 'ACTION' && isOwner()) {
+      if (data.action === 'START_TURN' && from === state.speakerId) startCountdownAndPlay();
+      if (data.action === 'SOLVE_IDX' && from === state.speakerId) solveTile(data.idx);
+      if (data.action === 'GUESS' && data.text) handleTypedGuess(from, data.text);
+      if (data.action === 'BUZZER') handleBuzzer();
+      if (data.action === 'JOIN_TEAM') {
+        state.teams[from] = data.team === 't2' ? 't2' : 't1';
+        broadcastState();
+        renderLobby();
+      }
+    }
+  });
+
+  window.addEventListener('free4talk:ready', () => renderAll());
+
+  bridge.sendReady();
+})();
+
+</script>
   </body>
 </html>
