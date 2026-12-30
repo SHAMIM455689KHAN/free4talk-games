@@ -632,6 +632,207 @@ body {
   background: linear-gradient(160deg, #252016, #191d29);
 }
 
+/* ================= CHARACTER & SCENARIO v3.0 ================= */
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.role-pill.speaker {
+  background: rgba(28, 184, 255, 0.18);
+  border: 1.5px solid var(--cyan);
+  color: var(--cyan);
+}
+
+.role-pill.guesser {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1.5px solid var(--gold);
+  color: #fbbf24;
+}
+
+.role-banner {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.35;
+}
+
+.role-banner.speaker {
+  background: rgba(28, 184, 255, 0.14);
+  border: 1.5px solid rgba(28, 184, 255, 0.45);
+  color: #bae6fd;
+}
+
+.role-banner.guesser {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1.5px solid rgba(245, 158, 11, 0.42);
+  color: #fde68a;
+}
+
+.secret-card {
+  background: linear-gradient(155deg, #fff9ee, #fdefd4);
+  color: #451a03;
+  border: 3px solid #f59e0b;
+  border-radius: 20px;
+  padding: 22px 20px;
+  margin-bottom: 14px;
+  text-align: center;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 6px 0 #b45309;
+}
+
+.card-diff-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  margin-bottom: 10px;
+}
+
+.secret-character {
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #c2410c;
+  margin-bottom: 8px;
+}
+
+.secret-scenario {
+  font-size: 15px;
+  font-weight: 600;
+  color: #78350f;
+  background: rgba(245, 158, 11, 0.16);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 0 auto 14px;
+  max-width: 520px;
+  line-height: 1.4;
+}
+
+.forbid-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #9a3412;
+  margin-bottom: 8px;
+}
+
+.forbid-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.forbid-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.mystery-card {
+  background: linear-gradient(155deg, #171d2c, #111520);
+  border: 2px dashed rgba(245, 158, 11, 0.5);
+  border-radius: 20px;
+  padding: 36px 20px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.mystery-emoji {
+  font-size: 46px;
+  margin-bottom: 8px;
+}
+
+.mystery-title {
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 800;
+  color: #fbbf24;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.mystery-pts {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+
+.mystery-hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.reveal-card {
+  background: linear-gradient(155deg, #182032, #121723);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  margin: 12px 0 16px;
+}
+
+.reveal-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.reveal-badge.hit {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.5);
+}
+
+.reveal-badge.miss {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+.reveal-char {
+  font-size: clamp(24px, 4.5vw, 34px);
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.reveal-scen {
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.deck-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cyan);
+  margin-bottom: 16px;
+}
+
 .turn-queue-strip {
   display: flex;
   flex-wrap: wrap;
