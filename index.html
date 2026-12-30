@@ -1,0 +1,4147 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>BuzzWord Act &amp; Guess</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    />
+    <style>
+:root {
+  --bg: #0b0e17;
+  --surface: #131722;
+  --surface-2: #191f2e;
+  --tile: #1a1f2d;
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #f8fafc;
+  --muted: #8b95a9;
+  --cyan: #1cb8ff;
+  --cyan-dark: #0082c8;
+  --emerald: #10b981;
+  --gold: #f59e0b;
+  --danger: #ef4444;
+  --pink: #ec4899;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
+  background: radial-gradient(circle at 50% -10%, rgba(28, 184, 255, 0.12), transparent 45%), var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Header */
+.topbar {
+  height: 54px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: rgba(11, 14, 23, 0.88);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--cyan);
+  letter-spacing: -0.2px;
+}
+
+.top-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.top-lobby-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.top-timer-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ring-timer {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+.ring-svg {
+  width: 40px;
+  height: 40px;
+  transform: rotate(-90deg);
+}
+
+.ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 3.5;
+}
+
+.ring-fg {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 106.8;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.35s linear, stroke 0.2s;
+}
+
+.ring-timer.urgent .ring-fg {
+  stroke: var(--danger);
+}
+
+.ring-text {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.ring-timer.urgent .ring-text {
+  color: #fca5a5;
+}
+
+.hud-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.hud-round-text {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hud-my-score strong {
+  color: var(--cyan);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill-btn:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Main Stage */
+.main-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 18px 28px;
+}
+
+.screen {
+  display: none;
+  animation: fadeIn 0.22s ease;
+}
+
+.screen.active {
+  display: block;
+}
+
+/* ================= LOBBY ================= */
+.lobby-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .lobby-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+.lobby-hero-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.lobby-title {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  margin-bottom: 6px;
+}
+
+.lobby-sub {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.count-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.player-ident {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.avatar-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.name-wrap {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.preview-avatar {
+  font-size: 17px;
+}
+
+.preview-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.host-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+/* Teams */
+.teams-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .teams-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.team-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.team-label {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.team-label.t1 {
+  color: var(--cyan);
+}
+
+.team-label.t2 {
+  color: #fb7185;
+}
+
+.btn-team-join {
+  width: 100%;
+  padding: 9px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-team-join.t1 {
+  background: rgba(28, 184, 255, 0.14);
+  color: var(--cyan);
+  border-color: rgba(28, 184, 255, 0.35);
+}
+
+.btn-team-join.t2 {
+  background: rgba(251, 113, 133, 0.14);
+  color: #fb7185;
+  border-color: rgba(251, 113, 133, 0.35);
+}
+
+/* Settings Card */
+.settings-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.settings-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.settings-head h2 {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.muted-small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.muted-center {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.setting-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.setting-select {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  text-align: right;
+}
+
+.setting-select option {
+  background: #131722;
+  color: var(--text);
+}
+
+.setting-edit-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--tile);
+  color: var(--cyan);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-summary {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 2px 2px 4px;
+}
+
+.btn-cta {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(180deg, #2cc2ff, #0ca2f0);
+  color: #061421;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(28, 184, 255, 0.28);
+  transition: transform 0.12s, filter 0.15s;
+}
+
+.btn-cta:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-cta:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-cta.narrow {
+  width: auto;
+  min-width: 190px;
+}
+
+.btn-cta.slim {
+  width: auto;
+  min-height: 40px;
+  padding: 9px 18px;
+  font-size: 13.5px;
+}
+
+/* ================= PRE-TURN & COUNTDOWN ================= */
+.center-hero {
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.hero-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-big {
+  font-size: clamp(32px, 5.5vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.hero-sub {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 460px;
+}
+
+.countdown-ring {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 6px solid rgba(28, 184, 255, 0.22);
+  border-top-color: var(--cyan);
+  display: grid;
+  place-items: center;
+  margin: 8px 0;
+  animation: popIn 0.25s ease;
+}
+
+#countdown-num {
+  font-size: 64px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.preturn-speaker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+/* ================= ACTIVE GAMEPLAY ================= */
+.game-layout {
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .game-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+.board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.board-role-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.board-right-stat {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* 4x4 = 16 Clean Word Tiles */
+.word-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 560px) {
+  .word-board {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+}
+
+.cipher-tile {
+  position: relative;
+  min-height: 76px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  background: var(--tile);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.12s, border-color 0.15s, background 0.2s;
+  user-select: none;
+}
+
+.cipher-tile.describer-tile {
+  cursor: pointer;
+}
+
+.cipher-tile.describer-tile:hover {
+  border-color: var(--gold);
+  background: #23201b;
+  transform: translateY(-1px);
+}
+
+.cipher-tile.tier-gold:not(.solved) {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: linear-gradient(160deg, #252016, #191d29);
+}
+
+/* ================= CHARACTER & SCENARIO v3.0 ================= */
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.role-pill.speaker {
+  background: rgba(28, 184, 255, 0.18);
+  border: 1.5px solid var(--cyan);
+  color: var(--cyan);
+}
+
+.role-pill.guesser {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1.5px solid var(--gold);
+  color: #fbbf24;
+}
+
+.role-banner {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.35;
+}
+
+.role-banner.speaker {
+  background: rgba(28, 184, 255, 0.14);
+  border: 1.5px solid rgba(28, 184, 255, 0.45);
+  color: #bae6fd;
+}
+
+.role-banner.guesser {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1.5px solid rgba(245, 158, 11, 0.42);
+  color: #fde68a;
+}
+
+.secret-card {
+  background: linear-gradient(155deg, #fff9ee, #fdefd4);
+  color: #451a03;
+  border: 3px solid #f59e0b;
+  border-radius: 20px;
+  padding: 22px 20px;
+  margin-bottom: 14px;
+  text-align: center;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 6px 0 #b45309;
+}
+
+.card-diff-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  margin-bottom: 10px;
+}
+
+.secret-character {
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #c2410c;
+  margin-bottom: 8px;
+}
+
+.secret-scenario {
+  font-size: 15px;
+  font-weight: 600;
+  color: #78350f;
+  background: rgba(245, 158, 11, 0.16);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 0 auto 14px;
+  max-width: 520px;
+  line-height: 1.4;
+}
+
+.forbid-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #9a3412;
+  margin-bottom: 8px;
+}
+
+.forbid-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.forbid-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.mystery-card {
+  background: linear-gradient(155deg, #171d2c, #111520);
+  border: 2px dashed rgba(245, 158, 11, 0.5);
+  border-radius: 20px;
+  padding: 36px 20px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.mystery-emoji {
+  font-size: 46px;
+  margin-bottom: 8px;
+}
+
+.mystery-title {
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 800;
+  color: #fbbf24;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.mystery-pts {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+
+.mystery-hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.reveal-card {
+  background: linear-gradient(155deg, #182032, #121723);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  margin: 12px 0 16px;
+}
+
+.reveal-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.reveal-badge.hit {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.5);
+}
+
+.reveal-badge.miss {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+.reveal-char {
+  font-size: clamp(24px, 4.5vw, 34px);
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.reveal-scen {
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.deck-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cyan);
+  margin-bottom: 16px;
+}
+
+.turn-queue-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.q-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.q-chip.now {
+  border-color: var(--cyan);
+  background: rgba(28, 184, 255, 0.16);
+  color: var(--cyan);
+}
+
+.q-chip.done {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+  opacity: 0.72;
+}
+
+.q-av {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.debug-box {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: #94a3b8;
+}
+
+.cipher-tile.tier-insane:not(.solved) {
+  border-color: rgba(244, 63, 94, 0.72);
+  background: linear-gradient(160deg, #2b1520, #1b1829);
+  box-shadow: inset 0 0 18px rgba(244, 63, 94, 0.14);
+}
+
+.cipher-tile.tier-insane .tile-pts {
+  color: #fb7185;
+}
+
+.cipher-tile.mystery {
+  background: #151923;
+  border-color: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.26);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.cipher-tile.solved {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.26), rgba(6, 95, 70, 0.34));
+  border-color: var(--emerald);
+  animation: popIn 0.22s ease;
+}
+
+.tile-pts {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.cipher-tile.tier-gold .tile-pts {
+  color: #fbbf24;
+}
+
+.tile-word {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #f1f5f9;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.tile-sub {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6ee7b7;
+}
+
+/* Guess Feed */
+.feed-section {
+  margin-bottom: 12px;
+}
+
+.feed-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.guess-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 145px;
+  overflow-y: auto;
+}
+
+.feed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  animation: fadeIn 0.16s ease;
+}
+
+.feed-row.miss {
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+}
+
+.feed-row.hit {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #ecfdf5;
+  font-weight: 700;
+}
+
+.feed-pts {
+  font-size: 12px;
+  font-weight: 800;
+  color: #34d399;
+  white-space: nowrap;
+}
+
+.feed-who {
+  color: var(--cyan);
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+/* Guess Input Bar */
+.guess-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.guess-input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.guess-input:focus {
+  border-color: var(--cyan);
+}
+
+.btn-guess {
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  border: none;
+  background: var(--cyan);
+  color: #061421;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-guess:active {
+  transform: scale(0.97);
+}
+
+/* Scores Sidebar */
+.scores-col {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scores-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.side-scores {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.score-num {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.btn-buzzer-side {
+  margin-top: 6px;
+  height: 42px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.18);
+  color: #fecaca;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-buzzer-side:hover {
+  background: rgba(239, 68, 68, 0.3);
+}
+
+.btn-end-link {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  align-self: center;
+}
+
+/* ================= POST-ROUND SUMMARY ================= */
+.summary-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .summary-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.sum-big-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.sum-pts {
+  font-size: 46px;
+  font-weight: 800;
+  color: var(--cyan);
+}
+
+.sum-word {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.sum-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.sum-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.sum-pill.gold {
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #fbbf24;
+}
+
+.sum-pill.blue {
+  border-color: rgba(28, 184, 255, 0.45);
+  color: var(--cyan);
+}
+
+.sum-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin: 8px 0 12px;
+}
+
+.sum-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #1cb8ff);
+  transition: width 0.35s ease;
+}
+
+.next-turn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.next-turn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.next-turn-who-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.status-dot.online {
+  background: var(--emerald);
+}
+
+.status-dot.wait {
+  background: var(--cyan);
+}
+
+.status-dot.offline {
+  background: var(--danger);
+}
+
+.next-status-line {
+  font-size: 12.5px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+}
+
+.next-status-line.offline {
+  color: #fca5a5;
+  font-weight: 600;
+}
+
+.next-turn-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-pass-turn {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.picker-row:hover {
+  border-color: var(--cyan);
+}
+
+.next-turn-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.next-turn-who {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.narrow-list {
+  max-width: 420px;
+  width: 100%;
+  margin: 12px auto 20px;
+}
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.lb-rank {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  width: 22px;
+}
+
+.lb-row.first .lb-rank {
+  color: #fbbf24;
+}
+
+.lb-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lb-delta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
+.lb-total {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.sum-words-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+@media (max-width: 520px) {
+  .sum-words-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.sum-word-tile {
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.sum-word-tile.found {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
+.sum-word-tile .w {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  word-break: break-word;
+}
+
+.sum-word-tile .m {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.sum-word-tile.found .m {
+  color: #6ee7b7;
+}
+
+.btn-ghost-sm {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.all-guesses-box {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+/* ================= VICTORY ================= */
+.victory-wrap {
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.victory-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #fbbf24;
+}
+
+.victory-title {
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 800;
+}
+
+/* Fast Floating Bottom-to-Top Toast */
+.float-toast-layer {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 850;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.float-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.94);
+  border: 1.5px solid #6ee7b7;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+  animation: riseAndFade 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes riseAndFade {
+  0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+  18% { opacity: 1; transform: translateY(0) scale(1); }
+  74% { opacity: 1; transform: translateY(-28px) scale(1); }
+  100% { opacity: 0; transform: translateY(-54px) scale(0.95); }
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 14, 0.78);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  z-index: 900;
+  padding: 16px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.howto-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.custom-textarea {
+  width: 100%;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  padding: 10px;
+  font-family: Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.turn-order-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(28, 184, 255, 0.16);
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.turn-order-num.sm {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+
+.you-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(28, 184, 255, 0.18);
+  color: var(--cyan);
+}
+
+.active-speaker-row {
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: rgba(28, 184, 255, 0.12);
+  border: 1px solid rgba(28, 184, 255, 0.4);
+}
+
+.btn-pass-side {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fde68a;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.react-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.react-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 17px;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.react-btn:hover {
+  transform: scale(1.15);
+}
+
+.float-emoji {
+  font-size: 34px;
+  animation: riseAndFade 1.35s ease-out forwards;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+
+.award-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 14, 0.72);
+  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  z-index: 950;
+  padding: 16px;
+}
+
+.award-modal {
+  background: linear-gradient(155deg, #1b2238, #0f1320);
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  padding: 22px;
+  max-width: 320px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(245, 158, 11, 0.28);
+  animation: popIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+.award-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #fbbf24;
+  margin-top: 4px;
+}
+
+.cipher-tile.focus-highlight {
+  border-color: #fbbf24 !important;
+  background: linear-gradient(155deg, #2d2614, #1e2130) !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.38);
+}
+
+.shake {
+  animation: shake 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+    </style>
+  </head>
+  <body>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+    <div id="float-toast-layer" class="float-toast-layer" aria-live="polite"></div>
+
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-title">BuzzWord Act &amp; Guess</span>
+        </div>
+
+        <div class="top-center">
+          <div id="top-lobby-label" class="top-lobby-label">Connecting…</div>
+          <div id="top-timer-strip" class="top-timer-strip hidden">
+            <div class="ring-timer" id="ring-timer">
+              <svg viewBox="0 0 40 40" class="ring-svg">
+                <circle class="ring-bg" cx="20" cy="20" r="17" />
+                <circle class="ring-fg" id="ring-fg" cx="20" cy="20" r="17" />
+              </svg>
+              <span id="hud-clock" class="ring-text">1:00</span>
+            </div>
+            <div class="hud-meta">
+              <span id="hud-round-text" class="hud-round-text">R1/3 · T1/2</span>
+              <span id="hud-my-score" class="hud-my-score">You <strong>0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button id="btn-sound" class="pill-btn" type="button" title="Toggle sound" aria-label="Toggle sound">
+            🔊
+          </button>
+          <button id="btn-menu" class="pill-btn" type="button">☰ Menu</button>
+        </div>
+      </header>
+
+      <main class="main-stage">
+        <!-- LOBBY -->
+        <section id="screen-lobby" class="screen active">
+          <div class="lobby-layout">
+            <div class="lobby-left">
+              <div class="lobby-hero-kicker">AUTO-ROTATING GROUP GAME</div>
+              <h1 class="lobby-title">Character &amp; Scenario</h1>
+              <p class="lobby-sub">
+                One player describes a <strong>secret character in a funny scenario</strong> while everyone else guesses.
+                Turns rotate <strong>automatically 1 → 2 → 3…</strong> across every round!
+              </p>
+              <div id="deck-stats" class="deck-badge">160+ characters × 70 funny scenarios</div>
+
+              <div id="lobby-solo-box" class="players-section">
+                <div class="section-head">
+                  <span class="section-title">Auto Turn Order</span>
+                  <span id="player-count-pill" class="count-pill">0/16</span>
+                </div>
+                <div id="lobby-players" class="players-list"></div>
+              </div>
+
+              <div id="lobby-teams-box" class="teams-grid hidden">
+                <div class="team-card team-1">
+                  <div class="section-head">
+                    <span class="team-label t1">Team 1</span>
+                    <span id="t1-count" class="count-pill">0</span>
+                  </div>
+                  <div id="team-1-list" class="players-list compact"></div>
+                  <button type="button" id="btn-join-t1" class="btn-team-join t1">Join Team 1</button>
+                </div>
+                <div class="team-card team-2">
+                  <div class="section-head">
+                    <span class="team-label t2">Team 2</span>
+                    <span id="t2-count" class="count-pill">0</span>
+                  </div>
+                  <div id="team-2-list" class="players-list compact"></div>
+                  <button type="button" id="btn-join-t2" class="btn-team-join t2">Join Team 2</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-head">
+                <h2>Settings</h2>
+                <span id="host-badge-note" class="muted-small">Host · v3.1</span>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">↻ Rounds (full rotations)</span>
+                <select id="opt-rounds" class="setting-select">
+                  <option value="1">1 round</option>
+                  <option value="2">2 rounds</option>
+                  <option value="3" selected>3 rounds</option>
+                  <option value="4">4 rounds</option>
+                  <option value="5">5 rounds</option>
+                  <option value="6">6 rounds</option>
+                  <option value="7">7 rounds</option>
+                  <option value="8">8 rounds</option>
+                  <option value="10">10 rounds</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">⏱ Time per turn</span>
+                <select id="opt-time" class="setting-select">
+                  <option value="30">30 sec</option>
+                  <option value="45">45 sec</option>
+                  <option value="60" selected>1 min</option>
+                  <option value="90">90 sec</option>
+                  <option value="120">2 min</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">👥 Play as</span>
+                <select id="opt-mode" class="setting-select">
+                  <option value="party" selected>Individual</option>
+                  <option value="team">Two teams</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">🎭 Difficulty</span>
+                <select id="opt-diff" class="setting-select">
+                  <option value="easy">Easy</option>
+                  <option value="normal">Normal</option>
+                  <option value="hard">Hard</option>
+                  <option value="mixed" selected>Mixed</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">⌨ Typos</span>
+                <select id="opt-typos" class="setting-select">
+                  <option value="allowed" selected>Allowed</option>
+                  <option value="exact">Exact only</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">🎤 Describer bonus</span>
+                <select id="opt-desc-pts" class="setting-select">
+                  <option value="half" selected>On · half pts</option>
+                  <option value="off">Off</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">✨ Custom (<span id="custom-count">0</span>)</span>
+                <button type="button" id="btn-open-custom" class="setting-edit-btn">Edit list</button>
+              </div>
+
+              <p id="settings-summary" class="settings-summary"></p>
+
+              <button type="button" id="btn-start-game" class="btn-cta">Start game →</button>
+              <p id="start-helper" class="muted-center"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- COUNTDOWN (Automatic 3-2-1 before every turn) -->
+        <section id="screen-countdown" class="screen">
+          <div class="center-hero">
+            <div id="countdown-kicker" class="hero-kicker">GET READY</div>
+            <div id="countdown-speaker-chip" class="preturn-speaker hidden"></div>
+            <div class="countdown-ring">
+              <span id="countdown-num">3</span>
+            </div>
+            <p id="countdown-sub" class="hero-sub">Starting in a moment…</p>
+          </div>
+        </section>
+
+        <!-- GAMEPLAY -->
+        <section id="screen-game" class="screen">
+          <div class="game-layout">
+            <div class="board-col">
+              <div id="turn-order-strip" class="turn-queue-strip"></div>
+              <div id="role-banner" class="role-banner speaker"></div>
+
+              <!-- Describer (and opposing team in Team mode) View -->
+              <div id="secret-card" class="secret-card hidden">
+                <div id="card-diff" class="card-diff-badge">NORMAL · +20 PTS</div>
+                <div id="card-character" class="secret-character">ASTRONAUT</div>
+                <div id="card-scenario" class="secret-scenario">Scenario: …</div>
+                <div class="forbid-label">🚫 DO NOT SAY</div>
+                <div id="card-forbidden" class="forbid-list"></div>
+              </div>
+
+              <!-- Guesser View -->
+              <div id="mystery-card" class="mystery-card hidden">
+                <div class="mystery-emoji">🎭❓</div>
+                <div class="mystery-title">WHO IS THE CHARACTER?</div>
+                <div id="mystery-pts" class="mystery-pts">WORTH +20 PTS</div>
+                <div id="mystery-hint" class="mystery-hint">Listen on voice chat and type your guess below!</div>
+              </div>
+
+              <div class="feed-section">
+                <div class="feed-meta">Live guesses</div>
+                <div id="guess-feed" class="guess-feed"></div>
+              </div>
+
+              <form id="guess-form" class="guess-bar hidden">
+                <input
+                  id="guess-input"
+                  type="text"
+                  class="guess-input"
+                  placeholder="Type the character name (typos OK!) & press Enter..."
+                  autocomplete="off"
+                  enterkeyhint="send"
+                />
+                <button type="submit" id="btn-guess" class="btn-guess">Guess</button>
+              </form>
+            </div>
+
+            <aside class="scores-col">
+              <div class="scores-title">TURN ORDER &amp; SCORES</div>
+              <div id="side-scores" class="side-scores"></div>
+              <div id="react-bar" class="react-bar"></div>
+              <button type="button" id="btn-buzzer" class="btn-buzzer-side hidden">
+                🚨 Buzzer (−5s)
+              </button>
+              <button type="button" id="btn-change-live" class="btn-pass-side hidden">
+                Change describer
+              </button>
+              <button type="button" id="btn-end-game" class="btn-end-link hidden">
+                End match
+              </button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- TURN END (Automatic 4s reveal -> next turn!) -->
+        <section id="screen-turn-end" class="screen">
+          <div class="summary-layout">
+            <div class="summary-left">
+              <div class="hero-kicker" id="turn-end-kicker">TURN COMPLETE</div>
+              <div class="reveal-card">
+                <div id="turn-end-badge" class="reveal-badge hit">✅ GUESSED!</div>
+                <div id="turn-end-char" class="reveal-char">ASTRONAUT</div>
+                <div id="turn-end-scen" class="reveal-scen">Scenario: …</div>
+              </div>
+              <div id="turn-end-pills" class="sum-pills"></div>
+
+              <div class="next-turn-card">
+                <div class="next-turn-top">
+                  <div class="next-turn-who-row">
+                    <div id="next-turn-avatar" class="player-ident"></div>
+                    <div class="next-turn-left">
+                      <span id="next-turn-meta" class="muted-small">Up next</span>
+                      <strong id="next-turn-who" class="next-turn-who">Next player</strong>
+                    </div>
+                  </div>
+                  <button type="button" id="btn-change-describer" class="btn-ghost-sm hidden">Change</button>
+                </div>
+                <div id="next-status-line" class="next-status-line">
+                  <span class="status-dot wait"></span>Auto-starting in 4s…
+                </div>
+                <div class="sum-progress-track" style="margin: 2px 0;">
+                  <div id="auto-progress-fill" class="sum-progress-fill" style="width:100%"></div>
+                </div>
+                <div class="next-turn-actions">
+                  <button type="button" id="btn-pause-auto" class="btn-pass-turn hidden">⏸ Pause</button>
+                  <button type="button" id="btn-next-now" class="btn-cta slim hidden" style="flex:1">Start now →</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="summary-right">
+              <div class="scores-title">LEADERBOARD</div>
+              <div id="sum-leaderboard" class="leaderboard-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VICTORY -->
+        <section id="screen-victory" class="screen">
+          <div class="victory-wrap">
+            <div id="victory-art" class="victory-art"></div>
+            <div id="victory-tag" class="victory-kicker">🏆 MATCH CHAMPION</div>
+            <h1 id="victory-title" class="victory-title">Winner Winner Doggy Dinner!</h1>
+            <p id="victory-caption" class="hero-sub"></p>
+            <div id="victory-podium" class="leaderboard-list narrow-list"></div>
+            <button type="button" id="btn-play-again" class="btn-cta narrow">Play again →</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Choose Describer Modal (Host) -->
+    <div id="modal-picker" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Change describer</h3>
+          <button type="button" id="btn-close-picker" class="pill-btn">✕</button>
+        </div>
+        <div id="picker-list" class="picker-list"></div>
+      </div>
+    </div>
+
+    <!-- Menu Modal -->
+    <div id="modal-menu" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>How to play (Auto Group Turns)</h3>
+          <button type="button" id="btn-close-menu" class="pill-btn">✕</button>
+        </div>
+        <ul class="howto-list">
+          <li><strong>100% Automatic Turns:</strong> Host clicks <strong>Start game</strong> once, and turns rotate automatically across every player &amp; round (1 → 2 → 3… or T1 → T2 → T1 → T2)!</li>
+          <li><strong>Secret Character &amp; Scenario:</strong> Describer explains the character acting out the scenario without saying the forbidden words.</li>
+          <li><strong>Everyone Else Guesses:</strong> Type the character name &amp; press <strong>Enter</strong> (typos accepted!).</li>
+          <li><strong>Auto-Skip Offline:</strong> If someone leaves, their turn is automatically skipped so the game never stalls. Host also has optional <strong>Pause / Change</strong> controls.</li>
+        </ul>
+        <pre id="debug-info" class="debug-box"></pre>
+        <div class="modal-actions">
+          <button type="button" id="btn-back-lobby" class="btn-ghost-sm hidden">Back to lobby</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Characters Modal -->
+    <div id="modal-custom" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Custom characters</h3>
+          <button type="button" id="btn-close-custom" class="pill-btn">✕</button>
+        </div>
+        <p class="muted-small">
+          One per line: <code>CHARACTER | forbid1, forbid2, forbid3, forbid4</code>
+        </p>
+        <textarea
+          id="custom-words-input"
+          class="custom-textarea"
+          rows="7"
+          placeholder="BATMAN | dark, cape, gotham, night&#10;GRANDPA | old, cane, story, glasses"
+        ></textarea>
+        <div class="modal-actions">
+          <button type="button" id="btn-clear-custom" class="btn-ghost-sm">Clear</button>
+          <button type="button" id="btn-save-custom" class="btn-cta slim">Save list</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+/* === free4talk.js === */
+/**
+ * Official Free4Talk External App postMessage & Profile Iframe bridge.
+ * Supports both https://www.free4talk.com and https://free4talk.com,
+ * retries READY once if unanswered, tracks safe in-memory diagnostics,
+ * and falls back to standalone preview outside an iframe.
+ */
+window.Free4TalkBridge = function Free4TalkBridge() {
+  const isIframe = window.parent && window.parent !== window;
+  const isDEV = window.location.href.indexOf('http://localhost:3456/') === 0;
+
+  const ALLOWED_ORIGINS = isDEV
+    ? ['http://localhost:6969']
+    : ['https://www.free4talk.com', 'https://free4talk.com'];
+
+  let parentOrigin = ALLOWED_ORIGINS[0];
+  try {
+    if (document.referrer) {
+      const refOrigin = new URL(document.referrer).origin;
+      if (ALLOWED_ORIGINS.includes(refOrigin)) {
+        parentOrigin = refOrigin;
+      }
+    }
+  } catch {}
+
+  const COMMAND = {
+    ME: 'ME',
+    PARTICIPANT_LIST: 'PARTICIPANT_LIST',
+    DISPLAY_MODE: 'DISPLAY_MODE',
+    READY: 'READY',
+    MESSAGE: 'MESSAGE',
+  };
+
+  const normId = id => {
+    if (id && typeof id === 'object') {
+      return String(id.id === undefined || id.id === null ? '' : id.id).trim();
+    }
+    return String(id === undefined || id === null ? '' : id).trim();
+  };
+
+  let myId = '';
+  let receivedAny = false;
+  let sentMsgs = 0;
+  let recvMsgs = 0;
+  let lastCmd = '';
+  let lastEventOrigin = '';
+
+  const postMessage = (data = {}, targetOrigin = parentOrigin) => {
+    if (!isIframe) return;
+    try {
+      window.parent.postMessage(data, targetOrigin);
+    } catch {}
+  };
+
+  const sendReady = () => {
+    if (!isIframe) {
+      setTimeout(() => {
+        const demoMe = { id: 'local-host', role: 'OWNER' };
+        myId = demoMe.id;
+        receivedAny = true;
+        window.dispatchEvent(new CustomEvent('free4talk:me', { detail: { data: demoMe } }));
+        window.dispatchEvent(
+          new CustomEvent('free4talk:participant-list', {
+            detail: {
+              data: [
+                { id: 'local-host', role: 'OWNER' },
+                { id: 'demo-guest-1', role: 'GUEST' },
+                { id: 'demo-guest-2', role: 'GUEST' },
+              ],
+            },
+          })
+        );
+        window.dispatchEvent(
+          new CustomEvent('free4talk:display-mode', { detail: { data: 'NORMAL' } })
+        );
+        window.dispatchEvent(new CustomEvent('free4talk:ready', { detail: { data: null } }));
+      }, 60);
+      return;
+    }
+
+    postMessage({ cmd: COMMAND.READY }, parentOrigin);
+    if (!document.referrer) {
+      ALLOWED_ORIGINS.forEach(orig => {
+        if (orig !== parentOrigin) postMessage({ cmd: COMMAND.READY }, orig);
+      });
+    }
+
+    setTimeout(() => {
+      if (!receivedAny) {
+        ALLOWED_ORIGINS.forEach(orig => postMessage({ cmd: COMMAND.READY }, orig));
+      }
+    }, 1500);
+  };
+
+  const sendMessage = (to, data, protocol = 'TCP') => {
+    const meNorm = normId(myId);
+    const list = [...new Set((Array.isArray(to) ? to : String(to).split('|')).map(normId))]
+      .filter(id => id && id !== meNorm);
+
+    if (list.length === 0) return;
+
+    sentMsgs += 1;
+    postMessage(
+      {
+        cmd: COMMAND.MESSAGE,
+        protocol,
+        to: list.join('|'),
+        data,
+      },
+      parentOrigin
+    );
+  };
+
+  const sendTcp = (to, data) => sendMessage(to, data, 'TCP');
+  const sendUdp = (to, data) => sendMessage(to, data, 'UDP');
+
+  const handleMessage = event => {
+    if (!isIframe) return;
+    if (event.source !== window.parent) return;
+    if (!ALLOWED_ORIGINS.includes(event.origin)) return;
+
+    parentOrigin = event.origin;
+    lastEventOrigin = event.origin;
+    receivedAny = true;
+
+    const message = event.data;
+    if (!message || typeof message !== 'object') return;
+
+    const { from, data } = message;
+    lastCmd = String(message.cmd || '');
+
+    switch (message.cmd) {
+      case COMMAND.ME:
+        if (data && data.id !== undefined && data.id !== null) myId = normId(data.id);
+        window.dispatchEvent(new CustomEvent('free4talk:me', { detail: { from: normId(from), data } }));
+        break;
+      case COMMAND.PARTICIPANT_LIST:
+        window.dispatchEvent(
+          new CustomEvent('free4talk:participant-list', { detail: { from: normId(from), data } })
+        );
+        break;
+      case COMMAND.DISPLAY_MODE:
+        window.dispatchEvent(
+          new CustomEvent('free4talk:display-mode', { detail: { from: normId(from), data } })
+        );
+        break;
+      case COMMAND.READY:
+        window.dispatchEvent(new CustomEvent('free4talk:ready', { detail: { from: normId(from), data } }));
+        break;
+      case COMMAND.MESSAGE:
+        recvMsgs += 1;
+        window.dispatchEvent(
+          new CustomEvent('free4talk:message', { detail: { from: normId(from), data } })
+        );
+        break;
+      default:
+        break;
+    }
+  };
+
+  const createClientIframe = (type, id, styleOpts = {}) => {
+    const safeId = normId(id);
+    if (!isIframe) {
+      const span = document.createElement('span');
+      if (type === 'avatar') {
+        span.className = 'preview-avatar';
+        span.textContent = safeId === 'local-host' ? '😎' : safeId.endsWith('1') ? '🦊' : '🐼';
+      } else {
+        span.className = 'preview-name';
+        span.textContent = safeId === 'local-host' ? 'You (Host)' : safeId.replace('demo-', 'Player ');
+      }
+      return span;
+    }
+
+    const params = new URLSearchParams({ type, id: safeId, ...styleOpts });
+    const iframe = document.createElement('iframe');
+    iframe.src = `${parentOrigin}/external-app-client.html?${params.toString()}`;
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    iframe.style.border = 'none';
+    iframe.style.background = 'transparent';
+    if (styleOpts.width) iframe.style.width = styleOpts.width;
+    if (styleOpts.height) iframe.style.height = styleOpts.height;
+    return iframe;
+  };
+
+  const getDebugInfo = () => ({
+    isIframe,
+    parentOrigin,
+    lastEventOrigin,
+    myId,
+    lastCmd,
+    sentMsgs,
+    recvMsgs,
+  });
+
+  window.addEventListener('message', handleMessage);
+
+  return {
+    isIframe,
+    sendReady,
+    sendTcp,
+    sendUdp,
+    createClientIframe,
+    getDebugInfo,
+  };
+};
+
+    </script>
+    <script>
+/* === audio.js === */
+/**
+ * BuzzWord Cipher - Crisp Web Audio Synthesizer
+ * Auto-mutes when Free4Talk DISPLAY_MODE === 'MINIMIZED'.
+ */
+window.SoundFX = class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.userMuted = false;
+    this.minimized = false;
+
+    const unlock = () => this.ensureCtx();
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock, { passive: true });
+  }
+
+  ensureCtx() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  isMuted() {
+    return this.userMuted || this.minimized;
+  }
+
+  setMinimized(flag) {
+    this.minimized = Boolean(flag);
+  }
+
+  toggleUserMute() {
+    this.userMuted = !this.userMuted;
+    return this.userMuted;
+  }
+
+  tone(freq, dur, type = 'sine', startOffset = 0, vol = 0.18, endFreq = null) {
+    if (this.isMuted()) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+    }
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  playClick() {
+    this.tone(540, 0.04, 'triangle', 0, 0.09, 720);
+  }
+
+  playCountdown(step) {
+    if (step > 0) {
+      this.tone(520, 0.11, 'sine', 0, 0.16);
+    } else {
+      this.tone(784, 0.18, 'triangle', 0, 0.22);
+      this.tone(1046.5, 0.22, 'triangle', 0.06, 0.2);
+    }
+  }
+
+  playHit(streak = 1) {
+    const base = Math.min(780, 520 + (streak - 1) * 35);
+    this.tone(base, 0.08, 'triangle', 0, 0.2);
+    this.tone(base * 1.33, 0.16, 'triangle', 0.06, 0.22);
+  }
+
+  playMiss() {
+    this.tone(185, 0.08, 'sawtooth', 0, 0.07, 138);
+  }
+
+  playBuzzer() {
+    this.tone(146, 0.38, 'sawtooth', 0, 0.22, 132);
+    this.tone(155, 0.38, 'square', 0, 0.13, 140);
+    this.tone(73, 0.42, 'sawtooth', 0.02, 0.13, 68);
+  }
+
+  playTick() {
+    this.tone(920, 0.04, 'square', 0, 0.08);
+  }
+
+  playRoundEnd() {
+    this.tone(440, 0.18, 'triangle', 0, 0.18);
+    this.tone(330, 0.26, 'triangle', 0.12, 0.18);
+  }
+
+  playVictory() {
+    const seq = [
+      [523.25, 0.13, 0],
+      [659.25, 0.13, 0.11],
+      [783.99, 0.13, 0.22],
+      [1046.5, 0.34, 0.33],
+      [783.99, 0.13, 0.54],
+      [1046.5, 0.5, 0.67],
+    ];
+    seq.forEach(([f, d, t]) => this.tone(f, d, 'triangle', t, 0.24));
+  }
+};
+
+    </script>
+    <script>
+/* === awards.js === */
+/**
+ * BuzzWord Chaos - Unique Victory Titles, Streak Badges, SVG Art & Confetti
+ */
+window.AwardsEngine = (function () {
+  const SVG_ART = {
+    oscar: `<svg viewBox="0 0 120 120" width="88" height="88">
+      <circle cx="60" cy="60" r="54" fill="#fbbf24" opacity="0.18"/>
+      <path d="M44 96h32l-4-12H48l-4 12z" fill="#92400e"/>
+      <rect x="40" y="96" width="40" height="10" rx="3" fill="#78350f"/>
+      <path d="M52 84l2-34c-6-3-10-9-10-16 0-9 7-16 16-16s16 7 16 16c0 7-4 13-10 16l2 34H52z" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/>
+      <circle cx="55" cy="31" r="2.5" fill="#78350f"/><circle cx="65" cy="31" r="2.5" fill="#78350f"/>
+      <path d="M54 38q6 5 12 0" stroke="#78350f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <text x="20" y="28" font-size="16">✨</text><text x="86" y="34" font-size="16">🌟</text>
+    </svg>`,
+    brain: `<svg viewBox="0 0 120 120" width="88" height="88">
+      <circle cx="60" cy="60" r="54" fill="#ec4899" opacity="0.18"/>
+      <path d="M36 66c-8-2-12-10-10-18 2-7 8-11 14-11 2-8 10-14 20-14s18 6 20 14c6 0 12 4 14 11 2 8-2 16-10 18 2 7-3 15-11 16-4 5-10 7-13 7s-9-2-13-7c-8-1-13-9-11-16z" fill="#f472b6" stroke="#db2777" stroke-width="3"/>
+      <path d="M60 25v62M42 48q10 6 18 0M60 54q10 6 18 0" stroke="#9d174d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <text x="82" y="28" font-size="18">⚡</text><text x="20" y="30" font-size="16">💡</text>
+    </svg>`,
+    mic: `<svg viewBox="0 0 120 120" width="88" height="88">
+      <circle cx="60" cy="60" r="54" fill="#38bdf8" opacity="0.18"/>
+      <rect x="46" y="22" width="28" height="44" rx="14" fill="#e2e8f0" stroke="#38bdf8" stroke-width="3"/>
+      <path d="M36 54c0 14 11 24 24 24s24-10 24-24" stroke="#facc15" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <line x1="60" y1="78" x2="60" y2="98" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+      <line x1="44" y1="98" x2="76" y2="98" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+      <text x="82" y="34" font-size="18">🔥</text>
+    </svg>`,
+    crown: `<svg viewBox="0 0 120 120" width="88" height="88">
+      <circle cx="60" cy="60" r="54" fill="#a855f7" opacity="0.18"/>
+      <path d="M24 82L18 40l24 18 18-28 18 28 24-18-6 42H24z" fill="#facc15" stroke="#eab308" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="24" y="84" width="72" height="10" rx="4" fill="#eab308"/>
+      <circle cx="60" cy="30" r="5" fill="#ec4899"/>
+      <circle cx="18" cy="38" r="4" fill="#38bdf8"/>
+      <circle cx="102" cy="38" r="4" fill="#38bdf8"/>
+    </svg>`,
+    rocket: `<svg viewBox="0 0 120 120" width="88" height="88">
+      <circle cx="60" cy="60" r="54" fill="#22c55e" opacity="0.18"/>
+      <path d="M60 18c16 14 20 34 18 54H42c-2-20 2-40 18-54z" fill="#f8fafc" stroke="#38bdf8" stroke-width="3"/>
+      <circle cx="60" cy="46" r="8" fill="#38bdf8"/>
+      <path d="M42 58l-12 16h12zM78 58l12 16H78z" fill="#ef4444"/>
+      <path d="M50 72l10 26 10-26z" fill="#f97316"/>
+    </svg>`,
+  };
+
+  const STREAK_AWARDS = [
+    {
+      art: 'oscar',
+      kicker: 'STREAK AWARD',
+      title: 'Take This Oscar! 🏆',
+      desc: 'Best Explaining Performance of the Night!',
+    },
+    {
+      art: 'brain',
+      kicker: 'BIG BRAIN',
+      title: '1000 IQ Unlocked! 🧠',
+      desc: 'Sharp clues, zero hesitation.',
+    },
+    {
+      art: 'mic',
+      kicker: 'ON FIRE',
+      title: 'Mic Drop Legend! 🎤',
+      desc: 'That streak is unreal!',
+    },
+    {
+      art: 'rocket',
+      kicker: 'SPEED RUN',
+      title: 'Warp Speed! 🚀',
+      desc: 'Clearing words faster than anyone else.',
+    },
+    {
+      art: 'crown',
+      kicker: 'UNSTOPPABLE',
+      title: 'Word Boss! 👑',
+      desc: 'Not even the buzzer could stop that run.',
+    },
+  ];
+
+  const VICTORY_AWARDS = [
+    {
+      art: 'oscar',
+      tag: '🏆 MATCH CHAMPION',
+      title: 'Winner Winner Doggy Dinner! 🌭',
+      caption: 'Absolute victory! Give this champion the trophy.',
+    },
+    {
+      art: 'crown',
+      tag: '👑 SUPREME WINNER',
+      title: 'Take The Golden Crown!',
+      caption: 'Top scorer of the entire room—unmatched energy!',
+    },
+    {
+      art: 'brain',
+      tag: '🧠 BIGGEST BRAIN',
+      title: 'Winner Winner Chicken Dinner! 🏆',
+      caption: 'Master-class clues and lightning-fast guesses!',
+    },
+    {
+      art: 'rocket',
+      tag: '🚀 GRAND FINALE',
+      title: 'Out Of This World Victory!',
+      caption: 'Pure dominance from Round 1 to the final buzzer!',
+    },
+    {
+      art: 'mic',
+      tag: '🎤 MIC DROP',
+      title: 'Legend Of The Voice Room!',
+      caption: 'Everyone else is demanding a rematch right now!',
+    },
+  ];
+
+  let lastStreakIdx = -1;
+  let lastVictoryIdx = -1;
+
+  function pickRandom(list, lastIdx) {
+    let idx = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && idx === lastIdx) idx = (idx + 1) % list.length;
+    return { item: list[idx], idx };
+  }
+
+  function getRandomStreakAward() {
+    const { item, idx } = pickRandom(STREAK_AWARDS, lastStreakIdx);
+    lastStreakIdx = idx;
+    return { ...item, svg: SVG_ART[item.art] };
+  }
+
+  function getRandomVictoryAward() {
+    const { item, idx } = pickRandom(VICTORY_AWARDS, lastVictoryIdx);
+    lastVictoryIdx = idx;
+    return { ...item, svg: SVG_ART[item.art] };
+  }
+
+  function launchConfetti(durationMs = 2200) {
+    const canvas = document.getElementById('confetti-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#facc15', '#ec4899', '#38bdf8', '#22c55e', '#a855f7', '#fb7185'];
+    const pieces = Array.from({ length: 90 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 120,
+      w: 6 + Math.random() * 7,
+      h: 4 + Math.random() * 6,
+      vx: (Math.random() - 0.5) * 5,
+      vy: 3 + Math.random() * 5,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.25,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    }));
+
+    const endAt = performance.now() + durationMs;
+    function frame(now) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (now < endAt) requestAnimationFrame(frame);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  return {
+    getRandomStreakAward,
+    getRandomVictoryAward,
+    launchConfetti,
+  };
+})();
+
+    </script>
+    <script>
+/* === characters.js === */
+/**
+ * BuzzWord Act & Guess - 100% Original Character + Scenario + Forbidden Words Library
+ * Over 150 unique characters × 100+ hilarious scenarios = 15,000+ non-repeating combos!
+ * Zero copyrighted trademarks — completely safe for Free4Talk App Store approval.
+ */
+window.CHARACTER_PACKS = {
+  easy: `
+PIZZA CHEF|Cooking,Cheese,Oven,Dough
+DOCTOR|Hospital,Sick,Medicine,Nurse
+FIREFIGHTER|Fire,Truck,Hose,Rescue
+TEACHER|School,Student,Class,Board
+PILOT|Plane,Fly,Sky,Cockpit
+ASTRONAUT|Space,Moon,Rocket,Suit
+POLICE OFFICER|Cop,Arrest,Siren,Badge
+FARMER|Cow,Tractor,Barn,Crops
+DENTIST|Teeth,Drill,Mouth,Brush
+CHEF|Kitchen,Cook,Food,Restaurant
+SINGER|Song,Mic,Voice,Stage
+DANCER|Music,Steps,Floor,Party
+SWIMMER|Pool,Water,Ocean,Race
+BAKER|Bread,Cake,Oven,Flour
+BARBER|Hair,Scissors,Cut,Shave
+WAITER|Menu,Order,Restaurant,Tip
+BUS DRIVER|Bus,Road,Stop,Ticket
+LIFEGUARD|Beach,Pool,Save,Whistle
+CLOWN|Circus,Funny,Red,Nose
+MAGICIAN|Trick,Hat,Rabbit,Wand
+PIRATE|Ship,Treasure,Sea,Hook
+NINJA|Black,Stealth,Sword,Silent
+KNIGHT|Armor,Sword,Castle,Horse
+KING|Crown,Royal,Throne,Queen
+QUEEN|Crown,Royal,King,Castle
+PRINCESS|Castle,Dress,Crown,Royal
+WIZARD|Magic,Wand,Spell,Beard
+WITCH|Broom,Potion,Hat,Spell
+GHOST|Scary,White,Haunted,Dead
+VAMPIRE|Blood,Night,Bat,Teeth
+ZOMBIE|Dead,Brain,Slow,Scary
+ROBOT|Metal,Machine,Beep,AI
+ALIEN|Space,UFO,Green,Planet
+MERMAID|Ocean,Fish,Tail,Swim
+COWBOY|Horse,Hat,Boots,Rope
+VIKING|Ship,Axe,Helmet,Beard
+SANTA|Christmas,Gift,Snow,Sleigh
+GRANDMA|Old,Grandma,Cookies,Knitting
+BABY|Cry,Small,Crawl,Diaper
+PENGUIN|Ice,Cold,Black,Bird
+LION|Jungle,Roar,King,Mane
+MONKEY|Banana,Tree,Jungle,Tail
+ELEPHANT|Trunk,Big,Gray,Ears
+CAT|Meow,Pet,Kitten,Purr
+DOG|Bark,Pet,Puppy,Bone
+SHARK|Teeth,Ocean,Fin,Swim
+BEAR|Honey,Forest,Brown,Big
+PARROT|Talk,Bird,Repeat,Wings
+TURTLE|Slow,Shell,Walk,Green
+KANGAROO|Jump,Pouch,Australia,Kick
+`,
+  normal: `
+DETECTIVE|Clue,Mystery,Crime,Solve
+SPY|Secret,Mission,Gadget,Hide
+LAWYER|Court,Judge,Law,Defend
+JUDGE|Court,Gavel,Guilty,Robe
+ARCHITECT|Building,Design,Blueprint,Plan
+SCIENTIST|Lab,Experiment,Research,Chemicals
+JOURNALIST|News,Report,Interview,Article
+PHOTOGRAPHER|Camera,Lens,Photo,Flash
+DIRECTOR|Movie,Action,Cut,Film
+COMEDIAN|Joke,Laugh,Standup,Stage
+SCULPTOR|Clay,Statue,Carve,Art
+LIBRARIAN|Books,Quiet,Read,Shelf
+SURGEON|Operate,Hospital,Cut,Gloves
+VETERINARIAN|Animal,Pet,Clinic,Doctor
+ASTRONOMER|Stars,Telescope,Planet,Sky
+ARCHAEOLOGIST|Dig,Ruins,Ancient,Fossil
+MOUNTAIN CLIMBER|Peak,Rope,Snow,High
+SCUBA DIVER|Underwater,Tank,Ocean,Coral
+DJ|Music,Turntable,Party,Mix
+BOXER|Gloves,Ring,Punch,Fight
+REFEREE|Whistle,Foul,Game,Rules
+COACH|Team,Train,Game,Whistle
+TAILOR|Sew,Suit,Needle,Cloth
+FLORIST|Flowers,Bouquet,Shop,Roses
+PLUMBER|Pipe,Leak,Water,Sink
+ELECTRICIAN|Wire,Shock,Power,Light
+CARPENTER|Wood,Hammer,Saw,Build
+BODYGUARD|Protect,Strong,VIP,Suit
+TOUR GUIDE|Map,City,Group,Explain
+FLIGHT ATTENDANT|Plane,Serve,Seatbelt,Cabin
+CASHIER|Register,Pay,Receipt,Store
+NEWS ANCHOR|TV,Broadcast,Live,Desk
+MAILMAN|Letter,Deliver,Box,Post
+ZOOKEEPER|Animals,Cage,Feed,Zoo
+BEEKEEPER|Honey,Hive,Bees,Sting
+LIFTER|Gym,Weights,Heavy,Muscle
+SKATER|Ice,Wheels,Board,Spin
+SURFER|Wave,Ocean,Board,Beach
+CHESS GRANDMASTER|King,Board,Checkmate,Strategy
+OPERATIC SINGER|Opera,High,Stage,Voice
+CIRCUS ACROBAT|Flip,Rope,Tent,Balance
+SAMURAI|Sword,Japan,Honor,Armor
+GLADIATOR|Arena,Rome,Fight,Shield
+PHARAOH|Egypt,Pyramid,Gold,King
+MUMMY|Egypt,Wrap,Bandage,Tomb
+YETI|Snow,Monster,Mountain,Big
+WEREWOLF|Moon,Howl,Wolf,Night
+DRAGON|Fire,Wings,Fly,Scale
+UNICORN|Horn,Horse,Rainbow,Magic
+GENIE|Lamp,Wish,Magic,Bottle
+FAIRY|Wings,Magic,Dust,Small
+TIME TRAVELER|Future,Past,Clock,Portal
+SUPERHERO|Cape,Power,Save,Mask
+MAD SCIENTIST|Lab,Crazy,Potion,Laugh
+VILLAIN|Evil,Plan,Dark,Hero
+TREASURE HUNTER|Map,Gold,Dig,Find
+SECRET AGENT|Spy,Code,Hide,Suit
+STUNT DOUBLE|Movie,Jump,Danger,Actor
+AUCTIONEER|Bid,Fast,Sell,Hammer
+WEATHER REPORTER|Rain,Forecast,Map,Cloud
+`,
+  hard: `
+PHILOSOPHER|Think,Wisdom,Meaning,Ideas
+DIPLOMAT|Treaty,Embassy,Peace,Talk
+INVESTIGATOR|Evidence,Suspect,Trace,Case
+PARAPSYCHOLOGIST|Ghost,Mind,Mystery,Study
+PALEONTOLOGIST|Dinosaur,Bone,Fossil,Dig
+CARDIOLOGIST|Heart,Doctor,Pulse,Blood
+BOTANIST|Plants,Leaf,Grow,Garden
+METEOROLOGIST|Weather,Storm,Radar,Rain
+CRIMINOLOGIST|Crime,Mind,Law,Study
+LINGUIST|Language,Grammar,Words,Speak
+ECONOMIST|Money,Market,Inflation,Trade
+SYMPHONY CONDUCTOR|Baton,Orchestra,Music,Tempo
+SOMMELIER|Wine,Taste,Bottle,Grape
+VENTRILOQUIST|Puppet,Voice,Mouth,Talk
+HYPNOTIST|Trance,Sleep,Mind,Watch
+ILLUSIONIST|Magic,Disappear,Trick,Mirror
+CONTORTIONIST|Bend,Flexible,Circus,Twist
+WHISTLEBLOWER|Secret,Expose,Report,Truth
+CONSPIRACY THEORIST|Secret,Plot,Aliens,Theory
+PAPARAZZI|Camera,Celebrity,Chase,Photo
+MINIMALIST|Simple,Less,Clean,Empty
+PERFECTIONIST|Exact,Detail,Best,Flaw
+PROCRASTINATOR|Delay,Later,Lazy,Deadline
+INTROVERT|Quiet,Alone,Shy,Home
+EXTROVERT|Social,Talk,Party,Crowd
+OVERTHINKER|Worry,Brain,Loop,Think
+SLEEPLESS INSOMNIAC|Awake,Night,Tired,Bed
+SLEEPWALKER|Night,Bed,Walk,Dream
+MICRO-MANAGER|Boss,Control,Watch,Every
+KARAOKE CHAMPION|Sing,Mic,Lyrics,Stage
+COUCH POTATO|Sofa,TV,Lazy,Snacks
+SPEED RUNNER|Fast,Game,Timer,Beat
+NIGHT OWL|Late,Night,Awake,Dark
+EARLY BIRD|Morning,Wake,Sun,First
+GOSSIP COLUMNIST|Rumor,Secret,Drama,Talk
+BOOKWORM|Read,Library,Pages,Novel
+CAT WHISPERER|Cats,Talk,Meow,Pet
+DOG TRAINER|Puppy,Sit,Treat,Leash
+HAUNTED DOLL|Creepy,Toy,Ghost,Blink
+EVIL GENIUS|Smart,Plot,Villain,Brain
+INVISIBLE PERSON|See,Air,Ghost,Hide
+CLUMSY THIEF|Steal,Drop,Trip,Noise
+SHY ROCKSTAR|Guitar,Stage,Loud,Quiet
+POLITE MONSTER|Scary,Please,Sorry,Kind
+LAZY NINJA|Stealth,Sleep,Slow,Hide
+CONFUSED WIZARD|Spell,Wrong,Wand,Oops
+HUNGRY VAMPIRE|Blood,Dinner,Night,Teeth
+SCARED GHOST|Boo,Afraid,Hide,White
+TINY GIANT|Small,Big,Tall,Short
+FORGETFUL PROFESSOR|Memory,Lost,Lecture,Smart
+`,
+};
+
+window.SCENARIOS = [
+  'trying to order pizza with a broken radio',
+  'stuck inside a crowded elevator',
+  'explaining Wi-Fi to someone from 1800',
+  'taking a driver license test for the first time',
+  'secretly eating snacks during a serious meeting',
+  'losing their keys right before a flight',
+  'getting chased by an angry goose in a park',
+  'trying to assemble furniture with zero instructions',
+  'accidentally sending a funny message to the boss',
+  'cooking dinner while reading the recipe upside down',
+  'giving a dramatic wedding speech',
+  'trying not to sneeze inside a quiet library',
+  'pretending to know how to swim at a pool party',
+  'riding a rollercoaster for the very first time',
+  'trying to catch a mosquito at 3 AM',
+  'hosting a cooking show after dropping the cake',
+  'getting locked out of the house in pajamas',
+  'trying to parallel park while 20 people watch',
+  'explaining a weird dream to a therapist',
+  'doing karaoke when the lyrics stop scrolling',
+  'getting lost inside a giant supermarket',
+  'trying to take a selfie with a grumpy cat',
+  'giving a weather report during a surprise snowstorm',
+  'returning something broken without a receipt',
+  'trying to impress everyone at a fancy restaurant',
+  'dropping their phone into soup on a first date',
+  'being interviewed live on television',
+  'dancing like nobody is watching (except everyone is)',
+  'starting a job interview while wearing mismatched shoes',
+  'building a pillow fort during a power outage',
+  'hiding from a rainstorm under a tiny umbrella',
+  'explaining why homework disappeared',
+  'shopping for gifts 5 minutes before the store closes',
+  'teaching a stubborn robot how to make tea',
+  'trying to read a map upside down in the desert',
+  'running late to catch the very last bus',
+  'complaining about slow internet at a cafe',
+  'winning a trophy they definitely did not expect',
+  'whispering gossip in the middle of a movie theater',
+  'accidentally walking into the wrong Zoom call',
+  'trying to stay awake in the longest lecture ever',
+  'discovering their lunch was stolen from the fridge',
+  'pretending to understand complicated instructions',
+  'getting stuck in a revolving door',
+  'trying to play chess against a 7-year-old genius',
+  'forgetting their own password on the 5th try',
+  'walking across a slippery frozen sidewalk',
+  'trying to carry 12 grocery bags in one trip',
+  'recording a serious video while a parrot interrupts',
+  'trying to open a jar that refuses to twist',
+  'accidentally pressing the emergency alarm button',
+  'showing up to a beach party in a winter coat',
+  'trying to fold a fitted bedsheet neatly',
+  'explaining their browser history to a time traveler',
+  'getting caught singing loudly in the car at a red light',
+  'trying to drink blazing hot coffee without burning their tongue',
+  'making a dramatic entrance and immediately tripping',
+  'selling an invisible umbrella at a street market',
+  'hosting a party where nobody brought snacks',
+  'trying to guess what button turns off the smoke alarm',
+  'surviving a Monday morning with zero coffee',
+  'explaining football rules to an alien visitor',
+  'trying to fix a computer by unplugging everything',
+  'taking a passport photo while trying not to laugh',
+  'getting scared by their own shadow in a dark hallway',
+  'baking bread that somehow turns into a brick',
+  'giving directions using only terrible landmarks',
+  'trying to eat spaghetti gracefully on TV',
+  'stepping on a squeaky toy during a stealth mission',
+  'discovering their backpack is full of rubber ducks',
+];
+
+window.CharacterDeck = class CharacterDeck {
+  constructor() {
+    this.packs = {};
+    const seen = new Set();
+    for (const [diff, raw] of Object.entries(window.CHARACTER_PACKS)) {
+      this.packs[diff] = raw
+        .trim()
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean)
+        .map(line => {
+          const [name, fStr] = line.split('|');
+          const character = String(name || '').trim().toUpperCase();
+          const forbidden = String(fStr || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean);
+          return { character, forbidden, diff };
+        })
+        .filter(c => {
+          if (!c.character || seen.has(c.character)) return false;
+          seen.add(c.character);
+          return true;
+        });
+    }
+    this.customCards = [];
+    this.usedCombos = new Set();
+    this.usedCharacters = new Set();
+  }
+
+  setCustomCards(cards) {
+    this.customCards = Array.isArray(cards) ? cards : [];
+  }
+
+  resetSession() {
+    this.usedCombos.clear();
+    this.usedCharacters.clear();
+  }
+
+  getTotalCharacters() {
+    return (
+      Object.values(this.packs).reduce((sum, arr) => sum + arr.length, 0) +
+      this.customCards.length
+    );
+  }
+
+  scorePoints(diff, character) {
+    const base = diff === 'easy' ? 10 : diff === 'normal' ? 20 : 30;
+    const len = character.replace(/[^A-Z]/g, '').length;
+    let pts = base;
+    if (len >= 10) pts += 10;
+    if (character.includes(' ')) pts += 10;
+    return Math.min(50, pts);
+  }
+
+  pickNextCard(diff = 'mixed') {
+    let pool = [];
+    if (diff === 'mixed') {
+      pool = [...this.packs.easy, ...this.packs.normal, ...this.packs.hard];
+    } else {
+      pool = [...(this.packs[diff] || this.packs.normal)];
+    }
+    if (this.customCards.length > 0) {
+      pool = [...pool, ...this.customCards];
+    }
+
+    let availChars = pool.filter(c => !this.usedCharacters.has(c.character));
+    if (availChars.length === 0) {
+      this.usedCharacters.clear();
+      availChars = pool;
+    }
+    const chosen = availChars[Math.floor(Math.random() * availChars.length)];
+    this.usedCharacters.add(chosen.character);
+
+    // Pick a fresh scenario not yet paired with this character
+    let scenario = '';
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const s = window.SCENARIOS[Math.floor(Math.random() * window.SCENARIOS.length)];
+      const key = `${chosen.character}|${s}`;
+      if (!this.usedCombos.has(key)) {
+        this.usedCombos.add(key);
+        scenario = s;
+        break;
+      }
+    }
+    if (!scenario) scenario = window.SCENARIOS[0];
+
+    const effectiveDiff = chosen.diff === 'custom' ? 'normal' : chosen.diff;
+    return {
+      character: chosen.character,
+      scenario,
+      forbidden: chosen.forbidden,
+      diff: effectiveDiff,
+      pts: this.scorePoints(effectiveDiff, chosen.character),
+    };
+  }
+};
+
+    </script>
+    <script>
+/* === game.js === */
+/**
+ * BuzzWord Act & Guess v3.1 — Fully Automatic Turn Rotation (Option B: Group Guessing)
+ *
+ * - Supports BOTH Individual (1→2→3…) AND Two Teams (T1→T2→T1→T2…)
+ * - Host clicks "Start game →" ONCE. Every turn then runs 100% AUTOMATICALLY:
+ *     Reveal / Next Up (4s auto-timer) -> Countdown (3s) -> Play -> Reveal -> Next Player -> ... -> Winner!
+ * - Offline players are skipped AUTOMATICALLY so the game never gets stuck!
+ * - Host keeps a small "Change" / "Pause" / "Skip" control in case they ever need it.
+ * - 100% Free4Talk compliant (no auth, no ads, no tracking, profile iframes, mute when MINIMIZED).
+ */
+(function () {
+  const APP_VERSION = 'v3.1';
+  const bridge = window.Free4TalkBridge();
+  const sound = new window.SoundFX();
+  const deck = new window.CharacterDeck();
+
+  const RING_CIRC = 2 * Math.PI * 17; // 106.8
+  const REACTIONS = ['😂', '🔥', '💀', '👏', '😱', '🏆'];
+  const REVEAL_SECONDS = 4;
+  const COUNTDOWN_SECONDS = 3;
+
+  const normId = id => {
+    if (id && typeof id === 'object') {
+      return String(id.id === undefined || id.id === null ? '' : id.id).trim();
+    }
+    return String(id === undefined || id === null ? '' : id).trim();
+  };
+  const normRole = role => (String(role || '').trim().toUpperCase() === 'OWNER' ? 'OWNER' : 'GUEST');
+
+  function levenshtein(a, b) {
+    const m = a.length;
+    const n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+    return dp[m][n];
+  }
+
+  function checkGuessMatch(rawGuess, targetWord, allowTypos) {
+    const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const g = norm(rawGuess);
+    const t = norm(targetWord);
+    if (!g || !t) return { matched: false, corrected: false };
+    if (g === t) return { matched: true, corrected: false };
+    if (!allowTypos) return { matched: false, corrected: false };
+
+    const maxDist = t.length <= 3 ? 0 : t.length <= 6 ? 1 : t.length <= 10 ? 2 : 3;
+    if (maxDist > 0 && levenshtein(g, t) <= maxDist) {
+      return { matched: true, corrected: true };
+    }
+    return { matched: false, corrected: false };
+  }
+
+  function formatClock(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${r < 10 ? '0' : ''}${r}`;
+  }
+
+  const $ = sel => document.querySelector(sel);
+  const showScreen = name => {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    const target = $(`#screen-${name}`);
+    if (target) target.classList.add('active');
+  };
+
+  let me = { id: '', role: 'GUEST' };
+  let participants = [];
+  let knownOwnerId = '';
+  let loopHandle = null;
+  let lastVictorySeq = -1;
+
+  let state = {
+    phase: 'lobby', // 'lobby' | 'countdown' | 'playing' | 'turn_end' | 'victory'
+    paused: false,
+    turnSeq: 0,
+    victorySeq: 0,
+    settings: {
+      totalRounds: 3, // full rounds: EVERY player describes once per round
+      turnTime: 60, // seconds per turn
+      mode: 'party', // 'party' (Individual) | 'team' (Two teams)
+      diff: 'mixed', // easy | normal | hard | mixed
+      typos: 'allowed', // allowed | exact
+      descPts: 'half', // half | off
+    },
+    teams: {}, // { [id]: 't1' | 't2' }
+    scores: {}, // { [id]: number } or { t1: number, t2: number }
+    playerOrder: [], // fixed serial order (interleaved T1/T2 in team mode)
+    round: 1, // 1..totalRounds
+    turnInRound: 0, // 0..playerOrder.length-1
+    speakerId: '',
+    nextSpeakerId: '',
+    nextRound: 1,
+    nextTurnInRound: 0,
+    isFinalTurnDone: false,
+    countdown: COUNTDOWN_SECONDS,
+    autoTimer: REVEAL_SECONDS, // auto-advance countdown during turn_end
+    timeLeft: 60,
+    card: null,
+    turnResult: null,
+    buzzedCount: 0,
+    guessFeed: [],
+    customCount: 0,
+    streak: 0,
+  };
+
+  const isOwner = () => normRole(me.role) === 'OWNER';
+  const myId = () => normId(me.id);
+  const onlineList = () => participants.map(p => p.id).filter(Boolean);
+  const onlineSet = () => new Set(onlineList());
+  const otherIds = () => onlineList().filter(id => id !== myId());
+  const ownerIds = () => {
+    const owners = participants.filter(p => p.role === 'OWNER').map(p => p.id);
+    if (owners.length > 0) return owners;
+    if (knownOwnerId && knownOwnerId !== myId()) return [knownOwnerId];
+    return otherIds();
+  };
+
+  function broadcastState() {
+    if (!isOwner()) return;
+    bridge.sendTcp(otherIds(), { type: 'STATE_SYNC', state });
+  }
+
+  function broadcastEvent(payload) {
+    bridge.sendTcp(otherIds(), payload);
+  }
+
+  function dedupeParticipants(list) {
+    const seen = new Set();
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach(p => {
+      const id = normId(p && p.id);
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      out.push({ id, role: normRole(p && p.role) });
+    });
+    return out;
+  }
+
+  function syncRoster() {
+    const online = onlineSet();
+    participants.forEach((p, idx) => {
+      if (p.role === 'OWNER') knownOwnerId = p.id;
+      if (!state.teams[p.id]) {
+        const t1Count = Object.entries(state.teams).filter(([k, v]) => v === 't1' && online.has(k)).length;
+        const t2Count = Object.entries(state.teams).filter(([k, v]) => v === 't2' && online.has(k)).length;
+        state.teams[p.id] = t1Count <= t2Count ? 't1' : 't2';
+        if (participants.length === 2 && idx === 1 && state.teams[participants[0].id] === 't1') {
+          state.teams[p.id] = 't2';
+        }
+      }
+      if (state.settings.mode === 'party' && state.scores[p.id] === undefined) {
+        state.scores[p.id] = 0;
+      }
+      // Late joiners append to the end of playerOrder automatically
+      if (state.phase !== 'lobby' && !state.playerOrder.includes(p.id)) {
+        state.playerOrder.push(p.id);
+      }
+    });
+  }
+
+  function buildPlayerOrder() {
+    const ids = onlineList();
+    if (state.settings.mode !== 'team') return ids;
+    // Strictly interleave Team 1 and Team 2: T1-1, T2-1, T1-2, T2-2...
+    const t1 = ids.filter(id => (state.teams[id] || 't1') === 't1');
+    const t2 = ids.filter(id => state.teams[id] === 't2');
+    const out = [];
+    const maxLen = Math.max(t1.length, t2.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (t1[i]) out.push(t1[i]);
+      if (t2[i]) out.push(t2[i]);
+    }
+    return out;
+  }
+
+  function renderProfileChip(container, id, size = 28) {
+    const safeId = normId(id);
+    if (!container || !safeId) return;
+    const sig = `${safeId}:${size}`;
+    if (container.dataset.profileSig === sig && container.childNodes.length > 0) return;
+    container.dataset.profileSig = sig;
+    container.innerHTML = '';
+
+    const av = document.createElement('div');
+    av.className = 'avatar-wrap';
+    av.style.width = `${size}px`;
+    av.style.height = `${size}px`;
+    av.appendChild(
+      bridge.createClientIframe('avatar', safeId, { width: `${size}px`, height: `${size}px` })
+    );
+
+    const nm = document.createElement('div');
+    nm.className = 'name-wrap';
+    nm.appendChild(
+      bridge.createClientIframe('name', safeId, {
+        fontSize: '13px',
+        fontWeight: '700',
+        color: '#f8fafc',
+        width: '120px',
+        height: '18px',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+      })
+    );
+
+    container.append(av, nm);
+  }
+
+  function getMyScore() {
+    if (state.settings.mode === 'team') {
+      return state.scores[state.teams[myId()] || 't1'] || 0;
+    }
+    return state.scores[myId()] || 0;
+  }
+
+  function renderDebugInfo() {
+    const dbg = $('#debug-info');
+    if (!dbg) return;
+    const info = bridge.getDebugInfo();
+    dbg.textContent = [
+      `Build: ${APP_VERSION} (${info.isIframe ? 'Free4Talk iframe' : 'Standalone preview'})`,
+      `Role: ${me.role} | My ID: ${myId() || '(none)'}`,
+      `Mode: ${state.settings.mode} | Online (${participants.length}): ${participants.map(p => `${p.id}[${p.role[0]}]`).join(', ') || '(empty)'}`,
+      `Order: [${(state.playerOrder || []).join(' → ')}]`,
+      `Phase: ${state.phase}${state.paused ? ' (PAUSED)' : ''} | R${state.round}/${state.settings.totalRounds} T${state.turnInRound + 1}/${Math.max(1, state.playerOrder.length)}`,
+      `Describer: ${state.speakerId || '-'} | Next: ${state.nextSpeakerId || '-'}`,
+      `Origin: ${info.lastEventOrigin || info.parentOrigin} | LastCmd: ${info.lastCmd || '-'} | Msg S/R: ${info.sentMsgs}/${info.recvMsgs}`,
+    ].join('\n');
+  }
+
+  function renderTopBar() {
+    const isActive = state.phase === 'playing';
+    $('#top-lobby-label').classList.toggle('hidden', isActive);
+    $('#top-timer-strip').classList.toggle('hidden', !isActive);
+
+    if (!isActive) {
+      const labels = {
+        lobby: `Lobby · ${participants.length} ${participants.length === 1 ? 'player' : 'players'}`,
+        countdown: `Round ${state.round}/${state.settings.totalRounds} · Turn ${state.turnInRound + 1}`,
+        turn_end: `Round ${state.round}/${state.settings.totalRounds} · Next in ${state.autoTimer}s`,
+        victory: 'Match complete',
+      };
+      $('#top-lobby-label').textContent = labels[state.phase] || 'BuzzWord Act & Guess';
+      return;
+    }
+
+    $('#hud-clock').textContent = formatClock(state.timeLeft);
+    $('#hud-round-text').textContent = `R${state.round}/${state.settings.totalRounds} · T${state.turnInRound + 1}/${Math.max(1, state.playerOrder.length)}`;
+    $('#hud-my-score').innerHTML = `You <strong>${getMyScore()}</strong>`;
+
+    const pct = Math.max(0, Math.min(1, state.timeLeft / Math.max(1, state.settings.turnTime)));
+    const fg = $('#ring-fg');
+    if (fg) fg.style.strokeDashoffset = String(RING_CIRC * (1 - pct));
+    $('#ring-timer').classList.toggle('urgent', state.timeLeft <= 10);
+  }
+
+  function renderLobby() {
+    const isTeam = state.settings.mode === 'team';
+    $('#player-count-pill').textContent = `${participants.length}/16`;
+    $('#lobby-solo-box').classList.toggle('hidden', isTeam);
+    $('#lobby-teams-box').classList.toggle('hidden', !isTeam);
+    $('#host-badge-note').textContent = isOwner() ? `Host · ${APP_VERSION}` : `Guest · ${APP_VERSION}`;
+    $('#deck-stats').textContent = `${deck.getTotalCharacters()}+ characters × ${window.SCENARIOS.length} funny scenarios`;
+
+    const buildRow = (p, idx) => {
+      const row = document.createElement('div');
+      row.className = 'player-row';
+      const ident = document.createElement('div');
+      ident.className = 'player-ident';
+      const num = document.createElement('span');
+      num.className = 'turn-order-num';
+      num.textContent = String(idx + 1);
+      const prof = document.createElement('div');
+      prof.className = 'player-ident';
+      renderProfileChip(prof, p.id, 30);
+      ident.append(num, prof);
+      row.appendChild(ident);
+
+      const tags = document.createElement('div');
+      tags.style.display = 'flex';
+      tags.style.gap = '6px';
+      if (p.role === 'OWNER') {
+        const b = document.createElement('span');
+        b.className = 'host-tag';
+        b.textContent = 'HOST';
+        tags.appendChild(b);
+      }
+      if (p.id === myId()) {
+        const y = document.createElement('span');
+        y.className = 'you-tag';
+        y.textContent = 'YOU';
+        tags.appendChild(y);
+      }
+      row.appendChild(tags);
+      return row;
+    };
+
+    let teamReady = true;
+    if (!isTeam) {
+      const list = $('#lobby-players');
+      list.innerHTML = '';
+      participants.forEach((p, idx) => list.appendChild(buildRow(p, idx)));
+    } else {
+      const t1 = participants.filter(p => (state.teams[p.id] || 't1') === 't1');
+      const t2 = participants.filter(p => state.teams[p.id] === 't2');
+      $('#t1-count').textContent = `${t1.length}/8`;
+      $('#t2-count').textContent = `${t2.length}/8`;
+      const l1 = $('#team-1-list');
+      const l2 = $('#team-2-list');
+      l1.innerHTML = '';
+      l2.innerHTML = '';
+      t1.forEach((p, idx) => l1.appendChild(buildRow(p, idx)));
+      t2.forEach((p, idx) => l2.appendChild(buildRow(p, idx)));
+      teamReady = t1.length >= 2 && t2.length >= 2;
+    }
+
+    $('#opt-rounds').value = String(state.settings.totalRounds);
+    $('#opt-time').value = String(state.settings.turnTime);
+    $('#opt-mode').value = state.settings.mode;
+    $('#opt-diff').value = state.settings.diff;
+    $('#opt-typos').value = state.settings.typos;
+    $('#opt-desc-pts').value = state.settings.descPts;
+    $('#custom-count').textContent = String(state.customCount || 0);
+
+    ['#opt-rounds', '#opt-time', '#opt-mode', '#opt-diff', '#opt-typos', '#opt-desc-pts', '#btn-open-custom'].forEach(
+      sel => {
+        const el = $(sel);
+        if (el) el.disabled = !isOwner();
+      }
+    );
+
+    const n = participants.length;
+    const totalTurns = n * state.settings.totalRounds;
+    $('#settings-summary').textContent =
+      n <= 1
+        ? 'Invite 1+ friends into this Free4Talk room to play together.'
+        : `${state.settings.totalRounds} full ${state.settings.totalRounds === 1 ? 'round' : 'rounds'} × ${n} players = ${totalTurns} automatic turns (1 → 2 → 3…)!`;
+
+    const canStart = isOwner() && n >= 1 && (!isTeam || teamReady);
+    $('#btn-start-game').disabled = !canStart;
+    if (!isOwner()) {
+      $('#start-helper').textContent = 'Waiting for the host to start…';
+    } else if (isTeam && !teamReady) {
+      $('#start-helper').textContent = 'Each team needs at least 2 players (use Individual for 2–3 players).';
+    } else {
+      $('#start-helper').textContent = 'Click Start once — turns rotate automatically through all rounds!';
+    }
+  }
+
+  function renderTurnStrip() {
+    const strip = $('#turn-order-strip');
+    if (!strip) return;
+    const hash = JSON.stringify({
+      order: state.playerOrder,
+      turnInRound: state.turnInRound,
+      speakerId: state.speakerId,
+      round: state.round,
+    });
+    if (strip.dataset.hash === hash) return;
+    strip.dataset.hash = hash;
+    strip.innerHTML = '';
+
+    state.playerOrder.forEach((id, idx) => {
+      const done = idx < state.turnInRound || (state.phase === 'turn_end' && idx <= state.turnInRound);
+      const now = id === normId(state.speakerId) && state.phase !== 'turn_end';
+      const chip = document.createElement('div');
+      chip.className = `q-chip ${now ? 'now' : ''} ${done ? 'done' : ''}`;
+      const lbl = document.createElement('span');
+      lbl.textContent = now ? `🎤 #${idx + 1}` : `#${idx + 1}`;
+      const av = document.createElement('div');
+      av.className = 'q-av';
+      av.appendChild(
+        bridge.createClientIframe('avatar', id, { width: '18px', height: '18px' })
+      );
+      chip.append(lbl, av);
+      strip.appendChild(chip);
+    });
+  }
+
+  function renderCountdown() {
+    const amSpeaker = Boolean(myId() && myId() === normId(state.speakerId));
+    const isTeam = state.settings.mode === 'team';
+    const isOppTeam =
+      isTeam && (state.teams[myId()] || 't1') !== (state.teams[normId(state.speakerId)] || 't1');
+
+    if (amSpeaker) {
+      $('#countdown-kicker').textContent = '🎤 YOUR TURN — GET READY TO DESCRIBE';
+      $('#countdown-sub').textContent = 'Your secret character & scenario appear in a moment!';
+    } else if (isOppTeam) {
+      $('#countdown-kicker').textContent = '🚨 OTHER TEAM — WATCH & BUZZ';
+      $('#countdown-sub').textContent = 'Get ready to catch any forbidden words!';
+    } else {
+      $('#countdown-kicker').textContent = '👂 GET READY TO GUESS';
+      $('#countdown-sub').textContent = 'Listen on voice chat and type the character!';
+    }
+    $('#countdown-num').textContent = String(Math.max(1, state.countdown));
+    const spk = $('#countdown-speaker-chip');
+    spk.classList.toggle('hidden', !state.speakerId);
+    if (state.speakerId) renderProfileChip(spk, state.speakerId, 28);
+  }
+
+  function renderSideScores() {
+    const el = $('#side-scores');
+    const hash = JSON.stringify({
+      mode: state.settings.mode,
+      scores: state.scores,
+      speakerId: normId(state.speakerId),
+      order: state.playerOrder,
+    });
+    if (el.dataset.hash === hash) return;
+    el.dataset.hash = hash;
+    el.innerHTML = '';
+
+    if (state.settings.mode === 'team') {
+      const spkTeam = state.teams[normId(state.speakerId)] || 't1';
+      [
+        ['t1', 'Team 1', '#1cb8ff'],
+        ['t2', 'Team 2', '#fb7185'],
+      ].forEach(([key, label, color]) => {
+        const row = document.createElement('div');
+        row.className = `score-row ${spkTeam === key ? 'active-speaker-row' : ''}`;
+        const nm = document.createElement('span');
+        nm.style.color = color;
+        nm.style.fontWeight = '700';
+        nm.textContent = spkTeam === key ? `🎤 ${label}` : label;
+        const num = document.createElement('span');
+        num.className = 'score-num';
+        num.textContent = String(state.scores[key] || 0);
+        row.append(nm, num);
+        el.appendChild(row);
+      });
+      return;
+    }
+
+    const ordered = state.playerOrder.length > 0 ? state.playerOrder : onlineList();
+    ordered.forEach((id, idx) => {
+      const isActive = id === normId(state.speakerId);
+      const row = document.createElement('div');
+      row.className = `score-row ${isActive ? 'active-speaker-row' : ''}`;
+      const ident = document.createElement('div');
+      ident.className = 'player-ident';
+      const badge = document.createElement('span');
+      badge.className = 'turn-order-num sm';
+      badge.textContent = isActive ? '🎤' : String(idx + 1);
+      const prof = document.createElement('div');
+      prof.className = 'player-ident';
+      renderProfileChip(prof, id, 22);
+      ident.append(badge, prof);
+
+      const num = document.createElement('span');
+      num.className = 'score-num';
+      num.textContent = String(state.scores[id] || 0);
+      row.append(ident, num);
+      el.appendChild(row);
+    });
+  }
+
+  function renderGuessFeed(targetEl = $('#guess-feed')) {
+    if (!targetEl) return;
+    const feed = Array.isArray(state.guessFeed) ? state.guessFeed : [];
+    const hash = JSON.stringify(feed);
+    if (targetEl.dataset.hash === hash) return;
+    targetEl.dataset.hash = hash;
+    targetEl.innerHTML = '';
+
+    feed.slice(-15).forEach(item => {
+      const row = document.createElement('div');
+      row.className = `feed-row ${item.hit ? 'hit' : 'miss'}`;
+      const left = document.createElement('span');
+      if (item.hit) {
+        left.textContent = String(item.text || '');
+      } else {
+        const who = document.createElement('span');
+        who.className = 'feed-who';
+        who.textContent = normId(item.whoId) === myId() ? 'You' : 'Guess';
+        left.append(who, document.createTextNode(String(item.text || '')));
+      }
+      row.appendChild(left);
+
+      if (item.hit) {
+        const right = document.createElement('span');
+        right.className = 'feed-pts';
+        right.textContent =
+          item.descBonus > 0 ? `+${item.pts} · Desc +${item.descBonus}` : `+${item.pts}`;
+        row.appendChild(right);
+      }
+      targetEl.appendChild(row);
+    });
+    targetEl.scrollTop = targetEl.scrollHeight;
+  }
+
+  function renderGame() {
+    const amSpeaker = Boolean(myId() && myId() === normId(state.speakerId));
+    const isTeam = state.settings.mode === 'team';
+    const isOppTeam =
+      isTeam && (state.teams[myId()] || 't1') !== (state.teams[normId(state.speakerId)] || 't1');
+    const canSeeSecret = amSpeaker || isOppTeam;
+    const canGuess = !amSpeaker && !isOppTeam;
+    const card = state.card;
+
+    $('#role-banner').className = `role-banner ${amSpeaker ? 'speaker' : 'guesser'}`;
+    $('#role-banner').textContent = amSpeaker
+      ? '🎤 YOU ARE DESCRIBING — Explain the Character & Scenario without saying Forbidden Words!'
+      : isOppTeam
+      ? '🚨 WATCH & BUZZ — Hit Buzzer (−5s) if the other team says a forbidden word!'
+      : '👂 YOU ARE GUESSING — Listen on voice chat & type the secret Character!';
+
+    renderTurnStrip();
+    renderSideScores();
+    renderGuessFeed($('#guess-feed'));
+
+    $('#secret-card').classList.toggle('hidden', !canSeeSecret);
+    $('#mystery-card').classList.toggle('hidden', canSeeSecret);
+    $('#guess-form').classList.toggle('hidden', !canGuess);
+    $('#btn-buzzer').classList.toggle('hidden', amSpeaker);
+    $('#btn-change-live').classList.toggle('hidden', !isOwner() || onlineList().length < 2);
+    $('#btn-end-game').classList.toggle('hidden', !isOwner());
+
+    if (canSeeSecret && card) {
+      $('#card-diff').textContent = `${card.diff.toUpperCase()} · +${card.pts} PTS`;
+      $('#card-character').textContent = card.character;
+      $('#card-scenario').textContent = `Scenario: ${card.scenario}`;
+      const forbList = $('#card-forbidden');
+      forbList.innerHTML = '';
+      card.forbidden.forEach(w => {
+        const span = document.createElement('span');
+        span.className = 'forbid-pill';
+        span.textContent = `🚫 ${w}`;
+        forbList.appendChild(span);
+      });
+    }
+
+    if (!canSeeSecret && card) {
+      $('#mystery-pts').textContent = `${card.diff.toUpperCase()} · WORTH +${card.pts} PTS`;
+      $('#mystery-hint').textContent =
+        state.buzzedCount > 0
+          ? `Buzzer hit ${state.buzzedCount}× (−${state.buzzedCount * 5}s)`
+          : 'Type your guess below (typos accepted!)';
+    }
+  }
+
+  function renderLeaderboard(targetEl) {
+    targetEl.innerHTML = '';
+    if (state.settings.mode === 'team') {
+      [
+        { label: 'Team 1', key: 't1', color: '#1cb8ff' },
+        { label: 'Team 2', key: 't2', color: '#fb7185' },
+      ]
+        .sort((a, b) => (state.scores[b.key] || 0) - (state.scores[a.key] || 0))
+        .forEach((r, idx) => {
+          const el = document.createElement('div');
+          el.className = `lb-row ${idx === 0 ? 'first' : ''}`;
+          el.innerHTML = `<div class="player-ident"><span class="lb-rank">${
+            idx === 0 ? '🥇' : '🥈'
+          }</span><strong style="color:${r.color}">${r.label}</strong></div><span class="lb-total">${
+            state.scores[r.key] || 0
+          }</span>`;
+          targetEl.appendChild(el);
+        });
+      return;
+    }
+
+    const sorted = [...onlineList()].sort(
+      (a, b) => (state.scores[b] || 0) - (state.scores[a] || 0)
+    );
+    sorted.forEach((id, idx) => {
+      const el = document.createElement('div');
+      el.className = `lb-row ${idx === 0 ? 'first' : ''}`;
+      const left = document.createElement('div');
+      left.className = 'player-ident';
+      const rank = document.createElement('span');
+      rank.className = 'lb-rank';
+      rank.textContent = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : String(idx + 1);
+      const prof = document.createElement('div');
+      prof.className = 'player-ident';
+      renderProfileChip(prof, id, 24);
+      left.append(rank, prof);
+
+      const tot = document.createElement('span');
+      tot.className = 'lb-total';
+      tot.textContent = String(state.scores[id] || 0);
+      el.append(left, tot);
+      targetEl.appendChild(el);
+    });
+  }
+
+  function renderTurnEnd() {
+    const res = state.turnResult || {};
+    const card = state.card || { character: '—', scenario: '—', pts: 0 };
+
+    $('#turn-end-kicker').textContent = `ROUND ${state.round} OF ${state.settings.totalRounds} · TURN ${state.turnInRound + 1} OF ${Math.max(1, state.playerOrder.length)} COMPLETE`;
+    $('#turn-end-badge').textContent = res.guessed ? '✅ GUESSED!' : "⏱️ TIME'S UP!";
+    $('#turn-end-badge').className = `reveal-badge ${res.guessed ? 'hit' : 'miss'}`;
+    $('#turn-end-char').textContent = card.character;
+    $('#turn-end-scen').textContent = `Scenario: ${card.scenario}`;
+
+    const pills = $('#turn-end-pills');
+    pills.innerHTML = '';
+    if (res.guessed) {
+      const p1 = document.createElement('span');
+      p1.className = 'sum-pill blue';
+      p1.textContent = res.wasCorrected
+        ? `Fixed "${res.typedRaw}" → +${res.pts}`
+        : `+${res.pts} pts`;
+      pills.appendChild(p1);
+      if (res.descBonus > 0 && state.settings.mode === 'party') {
+        const p2 = document.createElement('span');
+        p2.className = 'sum-pill gold';
+        p2.textContent = `Describer +${res.descBonus}`;
+        pills.appendChild(p2);
+      }
+    } else {
+      const p = document.createElement('span');
+      p.className = 'sum-pill';
+      p.textContent = 'No one guessed it this turn';
+      pills.appendChild(p);
+    }
+
+    const isDone = Boolean(state.isFinalTurnDone);
+    const nextAv = $('#next-turn-avatar');
+    if (!isDone && state.nextSpeakerId) {
+      nextAv.classList.remove('hidden');
+      renderProfileChip(nextAv, state.nextSpeakerId, 28);
+    } else {
+      nextAv.classList.add('hidden');
+      nextAv.innerHTML = '';
+      nextAv.dataset.profileSig = '';
+    }
+
+    const fill = $('#auto-progress-fill');
+    if (fill) {
+      const pct = Math.max(0, Math.min(100, (state.autoTimer / REVEAL_SECONDS) * 100));
+      fill.style.width = `${pct}%`;
+    }
+
+    const nextIsMe = !isDone && normId(state.nextSpeakerId) === myId();
+    if (isDone) {
+      $('#next-turn-meta').textContent = 'All rounds finished!';
+      $('#next-turn-who').textContent = state.paused
+        ? 'Paused — ready for results'
+        : `Showing winner in ${state.autoTimer}s…`;
+      $('#next-status-line').className = 'next-status-line';
+      $('#next-status-line').innerHTML = '<span class="status-dot online"></span>Match complete!';
+    } else if (nextIsMe) {
+      $('#next-turn-meta').textContent = `Round ${state.nextRound} of ${state.settings.totalRounds} · Turn ${state.nextTurnInRound + 1}`;
+      $('#next-turn-who').textContent = 'YOU describe next! 🎤';
+      $('#next-status-line').className = 'next-status-line';
+      $('#next-status-line').innerHTML = state.paused
+        ? '<span class="status-dot wait"></span>Auto-timer paused by Host'
+        : `<span class="status-dot wait"></span>Starting automatically in <strong>${state.autoTimer}s</strong>…`;
+    } else {
+      $('#next-turn-meta').textContent = `Round ${state.nextRound} of ${state.settings.totalRounds} · Turn ${state.nextTurnInRound + 1}`;
+      $('#next-turn-who').textContent = 'Describes next';
+      $('#next-status-line').className = 'next-status-line';
+      $('#next-status-line').innerHTML = state.paused
+        ? '<span class="status-dot wait"></span>Auto-timer paused by Host'
+        : `<span class="status-dot wait"></span>Auto-starting in <strong>${state.autoTimer}s</strong>…`;
+    }
+
+    $('#btn-next-now').classList.toggle('hidden', !isDone && !nextIsMe);
+    $('#btn-next-now').textContent = isDone ? 'Show winner now →' : 'Start now →';
+    $('#btn-pause-auto').classList.toggle('hidden', !isOwner());
+    $('#btn-pause-auto').textContent = state.paused ? '▶ Resume' : '⏸ Pause';
+    $('#btn-change-describer').classList.toggle('hidden', isDone || !isOwner() || onlineList().length < 2);
+
+    renderLeaderboard($('#sum-leaderboard'));
+  }
+
+  function renderVictory() {
+    if (lastVictorySeq !== state.victorySeq) {
+      lastVictorySeq = state.victorySeq;
+      const award = window.AwardsEngine.getRandomVictoryAward();
+      $('#victory-art').innerHTML = award.svg;
+      $('#victory-tag').textContent = award.tag;
+      $('#victory-title').textContent = award.title;
+      $('#victory-caption').textContent = award.caption;
+      sound.playVictory();
+      window.AwardsEngine.launchConfetti(3200);
+    }
+    renderLeaderboard($('#victory-podium'));
+    $('#btn-play-again').disabled = !isOwner();
+  }
+
+  function renderAll() {
+    renderTopBar();
+    renderDebugInfo();
+    $('#btn-back-lobby').classList.toggle('hidden', !isOwner() || state.phase === 'lobby');
+
+    if (state.phase === 'lobby') {
+      showScreen('lobby');
+      renderLobby();
+    } else if (state.phase === 'countdown') {
+      showScreen('countdown');
+      renderCountdown();
+    } else if (state.phase === 'playing') {
+      showScreen('game');
+      renderGame();
+    } else if (state.phase === 'turn_end') {
+      showScreen('turn-end');
+      renderTurnEnd();
+    } else if (state.phase === 'victory') {
+      showScreen('victory');
+      renderVictory();
+    }
+  }
+
+  function spawnFloatChip(msg, isEmoji = false) {
+    const layer = $('#float-toast-layer');
+    if (!layer) return;
+    const chip = document.createElement('div');
+    chip.className = isEmoji ? 'float-emoji' : 'float-chip';
+    chip.textContent = msg;
+    if (isEmoji) chip.style.marginLeft = `${Math.round((Math.random() - 0.5) * 140)}px`;
+    layer.appendChild(chip);
+    setTimeout(() => chip.remove(), 1450);
+  }
+
+  function stopLoop() {
+    if (loopHandle) {
+      clearInterval(loopHandle);
+      loopHandle = null;
+    }
+  }
+
+  /**
+   * Computes the next ONLINE player in strict serial order, auto-skipping anyone who went offline!
+   */
+  function findNextOnlineSlot(startRound, startTurnIdx) {
+    const order = state.playerOrder.length > 0 ? state.playerOrder : onlineList();
+    const online = onlineSet();
+    if (order.length === 0) return { isDone: true };
+
+    let r = startRound;
+    let ti = startTurnIdx;
+    const maxSteps = Math.max(2, order.length * state.settings.totalRounds + 2);
+
+    for (let s = 0; s < maxSteps; s++) {
+      ti += 1;
+      if (ti >= order.length) {
+        ti = 0;
+        r += 1;
+      }
+      if (r > state.settings.totalRounds) {
+        return { isDone: true, nextRound: r, nextIdx: ti, nextSpeakerId: '' };
+      }
+      const cand = normId(order[ti]);
+      if (online.size === 0 || online.has(cand)) {
+        return { isDone: false, nextRound: r, nextIdx: ti, nextSpeakerId: cand };
+      }
+    }
+    return { isDone: true, nextRound: r, nextIdx: ti, nextSpeakerId: '' };
+  }
+
+  function goToVictory() {
+    stopLoop();
+    state.victorySeq += 1;
+    state.phase = 'victory';
+    state.paused = false;
+    broadcastState();
+    renderAll();
+  }
+
+  function beginAutoLoop() {
+    stopLoop();
+    if (!isOwner()) return;
+    loopHandle = setInterval(() => {
+      if (!isOwner() || state.paused) return;
+
+      if (state.phase === 'countdown') {
+        state.countdown -= 1;
+        if (state.countdown > 0) {
+          sound.playCountdown(state.countdown);
+          broadcastEvent({ type: 'FX', fx: 'COUNTDOWN', step: state.countdown });
+          broadcastState();
+          renderAll();
+        } else {
+          sound.playCountdown(0);
+          broadcastEvent({ type: 'FX', fx: 'COUNTDOWN', step: 0 });
+          state.phase = 'playing';
+          state.timeLeft = state.settings.turnTime;
+          broadcastState();
+          renderAll();
+        }
+      } else if (state.phase === 'playing') {
+        state.timeLeft = Math.max(0, state.timeLeft - 1);
+        if (state.timeLeft > 0 && state.timeLeft <= 10) sound.playTick();
+        if (state.timeLeft <= 0) {
+          state.streak = 0;
+          enterTurnEnd({ guessed: false, buzzed: state.buzzedCount });
+          broadcastEvent({ type: 'FX', fx: 'ROUND_END' });
+        }
+        broadcastState();
+        renderAll();
+      } else if (state.phase === 'turn_end') {
+        state.autoTimer -= 1;
+        if (state.autoTimer <= 0) {
+          advanceAutomatically();
+        } else {
+          broadcastState();
+          renderAll();
+        }
+      }
+    }, 1000);
+  }
+
+  function startTurnCountdown(roundNum, turnIdxNum, speakerId) {
+    state.turnSeq += 1;
+    state.round = roundNum;
+    state.turnInRound = turnIdxNum;
+    state.speakerId = normId(speakerId);
+    state.card = deck.pickNextCard(state.settings.diff);
+    state.turnResult = null;
+    state.buzzedCount = 0;
+    state.guessFeed = [];
+    state.countdown = COUNTDOWN_SECONDS;
+    state.paused = false;
+    state.phase = 'countdown';
+    sound.playCountdown(COUNTDOWN_SECONDS);
+    broadcastEvent({ type: 'FX', fx: 'COUNTDOWN', step: COUNTDOWN_SECONDS });
+    broadcastState();
+    renderAll();
+    beginAutoLoop();
+  }
+
+  function advanceAutomatically() {
+    if (state.isFinalTurnDone) {
+      goToVictory();
+      return;
+    }
+    // Re-check online right now in case someone disconnected during the 4s reveal!
+    const online = onlineSet();
+    if (online.size > 0 && !online.has(normId(state.nextSpeakerId))) {
+      const fallback = findNextOnlineSlot(state.nextRound, state.nextTurnInRound);
+      if (fallback.isDone) {
+        goToVictory();
+        return;
+      }
+      state.nextRound = fallback.nextRound;
+      state.nextTurnInRound = fallback.nextIdx;
+      state.nextSpeakerId = fallback.nextSpeakerId;
+      spawnFloatChip('⏭ Auto-skipped offline player', false);
+      broadcastEvent({ type: 'TOAST', msg: '⏭ Auto-skipped offline player' });
+    }
+    startTurnCountdown(state.nextRound, state.nextTurnInRound, state.nextSpeakerId);
+  }
+
+  function enterTurnEnd(result) {
+    state.turnResult = result;
+    const next = findNextOnlineSlot(state.round, state.turnInRound);
+    state.isFinalTurnDone = next.isDone;
+    state.nextRound = next.nextRound || state.round;
+    state.nextTurnInRound = next.nextIdx || 0;
+    state.nextSpeakerId = next.nextSpeakerId || '';
+    state.autoTimer = REVEAL_SECONDS;
+    state.paused = false;
+    state.phase = 'turn_end';
+    if (result.guessed) {
+      sound.playHit(state.streak);
+      window.AwardsEngine.launchConfetti(1600);
+    } else {
+      sound.playRoundEnd();
+    }
+    beginAutoLoop();
+  }
+
+  function handleTypedGuess(fromId, rawText) {
+    if (state.phase !== 'playing' || !state.card) return;
+    const fId = normId(fromId);
+    if (!fId || fId === normId(state.speakerId)) return;
+    if (
+      state.settings.mode === 'team' &&
+      (state.teams[fId] || 't1') !== (state.teams[normId(state.speakerId)] || 't1')
+    ) {
+      return;
+    }
+
+    const allowTypos = state.settings.typos === 'allowed';
+    const { matched, corrected } = checkGuessMatch(rawText, state.card.character, allowTypos);
+    if (matched) {
+      const pts = state.card.pts;
+      const descBonus = state.settings.descPts === 'half' ? Math.round(pts * 0.5) : 0;
+
+      if (state.settings.mode === 'team') {
+        const t = state.teams[state.speakerId] || 't1';
+        state.scores[t] = (state.scores[t] || 0) + pts;
+      } else {
+        state.scores[fId] = (state.scores[fId] || 0) + pts;
+        if (descBonus > 0) {
+          state.scores[state.speakerId] = (state.scores[state.speakerId] || 0) + descBonus;
+        }
+      }
+
+      state.streak += 1;
+      state.guessFeed.push({
+        whoId: fId,
+        text: corrected
+          ? `✓ Guessed ${state.card.character} (typed "${rawText.trim()}")`
+          : `✓ Guessed ${state.card.character}!`,
+        hit: true,
+        pts,
+        descBonus,
+      });
+
+      const chipMsg = corrected
+        ? `🎉 "${rawText.trim()}" → ${state.card.character} (+${pts})`
+        : `🎉 ${state.card.character} (+${pts})`;
+      spawnFloatChip(chipMsg, false);
+      broadcastEvent({ type: 'TOAST', msg: chipMsg });
+      broadcastEvent({ type: 'FX', fx: 'HIT', streak: state.streak });
+
+      enterTurnEnd({
+        guessed: true,
+        winnerId: fId,
+        typedRaw: rawText.trim(),
+        wasCorrected: corrected,
+        pts,
+        descBonus,
+      });
+      broadcastState();
+      renderAll();
+      return;
+    }
+
+    sound.playMiss();
+    state.guessFeed.push({
+      whoId: fId,
+      text: rawText.trim(),
+      hit: false,
+      pts: 0,
+      descBonus: 0,
+    });
+    if (state.guessFeed.length > 30) state.guessFeed = state.guessFeed.slice(-30);
+    broadcastEvent({ type: 'FX', fx: 'MISS' });
+    broadcastState();
+    renderAll();
+  }
+
+  function handleBuzzer() {
+    if (state.phase !== 'playing') return;
+    state.buzzedCount += 1;
+    state.timeLeft = Math.max(0, state.timeLeft - 5);
+    sound.playBuzzer();
+    ['#mystery-card', '#secret-card'].forEach(sel => {
+      const box = $(sel);
+      if (box) {
+        box.classList.remove('shake');
+        void box.offsetWidth;
+        box.classList.add('shake');
+      }
+    });
+    spawnFloatChip('🚨 −5s BUZZER!', false);
+    broadcastEvent({ type: 'FX', fx: 'BUZZER' });
+
+    if (state.timeLeft <= 0) {
+      state.streak = 0;
+      enterTurnEnd({ guessed: false, buzzed: state.buzzedCount });
+    }
+    broadcastState();
+    renderAll();
+  }
+
+  function submitGuess() {
+    const input = $('#guess-input');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    if (isOwner()) handleTypedGuess(myId(), text);
+    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'GUESS', text });
+    input.focus();
+  }
+
+  // ================= EVENT BINDINGS =================
+  const bindSelect = (sel, key, num = false) => {
+    $(sel).addEventListener('change', e => {
+      if (!isOwner()) return;
+      sound.playClick();
+      state.settings[key] = num ? Number(e.target.value) : e.target.value;
+      if (key === 'mode') {
+        state.scores = state.settings.mode === 'team' ? { t1: 0, t2: 0 } : {};
+        syncRoster();
+      }
+      broadcastState();
+      renderLobby();
+    });
+  };
+  bindSelect('#opt-rounds', 'totalRounds', true);
+  bindSelect('#opt-time', 'turnTime', true);
+  bindSelect('#opt-mode', 'mode', false);
+  bindSelect('#opt-diff', 'diff', false);
+  bindSelect('#opt-typos', 'typos', false);
+  bindSelect('#opt-desc-pts', 'descPts', false);
+
+  const joinTeam = team => {
+    sound.playClick();
+    if (isOwner()) {
+      state.teams[myId()] = team;
+      broadcastState();
+      renderLobby();
+    } else {
+      bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'JOIN_TEAM', team });
+    }
+  };
+  $('#btn-join-t1').addEventListener('click', () => joinTeam('t1'));
+  $('#btn-join-t2').addEventListener('click', () => joinTeam('t2'));
+
+  // Host clicks Start ONCE — whole game runs automatically from R1 T1 to the final Winner!
+  $('#btn-start-game').addEventListener('click', () => {
+    if (!isOwner()) return;
+    sound.ensureCtx();
+    sound.playClick();
+    deck.resetSession();
+    state.playerOrder = buildPlayerOrder();
+    state.scores = state.settings.mode === 'team' ? { t1: 0, t2: 0 } : {};
+    if (state.settings.mode === 'party') {
+      state.playerOrder.forEach(id => (state.scores[id] = 0));
+    }
+    state.streak = 0;
+    state.isFinalTurnDone = false;
+    startTurnCountdown(1, 0, state.playerOrder[0] || myId());
+  });
+
+  $('#guess-form').addEventListener('submit', e => {
+    e.preventDefault();
+    submitGuess();
+  });
+  $('#guess-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitGuess();
+    }
+  });
+
+  const reactBar = $('#react-bar');
+  if (reactBar) {
+    REACTIONS.forEach(em => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'react-btn';
+      btn.textContent = em;
+      btn.addEventListener('click', () => {
+        sound.playClick();
+        spawnFloatChip(em, true);
+        broadcastEvent({ type: 'REACT', emoji: em });
+      });
+      reactBar.appendChild(btn);
+    });
+  }
+
+  $('#btn-buzzer').addEventListener('click', () => {
+    const amSpeaker = Boolean(myId() && myId() === normId(state.speakerId));
+    if (amSpeaker) return;
+    if (isOwner()) handleBuzzer();
+    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'BUZZER' });
+  });
+
+  $('#btn-end-game').addEventListener('click', () => {
+    if (!isOwner()) return;
+    goToVictory();
+  });
+
+  $('#btn-pause-auto').addEventListener('click', () => {
+    if (!isOwner()) return;
+    sound.playClick();
+    state.paused = !state.paused;
+    broadcastState();
+    renderAll();
+  });
+
+  $('#btn-next-now').addEventListener('click', () => {
+    sound.playClick();
+    if (state.isFinalTurnDone) {
+      if (isOwner()) goToVictory();
+      return;
+    }
+    const nextIsMe = normId(state.nextSpeakerId) === myId();
+    if (!nextIsMe) return;
+    if (isOwner()) advanceAutomatically();
+    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'START_NOW' });
+  });
+
+  function openDescriberPicker() {
+    const list = $('#picker-list');
+    list.innerHTML = '';
+    onlineList().forEach(id => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'picker-row';
+      const ident = document.createElement('div');
+      ident.className = 'player-ident';
+      renderProfileChip(ident, id, 26);
+      const tag = document.createElement('span');
+      tag.className = 'muted-small';
+      tag.textContent = 'Pick →';
+      btn.append(ident, tag);
+      btn.addEventListener('click', () => {
+        $('#modal-picker').classList.add('hidden');
+        if (state.phase === 'turn_end') {
+          state.nextSpeakerId = id;
+          broadcastState();
+          renderTurnEnd();
+        } else {
+          startTurnCountdown(state.round, state.turnInRound, id);
+        }
+      });
+      list.appendChild(btn);
+    });
+    $('#modal-picker').classList.remove('hidden');
+  }
+
+  $('#btn-change-describer').addEventListener('click', () => {
+    if (!isOwner()) return;
+    openDescriberPicker();
+  });
+  $('#btn-change-live').addEventListener('click', () => {
+    if (!isOwner()) return;
+    openDescriberPicker();
+  });
+  $('#btn-close-picker').addEventListener('click', () => {
+    $('#modal-picker').classList.add('hidden');
+  });
+
+  $('#btn-play-again').addEventListener('click', () => {
+    if (!isOwner()) return;
+    sound.playClick();
+    stopLoop();
+    state.phase = 'lobby';
+    broadcastState();
+    renderAll();
+  });
+
+  $('#btn-sound').addEventListener('click', () => {
+    const muted = sound.toggleUserMute();
+    $('#btn-sound').textContent = muted ? '🔇' : '🔊';
+    if (!muted) sound.playClick();
+  });
+  $('#btn-menu').addEventListener('click', () => {
+    renderDebugInfo();
+    $('#modal-menu').classList.remove('hidden');
+  });
+  $('#btn-close-menu').addEventListener('click', () => $('#modal-menu').classList.add('hidden'));
+  $('#btn-back-lobby').addEventListener('click', () => {
+    if (!isOwner()) return;
+    stopLoop();
+    state.phase = 'lobby';
+    $('#modal-menu').classList.add('hidden');
+    broadcastState();
+    renderAll();
+  });
+
+  $('#btn-open-custom').addEventListener('click', () => $('#modal-custom').classList.remove('hidden'));
+  $('#btn-close-custom').addEventListener('click', () => $('#modal-custom').classList.add('hidden'));
+  $('#btn-clear-custom').addEventListener('click', () => {
+    $('#custom-words-input').value = '';
+    deck.setCustomCards([]);
+    state.customCount = 0;
+    $('#custom-count').textContent = '0';
+  });
+  $('#btn-save-custom').addEventListener('click', () => {
+    const lines = $('#custom-words-input')
+      .value.split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    const parsed = lines
+      .map(line => {
+        const [name, fStr] = line.split('|');
+        return {
+          character: String(name || '').trim().toUpperCase(),
+          forbidden: String(fStr || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean),
+          diff: 'custom',
+        };
+      })
+      .filter(c => c.character);
+    deck.setCustomCards(parsed);
+    state.customCount = parsed.length;
+    $('#custom-count').textContent = String(parsed.length);
+    $('#modal-custom').classList.add('hidden');
+    broadcastState();
+  });
+
+  // ================= FREE4TALK BRIDGE =================
+  window.addEventListener('free4talk:me', e => {
+    const d = e.detail.data || {};
+    me = { id: normId(d.id), role: normRole(d.role) };
+    if (isOwner()) knownOwnerId = myId();
+    renderAll();
+  });
+
+  window.addEventListener('free4talk:participant-list', e => {
+    participants = dedupeParticipants(e.detail.data);
+    syncRoster();
+    if (isOwner()) broadcastState();
+    renderAll();
+  });
+
+  window.addEventListener('free4talk:display-mode', e => {
+    sound.setMinimized(e.detail.data === 'MINIMIZED');
+  });
+
+  window.addEventListener('free4talk:message', e => {
+    const { from, data } = e.detail;
+    const fId = normId(from);
+    if (!data || typeof data !== 'object') return;
+
+    if (data.type === 'STATE_SYNC' && !isOwner()) {
+      if (fId) knownOwnerId = fId;
+      state = data.state;
+      renderAll();
+    } else if (data.type === 'SYNC_REQ' && isOwner()) {
+      broadcastState();
+    } else if (data.type === 'FX') {
+      if (data.fx === 'COUNTDOWN') sound.playCountdown(data.step);
+      if (data.fx === 'HIT') {
+        sound.playHit(data.streak || 1);
+        window.AwardsEngine.launchConfetti(1600);
+      }
+      if (data.fx === 'MISS') sound.playMiss();
+      if (data.fx === 'ROUND_END') sound.playRoundEnd();
+      if (data.fx === 'BUZZER') {
+        sound.playBuzzer();
+        ['#mystery-card', '#secret-card'].forEach(sel => {
+          const box = $(sel);
+          if (box) {
+            box.classList.remove('shake');
+            void box.offsetWidth;
+            box.classList.add('shake');
+          }
+        });
+        spawnFloatChip('🚨 −5s BUZZER!', false);
+      }
+    } else if (data.type === 'TOAST' && data.msg) {
+      spawnFloatChip(data.msg, false);
+    } else if (data.type === 'REACT' && data.emoji) {
+      spawnFloatChip(data.emoji, true);
+    } else if (data.type === 'ACTION' && isOwner()) {
+      if (data.action === 'START_NOW' && state.phase === 'turn_end' && fId === normId(state.nextSpeakerId)) {
+        advanceAutomatically();
+      }
+      if (data.action === 'GUESS' && data.text) handleTypedGuess(fId, data.text);
+      if (data.action === 'BUZZER' && fId !== normId(state.speakerId)) handleBuzzer();
+      if (data.action === 'JOIN_TEAM') {
+        state.teams[fId] = data.team === 't2' ? 't2' : 't1';
+        broadcastState();
+        renderLobby();
+      }
+    }
+  });
+
+  window.addEventListener('free4talk:ready', () => {
+    if (!isOwner()) bridge.sendTcp(ownerIds(), { type: 'SYNC_REQ' });
+    renderAll();
+  });
+
+  bridge.sendReady();
+})();
+
+    </script>
+  </body>
+</html>
