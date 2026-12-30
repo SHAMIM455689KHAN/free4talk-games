@@ -12,7 +12,7 @@
  * - 100% Free4Talk compliant (no auth, no ads, no tracking, profile iframes, mute when MINIMIZED).
  */
 (function () {
-  const APP_VERSION = 'v3.3';
+  const APP_VERSION = 'v3.4';
   const BOARD_SIZE = 16;
   const COUNTDOWN_SECONDS = 3;
   const FINAL_VICTORY_WAIT = 5; // gentle auto-advance ONLY after the very last round
@@ -312,7 +312,7 @@
       `Mode: ${state.settings.mode} | Online (${onlineList().length}): ${onlineList().join(', ') || '(empty)'}`,
       `Raw PARTICIPANT_LIST (${rawParticipants.length}): ${rawParticipants.map(p => `${p.id}[${p.role[0]}]`).join(', ') || '(empty)'}`,
       `Order: [${(state.playerOrder || []).join(' → ')}]`,
-      `Phase: ${state.phase} | R${state.round}/${state.settings.totalRounds} T${state.turnInRound + 1}/${Math.max(1, state.playerOrder.length)} | Board: ${found}/${total}`,
+      `Phase: ${state.phase} | R${state.round}/${state.settings.totalRounds} T${state.turnInRound + 1}/${Math.max(1, state.playerOrder.length)} | Board: ${found}/${total} | Seen: ${deck.getSeenCount()}/${deck.getTotalCount()}`,
       `Describer: ${state.speakerId || '-'} | Next: ${state.nextSpeakerId || '-'}`,
       `Origin: ${info.lastEventOrigin || info.parentOrigin} | LastCmd: ${info.lastCmd || '-'} | Msg S/R: ${info.sentMsgs}/${info.recvMsgs}`,
     ].join('\n');
@@ -1472,6 +1472,12 @@
     $('#modal-menu').classList.add('hidden');
     broadcastState();
     renderAll();
+  });
+  $('#btn-reset-history').addEventListener('click', () => {
+    deck.resetAllHistory();
+    sound.playClick();
+    spawnFloatChip('♻ Word history reset!', false);
+    renderDebugInfo();
   });
 
   $('#btn-open-custom').addEventListener('click', () => $('#modal-custom').classList.remove('hidden'));
