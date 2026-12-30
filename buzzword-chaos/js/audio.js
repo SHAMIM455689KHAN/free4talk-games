@@ -1,6 +1,6 @@
 /**
- * BuzzWord Chaos - Pro Web Audio Game-Show Sound Synthesizer
- * Zero annoying speech spam. Automatically mutes when Free4Talk DISPLAY_MODE === 'MINIMIZED'.
+ * BuzzWord Cipher - Crisp Web Audio Synthesizer
+ * Auto-mutes when Free4Talk DISPLAY_MODE === 'MINIMIZED'.
  */
 window.SoundFX = class SoundFX {
   constructor() {
@@ -37,7 +37,7 @@ window.SoundFX = class SoundFX {
     return this.userMuted;
   }
 
-  tone(freq, dur, type = 'sine', startOffset = 0, vol = 0.2, endFreq = null) {
+  tone(freq, dur, type = 'sine', startOffset = 0, vol = 0.18, endFreq = null) {
     if (this.isMuted()) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
@@ -63,46 +63,41 @@ window.SoundFX = class SoundFX {
   }
 
   playClick() {
-    this.tone(580, 0.045, 'triangle', 0, 0.1, 760);
+    this.tone(540, 0.04, 'triangle', 0, 0.09, 720);
   }
 
-  playStart() {
-    const notes = [392, 523.25, 659.25, 783.99];
-    notes.forEach((f, i) => this.tone(f, 0.13, 'triangle', i * 0.065, 0.2));
+  playCountdown(step) {
+    if (step > 0) {
+      this.tone(520, 0.11, 'sine', 0, 0.16);
+    } else {
+      this.tone(784, 0.18, 'triangle', 0, 0.22);
+      this.tone(1046.5, 0.22, 'triangle', 0.06, 0.2);
+    }
   }
 
-  playGotIt(streak = 1) {
-    const base = Math.min(820, 520 + (streak - 1) * 35);
-    this.tone(base, 0.085, 'triangle', 0, 0.22);
-    this.tone(base * 1.25, 0.16, 'triangle', 0.065, 0.24);
+  playHit(streak = 1) {
+    const base = Math.min(780, 520 + (streak - 1) * 35);
+    this.tone(base, 0.08, 'triangle', 0, 0.2);
+    this.tone(base * 1.33, 0.16, 'triangle', 0.06, 0.22);
   }
 
-  playWrongGuess() {
-    this.tone(190, 0.09, 'sawtooth', 0, 0.09, 140);
+  playMiss() {
+    this.tone(185, 0.08, 'sawtooth', 0, 0.07, 138);
   }
 
-  /**
-   * Authentic punchy dual-tone game-show buzzer (zero speech!).
-   */
   playBuzzer() {
-    // Dual detuned sawtooth chord for that classic TV game-show "ERRRR!" buzzer
-    this.tone(146, 0.42, 'sawtooth', 0, 0.22, 134);
-    this.tone(155, 0.42, 'square', 0, 0.14, 142);
-    this.tone(73, 0.45, 'sawtooth', 0.02, 0.14, 68);
+    this.tone(146, 0.38, 'sawtooth', 0, 0.22, 132);
+    this.tone(155, 0.38, 'square', 0, 0.13, 140);
+    this.tone(73, 0.42, 'sawtooth', 0.02, 0.13, 68);
   }
 
   playTick() {
-    this.tone(940, 0.04, 'square', 0, 0.08);
+    this.tone(920, 0.04, 'square', 0, 0.08);
   }
 
-  playChaos() {
-    this.tone(300, 0.2, 'triangle', 0, 0.14, 680);
-    this.tone(680, 0.16, 'triangle', 0.16, 0.14, 480);
-  }
-
-  playAward() {
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, i) => this.tone(n, 0.15, 'triangle', i * 0.055, 0.2));
+  playRoundEnd() {
+    this.tone(440, 0.18, 'triangle', 0, 0.18);
+    this.tone(330, 0.26, 'triangle', 0.12, 0.18);
   }
 
   playVictory() {
@@ -110,10 +105,10 @@ window.SoundFX = class SoundFX {
       [523.25, 0.13, 0],
       [659.25, 0.13, 0.11],
       [783.99, 0.13, 0.22],
-      [1046.5, 0.36, 0.33],
+      [1046.5, 0.34, 0.33],
       [783.99, 0.13, 0.54],
-      [1046.5, 0.55, 0.67],
+      [1046.5, 0.5, 0.67],
     ];
-    seq.forEach(([f, d, t]) => this.tone(f, d, 'triangle', t, 0.25));
+    seq.forEach(([f, d, t]) => this.tone(f, d, 'triangle', t, 0.24));
   }
 };

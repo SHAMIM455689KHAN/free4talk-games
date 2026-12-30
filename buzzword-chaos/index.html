@@ -2,356 +2,353 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>BuzzWord Chaos</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>BuzzWord Cipher</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     />
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body>
     <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+    <div id="float-toast-layer" class="float-toast-layer" aria-live="polite"></div>
 
     <div id="app" class="app-shell">
-      <!-- Top Bar -->
+      <!-- Minimal Top Header -->
       <header class="topbar">
         <div class="brand">
-          <span class="brand-badge">⚡</span>
-          <div>
-            <div class="brand-title">BuzzWord Chaos</div>
-            <div class="brand-sub" id="room-status">Connecting to Free4Talk...</div>
+          <span class="brand-title">BuzzWord Cipher</span>
+        </div>
+
+        <!-- Center Status (Lobby label OR Active Circular Timer) -->
+        <div class="top-center">
+          <div id="top-lobby-label" class="top-lobby-label">Connecting…</div>
+          <div id="top-timer-strip" class="top-timer-strip hidden">
+            <div class="ring-timer" id="ring-timer">
+              <svg viewBox="0 0 40 40" class="ring-svg">
+                <circle class="ring-bg" cx="20" cy="20" r="17" />
+                <circle class="ring-fg" id="ring-fg" cx="20" cy="20" r="17" />
+              </svg>
+              <span id="hud-clock" class="ring-text">1:30</span>
+            </div>
+            <div class="hud-meta">
+              <span id="hud-round-text" class="hud-round-text">Round 1/2</span>
+              <span id="hud-my-score" class="hud-my-score">You <strong>0</strong></span>
+            </div>
           </div>
         </div>
-        <div class="topbar-actions">
-          <button id="btn-sound" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
-          <button id="btn-howto" class="icon-btn" title="How to Play" aria-label="How to Play">❓</button>
+
+        <div class="top-actions">
+          <button id="btn-sound" class="pill-btn" type="button" title="Toggle sound" aria-label="Toggle sound">
+            🔊
+          </button>
+          <button id="btn-menu" class="pill-btn" type="button">☰ Menu</button>
         </div>
       </header>
 
-      <!-- Main Screen Container -->
-      <main id="screen-container" class="screen-container">
-        <!-- LOBBY SCREEN -->
+      <main class="main-stage">
+        <!-- ================= LOBBY ================= -->
         <section id="screen-lobby" class="screen active">
-          <div class="hero-card">
-            <div class="hero-pill">🎙️ 20-Word Taboo Chaos</div>
-            <h1>Explain Any Word. Laugh Nonstop!</h1>
-            <p class="hero-desc">
-              Get a <strong>20-word board</strong> per turn—explain them in <strong>any order</strong>!
-              Typos are auto-accepted &amp; corrected, and the <strong>-5s Buzzer</strong> keeps everyone panicking.
-            </p>
-            <div class="stats-strip">
-              <div class="stat-chip">🃏 <span id="deck-count">2,200+</span> Cards</div>
-              <div class="stat-chip">🏆 Best Streak: <strong id="local-best-streak">0</strong></div>
-              <div class="stat-chip">🔥 Wins: <strong id="local-wins">0</strong></div>
-            </div>
-          </div>
-
-          <div class="lobby-grid">
-            <!-- Players / Teams Panel -->
-            <div class="panel">
-              <div class="panel-header">
-                <h2>Players in App (<span id="player-count">0</span>)</h2>
-                <span class="role-badge" id="my-role-badge">...</span>
-              </div>
-              <div id="lobby-players" class="player-list"></div>
-              <p class="hint-text">
-                Tip: <strong>Party Mode</strong> lets everyone guess &amp; type answers (great for 2+ players).
-                <strong>Team Battle</strong> splits into Red vs Blue!
+          <div class="lobby-layout">
+            <!-- Left: Players / Teams -->
+            <div class="lobby-left">
+              <div class="lobby-hero-kicker">FREE4TALK MULTIPLAYER</div>
+              <h1 class="lobby-title">BuzzWord Cipher</h1>
+              <p class="lobby-sub">
+                Race to describe &amp; guess words from a <strong>16-word board</strong> in any order.
               </p>
+
+              <!-- Individual Players View -->
+              <div id="lobby-solo-box" class="players-section">
+                <div class="section-head">
+                  <span class="section-title">Players</span>
+                  <span id="player-count-pill" class="count-pill">0/16</span>
+                </div>
+                <div id="lobby-players" class="players-list"></div>
+              </div>
+
+              <!-- Two Teams View -->
+              <div id="lobby-teams-box" class="teams-grid hidden">
+                <div class="team-card team-1">
+                  <div class="section-head">
+                    <span class="team-label t1">Team 1</span>
+                    <span id="t1-count" class="count-pill">0</span>
+                  </div>
+                  <div id="team-1-list" class="players-list compact"></div>
+                  <button type="button" id="btn-join-t1" class="btn-team-join t1">Join Team 1</button>
+                </div>
+                <div class="team-card team-2">
+                  <div class="section-head">
+                    <span class="team-label t2">Team 2</span>
+                    <span id="t2-count" class="count-pill">0</span>
+                  </div>
+                  <div id="team-2-list" class="players-list compact"></div>
+                  <button type="button" id="btn-join-t2" class="btn-team-join t2">Join Team 2</button>
+                </div>
+              </div>
             </div>
 
-            <!-- Settings Panel -->
-            <div class="panel">
-              <div class="panel-header">
-                <h2>Game Setup</h2>
-                <span class="host-tag" id="host-lock-note">Host Controls</span>
-              </div>
-
-              <div class="setting-group">
-                <label>Game Style</label>
-                <div class="mode-cards" id="opt-style">
-                  <button type="button" data-val="cipher" class="mode-card active">
-                    <span class="mc-icon">⚡</span>
-                    <span class="mc-title">Cipher 20</span>
-                    <span class="mc-sub">20 words, any order</span>
-                  </button>
-                  <button type="button" data-val="classic" class="mode-card">
-                    <span class="mc-icon">🃏</span>
-                    <span class="mc-title">Classic Card</span>
-                    <span class="mc-sub">1 card fast stack</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="setting-group">
-                <label>Players Mode</label>
-                <div class="segmented" id="opt-mode">
-                  <button type="button" data-val="party" class="seg-btn active">🎉 Party (All Guess)</button>
-                  <button type="button" data-val="team" class="seg-btn">⚔️ Team Battle</button>
-                </div>
-              </div>
-
-              <div class="setting-group">
-                <label>Difficulty (10 / 20 / 30 / 40 pts)</label>
-                <div class="segmented four-col" id="opt-diff">
-                  <button type="button" data-val="easy" class="seg-btn">Easy<br/><small>10pt</small></button>
-                  <button type="button" data-val="normal" class="seg-btn active">Normal<br/><small>20pt</small></button>
-                  <button type="button" data-val="hard" class="seg-btn">Hard<br/><small>30pt</small></button>
-                  <button type="button" data-val="extreme" class="seg-btn">Extreme<br/><small>40pt</small></button>
-                </div>
+            <!-- Right: Settings Card -->
+            <div class="settings-card">
+              <div class="settings-head">
+                <h2>Settings</h2>
+                <span id="host-badge-note" class="muted-small">You're the host</span>
               </div>
 
               <div class="setting-row">
-                <div class="setting-group">
-                  <label>Round Time (up to 2 min)</label>
-                  <select id="opt-time" class="select-input">
-                    <option value="30">30 sec</option>
-                    <option value="45">45 sec</option>
-                    <option value="60">60 sec (1 min)</option>
-                    <option value="90" selected>90 sec</option>
-                    <option value="120">120 sec (2 min)</option>
-                  </select>
-                </div>
-                <div class="setting-group">
-                  <label>Total Rounds</label>
-                  <select id="opt-rounds" class="select-input">
-                    <option value="1">1 Round</option>
-                    <option value="2">2 Rounds</option>
-                    <option value="3" selected>3 Rounds</option>
-                    <option value="4">4 Rounds</option>
-                    <option value="5">5 Rounds</option>
-                    <option value="6">6 Rounds</option>
-                    <option value="7">7 Rounds</option>
-                    <option value="8">8 Rounds</option>
-                    <option value="9">9 Rounds</option>
-                    <option value="10">10 Rounds</option>
-                  </select>
-                </div>
+                <span class="setting-label">↻ Rounds</span>
+                <select id="opt-rounds" class="setting-select">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4" selected>4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                </select>
               </div>
 
-              <div class="toggle-row">
-                <label class="switch-label">
-                  <input type="checkbox" id="opt-chaos" checked />
-                  <span>🌀 Chaos Modifiers (Robot, Panic, 5-Year-Old...)</span>
-                </label>
-              </div>
-              <div class="toggle-row">
-                <label class="switch-label">
-                  <input type="checkbox" id="opt-sudden" checked />
-                  <span>💀 Sudden Death Finale (2× Points)</span>
-                </label>
+              <div class="setting-row">
+                <span class="setting-label">⏱ Round length</span>
+                <select id="opt-time" class="setting-select">
+                  <option value="30">30 sec</option>
+                  <option value="60">1 min</option>
+                  <option value="90" selected>90 sec</option>
+                  <option value="120">2 min</option>
+                </select>
               </div>
 
-              <div class="custom-pack-row">
-                <button type="button" id="btn-custom-pack" class="btn btn-ghost">
-                  ✏️ Custom (<span id="custom-count">0</span>)
-                </button>
-                <button type="button" id="btn-start-game" class="btn btn-primary btn-glow">
-                  🚀 Start Game
-                </button>
+              <div class="setting-row">
+                <span class="setting-label">📝 Words</span>
+                <select id="opt-diff" class="setting-select">
+                  <option value="easy">Easy (10 pts)</option>
+                  <option value="normal" selected>Normal (20 pts)</option>
+                  <option value="hard">Hard (30 pts)</option>
+                  <option value="extreme">Extreme (40 pts)</option>
+                  <option value="mixed">Mixed (10–40)</option>
+                </select>
               </div>
+
+              <div class="setting-row">
+                <span class="setting-label">👥 Play as</span>
+                <select id="opt-mode" class="setting-select">
+                  <option value="party" selected>Individual</option>
+                  <option value="team">Two teams</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">⌨ Typos</span>
+                <select id="opt-typos" class="setting-select">
+                  <option value="allowed" selected>Allowed</option>
+                  <option value="exact">Exact only</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">🎤 Describer points</span>
+                <select id="opt-desc-pts" class="setting-select">
+                  <option value="half" selected>On · half</option>
+                  <option value="off">Off</option>
+                </select>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">✨ Custom words (<span id="custom-count">0</span>)</span>
+                <button type="button" id="btn-open-custom" class="setting-edit-btn">Edit list</button>
+              </div>
+
+              <p id="settings-summary" class="settings-summary">Normal words score 20 points each.</p>
+
+              <button type="button" id="btn-start-game" class="btn-cta">
+                Start game →
+              </button>
+              <p id="start-helper" class="muted-center"></p>
             </div>
           </div>
         </section>
 
-        <!-- GAMEPLAY SCREEN -->
-        <section id="screen-game" class="screen">
-          <!-- Sticky Top HUD -->
-          <div class="game-hud">
-            <div class="hud-left">
-              <div class="round-pill" id="hud-round">Round 1/3</div>
-              <div class="mode-pill" id="hud-diff">Normal</div>
-              <div class="solved-pill" id="hud-solved">0/20 ✅</div>
-            </div>
-
-            <div class="timer-box" id="timer-box">
-              <span>⏱️</span>
-              <span class="timer-val" id="hud-timer">90</span>s
-              <span class="penalty-float" id="penalty-float">-5s!</span>
-            </div>
-
-            <div class="hud-right">
-              <button type="button" id="btn-end-early" class="btn btn-mini btn-ghost hidden">End</button>
-            </div>
-          </div>
-
-          <!-- Shrinking Visual Timer Progress Bar -->
-          <div class="timer-bar-track">
-            <div id="timer-bar-fill" class="timer-bar-fill"></div>
-          </div>
-
-          <!-- Scoreboard -->
-          <div id="scoreboard-bar" class="scoreboard-bar"></div>
-
-          <!-- Active Speaker Banner -->
-          <div class="speaker-banner">
-            <div class="speaker-info">
-              <span class="mic-pulse">🎙️</span>
-              <div id="speaker-profile" class="speaker-profile"></div>
-              <span class="speaker-label" id="speaker-label">is explaining!</span>
-            </div>
-            <div class="streak-badge hidden" id="streak-badge">🔥 0 Streak</div>
-          </div>
-
-          <!-- Chaos Modifier Banner -->
-          <div id="chaos-banner" class="chaos-banner hidden">
-            <span class="chaos-icon" id="chaos-icon">🤖</span>
-            <div>
-              <div class="chaos-title" id="chaos-title">CHAOS MODE</div>
-              <div class="chaos-desc" id="chaos-desc">Speak like a robot!</div>
-            </div>
-          </div>
-
-          <!-- Live Hype / Spelling Correction Toast -->
-          <div id="guess-toast" class="guess-toast hidden"></div>
-
-          <!-- Spotlight Forbidden Card (for Speaker / Watchers) -->
-          <div id="spotlight-card" class="spotlight-card hidden">
-            <div class="buzz-stamp" id="buzz-stamp" aria-hidden="true">BUZZ!</div>
-            <div class="spotlight-head">
-              <span class="card-top-tag" id="spot-cat">CATEGORY</span>
-              <span class="spotlight-hint" id="spot-hint">Tap any tile below</span>
-              <span class="card-points-tag" id="spot-pts">+20 PTS</span>
-            </div>
-            <div class="spotlight-word" id="spot-word">PIZZA</div>
-            <div class="classic-divider" id="classic-divider"></div>
-            <div class="spot-forbidden" id="spot-forbidden"></div>
-          </div>
-
-          <!-- Classic Guesser Prompt Card (shown to guessers in Classic mode) -->
-          <div id="classic-guesser-card" class="classic-guesser-card hidden">
-            <div class="cg-emoji">🎙️👂</div>
-            <h3>Listen &amp; Guess!</h3>
-            <p>Your teammate is describing the secret card on voice chat. Type your guess below!</p>
-          </div>
-
-          <!-- 20-Word Board Grid (fits desktop + mobile APK cleanly) -->
-          <div id="word-board" class="word-board"></div>
-
-          <!-- Live Chat-Style Guess Feed -->
-          <div id="guess-feed" class="guess-feed"></div>
-
-          <!-- Guesser Sticky Action Bar (Type + Enter works anytime for non-speakers!) -->
-          <div id="guesser-bar" class="sticky-bottom-bar hidden">
-            <form id="guess-form" class="guess-form">
-              <input
-                id="guess-input"
-                type="text"
-                class="guess-input"
-                placeholder="Type your guess (typos OK!) & press Enter..."
-                autocomplete="off"
-                enterkeyhint="send"
-              />
-              <button type="submit" id="btn-send-guess" class="btn btn-cyan">Enter</button>
-              <button type="button" id="btn-buzzer-party" class="btn btn-buzzer-mini hidden" title="Deduct 5s!">
-                🚨 -5s
-              </button>
-            </form>
-          </div>
-
-          <!-- Speaker Controls (No Skip/Change Words allowed — pro Taboo rules!) -->
-          <div id="speaker-controls" class="sticky-bottom-bar hidden">
-            <div class="action-bar">
-              <button type="button" id="btn-got-it" class="btn btn-success btn-glow" style="width: 100%">
-                ✅ Mark Solved
-              </button>
-            </div>
-          </div>
-
-          <!-- Team Watcher Buzzer Bar -->
-          <div id="watcher-controls" class="sticky-bottom-bar hidden">
-            <button type="button" id="btn-buzzer" class="btn btn-buzzer">
-              🚨 BUZZER! (-5s)
+        <!-- ================= PRE-TURN ("YOU'RE DESCRIBING") ================= -->
+        <section id="screen-preturn" class="screen">
+          <div class="center-hero">
+            <div id="preturn-kicker" class="hero-kicker">ROUND 1 OF 4 · 90 SEC</div>
+            <h1 id="preturn-title" class="hero-big">You're describing</h1>
+            <p id="preturn-sub" class="hero-sub">
+              Describe as many words as you can. Don't say the word itself.
+            </p>
+            <div id="preturn-speaker-chip" class="preturn-speaker hidden"></div>
+            <button type="button" id="btn-begin-turn" class="btn-cta narrow">
+              Start round →
             </button>
+            <p id="preturn-wait" class="muted-center hidden">Waiting for the describer to start…</p>
           </div>
         </section>
 
-        <!-- ROUND SUMMARY -->
+        <!-- ================= 3-2-1 COUNTDOWN ================= -->
+        <section id="screen-countdown" class="screen">
+          <div class="center-hero">
+            <div class="hero-kicker">GET READY TO DESCRIBE</div>
+            <div class="countdown-ring">
+              <span id="countdown-num">3</span>
+            </div>
+            <p class="hero-sub">Your words appear in a moment</p>
+          </div>
+        </section>
+
+        <!-- ================= ACTIVE GAMEPLAY ================= -->
+        <section id="screen-game" class="screen">
+          <div class="game-layout">
+            <!-- Main Board Column -->
+            <div class="board-col">
+              <div class="board-head">
+                <span id="board-role-label" class="board-role-label">Describe any word</span>
+                <span id="board-right-stat" class="board-right-stat">+0 so far</span>
+              </div>
+
+              <!-- 4x4 = 16 Word Grid -->
+              <div id="word-board" class="word-board"></div>
+
+              <!-- Live Guesses Feed -->
+              <div class="feed-section">
+                <div id="feed-turn-label" class="feed-meta">Guesses will appear here</div>
+                <div id="guess-feed" class="guess-feed"></div>
+              </div>
+
+              <!-- Guesser Input Bar -->
+              <form id="guess-form" class="guess-bar hidden">
+                <input
+                  id="guess-input"
+                  type="text"
+                  class="guess-input"
+                  placeholder="Type your guess..."
+                  autocomplete="off"
+                  enterkeyhint="send"
+                />
+                <button type="submit" id="btn-guess" class="btn-guess">Guess</button>
+              </form>
+            </div>
+
+            <!-- Right Scores Sidebar -->
+            <aside class="scores-col">
+              <div class="scores-title">SCORES</div>
+              <div id="side-scores" class="side-scores"></div>
+              <button type="button" id="btn-buzzer" class="btn-buzzer-side hidden">
+                🚨 Buzzer (−5s)
+              </button>
+              <button type="button" id="btn-end-game" class="btn-end-link hidden">
+                End match
+              </button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================= POST-ROUND SUMMARY ================= -->
         <section id="screen-round-end" class="screen">
-          <div class="summary-card">
-            <div class="summary-badge" id="round-end-badge">⏱️ Time's Up!</div>
-            <h2 id="round-end-title">Turn Complete!</h2>
-            <p id="round-end-sub" class="summary-sub"></p>
-            <div id="round-end-scores" class="scoreboard-vertical"></div>
-            <div class="summary-actions">
-              <button type="button" id="btn-next-turn" class="btn btn-primary btn-glow">
-                ➡️ Next Turn
+          <div class="summary-layout">
+            <!-- Left Column: Round Points + Next Turn + Leaderboard -->
+            <div class="summary-left">
+              <div class="hero-kicker" id="sum-kicker">ROUND 1 OF 4 COMPLETE</div>
+              <div class="sum-big-line">
+                <span id="sum-total-pts" class="sum-pts">+0</span>
+                <span class="sum-word">this round</span>
+              </div>
+              <div id="sum-found-sub" class="muted-small">0 of 16 words found</div>
+
+              <div id="sum-pills" class="sum-pills"></div>
+
+              <div class="next-turn-card">
+                <div class="next-turn-left">
+                  <span id="next-turn-meta" class="muted-small">Next turn</span>
+                  <strong id="next-turn-who" class="next-turn-who">Next up…</strong>
+                </div>
+                <button type="button" id="btn-next-turn" class="btn-cta slim">
+                  Start next round →
+                </button>
+              </div>
+
+              <div class="scores-title" style="margin-top: 16px">LEADERBOARD</div>
+              <div id="sum-leaderboard" class="leaderboard-list"></div>
+            </div>
+
+            <!-- Right Column: Words This Round (all 16 revealed!) -->
+            <div class="summary-right">
+              <div class="section-head">
+                <span class="scores-title">WORDS THIS ROUND</span>
+                <span id="sum-words-ratio" class="muted-small">0 found · 16 missed</span>
+              </div>
+              <div id="sum-words-grid" class="sum-words-grid"></div>
+              <button type="button" id="btn-toggle-guesses" class="btn-ghost-sm">
+                Show everyone's guesses (0)
               </button>
+              <div id="sum-all-guesses" class="all-guesses-box hidden"></div>
             </div>
           </div>
         </section>
 
-        <!-- VICTORY SCREEN -->
+        <!-- ================= VICTORY SCREEN ================= -->
         <section id="screen-victory" class="screen">
-          <div class="victory-card">
+          <div class="victory-wrap">
             <div id="victory-art" class="victory-art"></div>
-            <div class="victory-tag" id="victory-tag">🏆 CHAMPION</div>
-            <h1 id="victory-title">Take This Oscar!</h1>
-            <p id="victory-caption" class="victory-caption"></p>
-            <div id="victory-podium" class="scoreboard-vertical"></div>
-            <div class="summary-actions">
-              <button type="button" id="btn-play-again" class="btn btn-primary btn-glow">
-                🔄 Play Again
-              </button>
-            </div>
+            <div id="victory-tag" class="victory-kicker">🏆 MATCH CHAMPION</div>
+            <h1 id="victory-title" class="victory-title">Winner Winner Doggy Dinner!</h1>
+            <p id="victory-caption" class="hero-sub"></p>
+            <div id="victory-podium" class="leaderboard-list narrow-list"></div>
+            <button type="button" id="btn-play-again" class="btn-cta narrow">
+              Play again →
+            </button>
           </div>
         </section>
       </main>
     </div>
 
-    <!-- Fast Bottom-to-Top Floating Guess Toast -->
-    <div id="float-toast-layer" class="float-toast-layer" aria-live="polite"></div>
-
-    <!-- FUNNY AWARD MODAL -->
-    <div id="award-overlay" class="award-overlay hidden" role="dialog" aria-live="polite">
-      <div class="award-modal">
-        <div id="award-svg" class="award-svg"></div>
-        <div class="award-kicker" id="award-kicker">STREAK AWARD!</div>
-        <h2 id="award-title">Take This Oscar!</h2>
-        <p id="award-desc">Incredible panic explaining!</p>
+    <!-- Menu / How to Play Modal -->
+    <div id="modal-menu" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>How to play BuzzWord Cipher</h3>
+          <button type="button" id="btn-close-menu" class="pill-btn">✕</button>
+        </div>
+        <ul class="howto-list">
+          <li><strong>16-Word Board:</strong> Describe <em>any</em> word on the board without saying the word itself.</li>
+          <li><strong>Fast Guessing:</strong> Type any word and press <strong>Enter</strong>. Close spellings count when <em>Typos: Allowed</em> is on!</li>
+          <li><strong>Points:</strong> Guessers earn full points (<code>10 / 20 / 30 / 40</code>). Describers earn <strong>half</strong> when enabled.</li>
+          <li><strong>Buzzer:</strong> Catch someone saying the forbidden word? Hit <strong>🚨 Buzzer (−5s)</strong> to deduct 5 seconds.</li>
+        </ul>
+        <div class="modal-actions">
+          <button type="button" id="btn-back-lobby" class="btn-ghost-sm hidden">Back to lobby</button>
+        </div>
       </div>
     </div>
 
-    <!-- CUSTOM WORD PACK MODAL -->
+    <!-- Custom Words Modal -->
     <div id="modal-custom" class="modal-backdrop hidden">
       <div class="modal-card">
-        <div class="modal-header">
-          <h3>✏️ Custom Word Pack</h3>
-          <button type="button" id="btn-close-custom" class="icon-btn">✖</button>
+        <div class="modal-head">
+          <h3>Custom words</h3>
+          <button type="button" id="btn-close-custom" class="pill-btn">✕</button>
         </div>
-        <p class="hint-text">
-          Add your own funny words! Format per line:<br />
-          <code>WORD | forbid1, forbid2, forbid3, forbid4, forbid5</code>
+        <p class="muted-small">
+          One word per line (or <code>WORD | hint1, hint2</code>). They mix straight into the board!
         </p>
         <textarea
           id="custom-words-input"
           class="custom-textarea"
           rows="7"
-          placeholder="SUSHI | fish, rice, japan, roll, raw&#10;KARAOKE | sing, mic, song, music, bar"
+          placeholder="PIZZA&#10;PENGUIN&#10;WORMHOLE&#10;LARA CROFT"
         ></textarea>
-        <div class="modal-footer">
-          <button type="button" id="btn-clear-custom" class="btn btn-ghost">Clear</button>
-          <button type="button" id="btn-save-custom" class="btn btn-primary">Save Pack</button>
+        <div class="modal-actions">
+          <button type="button" id="btn-clear-custom" class="btn-ghost-sm">Clear</button>
+          <button type="button" id="btn-save-custom" class="btn-cta slim">Save words</button>
         </div>
-      </div>
-    </div>
-
-    <!-- HOW TO PLAY MODAL -->
-    <div id="modal-howto" class="modal-backdrop hidden">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3>❓ How to Play BuzzWord Chaos</h3>
-          <button type="button" id="btn-close-howto" class="icon-btn">✖</button>
-        </div>
-        <ul class="howto-list">
-          <li><strong>1. 20-Word Board (Any Order):</strong> The Speaker sees 20 words and explains any of them on mic without saying the forbidden words!</li>
-          <li><strong>2. Fast Typing + Typo Tolerance:</strong> Type guesses anytime and press <strong>Enter</strong>—even spelling mistakes like <code>elepant</code> count and auto-correct to <code>ELEPHANT</code>!</li>
-          <li><strong>3. Green Solved Tiles:</strong> Guessed words flip <strong>GREEN ✅</strong> immediately—guess 4, 5, or all 20 as fast as you can!</li>
-          <li><strong>4. -5s Buzzer &amp; Crazy Awards:</strong> Slip up and say a forbidden word? Anyone watching slams <strong>🚨 -5s</strong>! Streaks unlock funny Oscars &amp; voice callouts!</li>
-        </ul>
       </div>
     </div>
 
