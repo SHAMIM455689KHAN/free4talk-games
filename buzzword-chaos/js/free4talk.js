@@ -1,7 +1,8 @@
 /**
  * Official Free4Talk External App postMessage & Profile Iframe bridge.
  * Supports both https://www.free4talk.com and https://free4talk.com,
- * retries READY once if slow, and falls back to standalone preview outside an iframe.
+ * retries READY once if unanswered, tracks safe in-memory diagnostics,
+ * and falls back to standalone preview outside an iframe.
  */
 window.Free4TalkBridge = function Free4TalkBridge() {
   const isIframe = window.parent && window.parent !== window;
@@ -29,8 +30,19 @@ window.Free4TalkBridge = function Free4TalkBridge() {
     MESSAGE: 'MESSAGE',
   };
 
+  const normId = id => {
+    if (id && typeof id === 'object') {
+      return String(id.id === undefined || id.id === null ? '' : id.id).trim();
+    }
+    return String(id === undefined || id === null ? '' : id).trim();
+  };
+
   let myId = '';
   let receivedAny = false;
+  let sentMsgs = 0;
+  let recvMsgs = 0;
+  let lastCmd = '';
+  let lastEventOrigin = '';
 
   const postMessage = (data = {}, targetOrigin = parentOrigin) => {
     if (!isIframe) return;
@@ -41,7 +53,6 @@ window.Free4TalkBridge = function Free4TalkBridge() {
 
   const sendReady = () => {
     if (!isIframe) {
-      // Standalone browser preview fallback
       setTimeout(() => {
         const demoMe = { id: 'local-host', role: 'OWNER' };
         myId = demoMe.id;
@@ -66,7 +77,6 @@ window.Free4TalkBridge = function Free4TalkBridge() {
       return;
     }
 
-    // Send READY to detected origin (and fallback origin if unknown referrer)
     postMessage({ cmd: COMMAND.READY }, parentOrigin);
     if (!document.referrer) {
       ALLOWED_ORIGINS.forEach(orig => {
@@ -74,7 +84,6 @@ window.Free4TalkBridge = function Free4TalkBridge() {
       });
     }
 
-    // Retry once after 1.5s if Free4Talk main hasn't replied yet
     setTimeout(() => {
       if (!receivedAny) {
         ALLOWED_ORIGINS.forEach(orig => postMessage({ cmd: COMMAND.READY }, orig));
@@ -82,16 +91,14 @@ window.Free4TalkBridge = function Free4TalkBridge() {
     }, 1500);
   };
 
-  const normId = id => String(id === undefined || id === null ? '' : id).trim();
-
   const sendMessage = (to, data, protocol = 'TCP') => {
     const meNorm = normId(myId);
-    const list = (Array.isArray(to) ? to : String(to).split('|'))
-      .map(normId)
+    const list = [...new Set((Array.isArray(to) ? to : String(to).split('|')).map(normId))]
       .filter(id => id && id !== meNorm);
 
     if (list.length === 0) return;
 
+    sentMsgs += 1;
     postMessage(
       {
         cmd: COMMAND.MESSAGE,
@@ -111,35 +118,39 @@ window.Free4TalkBridge = function Free4TalkBridge() {
     if (event.source !== window.parent) return;
     if (!ALLOWED_ORIGINS.includes(event.origin)) return;
 
-    // Lock onto the exact origin Free4Talk is actually using
     parentOrigin = event.origin;
+    lastEventOrigin = event.origin;
     receivedAny = true;
 
     const message = event.data;
     if (!message || typeof message !== 'object') return;
 
     const { from, data } = message;
+    lastCmd = String(message.cmd || '');
 
     switch (message.cmd) {
       case COMMAND.ME:
         if (data && data.id !== undefined && data.id !== null) myId = normId(data.id);
-        window.dispatchEvent(new CustomEvent('free4talk:me', { detail: { from, data } }));
+        window.dispatchEvent(new CustomEvent('free4talk:me', { detail: { from: normId(from), data } }));
         break;
       case COMMAND.PARTICIPANT_LIST:
         window.dispatchEvent(
-          new CustomEvent('free4talk:participant-list', { detail: { from, data } })
+          new CustomEvent('free4talk:participant-list', { detail: { from: normId(from), data } })
         );
         break;
       case COMMAND.DISPLAY_MODE:
         window.dispatchEvent(
-          new CustomEvent('free4talk:display-mode', { detail: { from, data } })
+          new CustomEvent('free4talk:display-mode', { detail: { from: normId(from), data } })
         );
         break;
       case COMMAND.READY:
-        window.dispatchEvent(new CustomEvent('free4talk:ready', { detail: { from, data } }));
+        window.dispatchEvent(new CustomEvent('free4talk:ready', { detail: { from: normId(from), data } }));
         break;
       case COMMAND.MESSAGE:
-        window.dispatchEvent(new CustomEvent('free4talk:message', { detail: { from, data } }));
+        recvMsgs += 1;
+        window.dispatchEvent(
+          new CustomEvent('free4talk:message', { detail: { from: normId(from), data } })
+        );
         break;
       default:
         break;
@@ -147,19 +158,20 @@ window.Free4TalkBridge = function Free4TalkBridge() {
   };
 
   const createClientIframe = (type, id, styleOpts = {}) => {
+    const safeId = normId(id);
     if (!isIframe) {
       const span = document.createElement('span');
       if (type === 'avatar') {
         span.className = 'preview-avatar';
-        span.textContent = id === 'local-host' ? '😎' : id.endsWith('1') ? '🦊' : '🐼';
+        span.textContent = safeId === 'local-host' ? '😎' : safeId.endsWith('1') ? '🦊' : '🐼';
       } else {
         span.className = 'preview-name';
-        span.textContent = id === 'local-host' ? 'You (Host)' : id.replace('demo-', 'Player ');
+        span.textContent = safeId === 'local-host' ? 'You (Host)' : safeId.replace('demo-', 'Player ');
       }
       return span;
     }
 
-    const params = new URLSearchParams({ type, id, ...styleOpts });
+    const params = new URLSearchParams({ type, id: safeId, ...styleOpts });
     const iframe = document.createElement('iframe');
     iframe.src = `${parentOrigin}/external-app-client.html?${params.toString()}`;
     iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
@@ -170,6 +182,16 @@ window.Free4TalkBridge = function Free4TalkBridge() {
     return iframe;
   };
 
+  const getDebugInfo = () => ({
+    isIframe,
+    parentOrigin,
+    lastEventOrigin,
+    myId,
+    lastCmd,
+    sentMsgs,
+    recvMsgs,
+  });
+
   window.addEventListener('message', handleMessage);
 
   return {
@@ -178,5 +200,6 @@ window.Free4TalkBridge = function Free4TalkBridge() {
     sendTcp,
     sendUdp,
     createClientIframe,
+    getDebugInfo,
   };
 };
