@@ -628,8 +628,18 @@ body {
 }
 
 .cipher-tile.tier-gold:not(.solved) {
-  border-color: rgba(245, 158, 11, 0.48);
-  background: linear-gradient(160deg, #211e18, #191d29);
+  border-color: rgba(245, 158, 11, 0.55);
+  background: linear-gradient(160deg, #252016, #191d29);
+}
+
+.cipher-tile.tier-insane:not(.solved) {
+  border-color: rgba(244, 63, 94, 0.72);
+  background: linear-gradient(160deg, #2b1520, #1b1829);
+  box-shadow: inset 0 0 18px rgba(244, 63, 94, 0.14);
+}
+
+.cipher-tile.tier-insane .tile-pts {
+  color: #fb7185;
 }
 
 .cipher-tile.mystery {
@@ -796,6 +806,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 290px;
+  overflow-y: auto;
 }
 
 .score-row {

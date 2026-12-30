@@ -2235,11 +2235,18 @@ CYNOSURE|Life|Center,Attention,Star,Look,Eye
 window.WordDeck = class WordDeck {
   constructor() {
     this.packs = {};
+    const globalSeen = new Set();
     for (const [diff, raw] of Object.entries(window.RAW_WORD_PACKS)) {
-      this.packs[diff] = this.parseRaw(raw, diff);
+      const parsed = this.parseRaw(raw, diff).filter(c => {
+        const key = c.word.toUpperCase();
+        if (globalSeen.has(key)) return false;
+        globalSeen.add(key);
+        return true;
+      });
+      this.packs[diff] = parsed;
     }
     this.customCards = [];
-    this.usedKeys = new Set();
+    this.usedWords = new Set();
   }
 
   parseRaw(raw, diff) {
@@ -2250,7 +2257,7 @@ window.WordDeck = class WordDeck {
       .filter(Boolean)
       .map(line => {
         const parts = line.split('|');
-        const word = (parts[0] || '').trim();
+        const word = (parts[0] || '').trim().toUpperCase();
         const category = (parts[1] || diff).trim();
         const forbidden = (parts[2] || '')
           .split(',')
@@ -2263,7 +2270,16 @@ window.WordDeck = class WordDeck {
   }
 
   setCustomCards(cards) {
-    this.customCards = Array.isArray(cards) ? cards : [];
+    this.customCards = Array.isArray(cards)
+      ? cards
+          .map(c => ({
+            word: String(c.word || '').trim().toUpperCase(),
+            category: c.category || 'CUSTOM',
+            forbidden: Array.isArray(c.forbidden) ? c.forbidden : [],
+            diff: 'custom',
+          }))
+          .filter(c => c.word)
+      : [];
   }
 
   getTotalCount() {
@@ -2274,29 +2290,145 @@ window.WordDeck = class WordDeck {
   }
 
   resetSession() {
-    this.usedKeys.clear();
+    this.usedWords.clear();
   }
 
-  drawCard(diff = 'normal', isSuddenDeath = false) {
-    let pool = [];
-    if (isSuddenDeath) {
-      pool = [...this.packs.extreme, ...this.packs.hard];
+  scoreComplexity(word) {
+    const clean = String(word || '').toUpperCase();
+    const letters = clean.replace(/[^A-Z]/g, '');
+    let score = letters.length;
+    if (/[\s-]/.test(clean)) score += 2;
+    const rareHits = (letters.match(/[QXZJKVY]/g) || []).length;
+    score += Math.min(3, rareHits * 1.2);
+    if (/(PH|CH|TH|SH|GN|WR|KN|PS|GH|TION|OUGH)/.test(letters)) score += 1;
+    // Slight deterministic jitter? No, add small random tie-breaker during sort
+    return score;
+  }
+
+  shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  drawFromPool(diff, count) {
+    const basePool = [...(this.packs[diff] || this.packs.normal)];
+    let available = basePool.filter(c => !this.usedWords.has(c.word));
+    if (available.length < count) {
+      // Only clear words belonging to this pool if we genuinely exhausted 400-700+ words!
+      basePool.forEach(c => this.usedWords.delete(c.word));
+      available = basePool;
+    }
+    const picked = this.shuffle(available).slice(0, count);
+    picked.forEach(c => this.usedWords.add(c.word));
+    return picked;
+  }
+
+  /**
+   * Deals a 16-word non-repeating board strictly matching the selected difficulty,
+   * with varied complexity-based point values (10 / 20 / 30 / 40 / 50) shuffled cleanly!
+   */
+  dealBoard(diff = 'normal', size = 16) {
+    let cards = [];
+
+    // Mix in up to 4 unused custom words if provided
+    const unusedCustom = this.shuffle(
+      this.customCards.filter(c => !this.usedWords.has(c.word))
+    ).slice(0, Math.min(4, size));
+    unusedCustom.forEach(c => this.usedWords.add(c.word));
+    const need = Math.max(0, size - unusedCustom.length);
+
+    if (diff === 'mixed') {
+      const qEasy = Math.floor(need * 0.25);
+      const qNormal = Math.floor(need * 0.31);
+      const qHard = Math.floor(need * 0.25);
+      const qExtreme = Math.max(0, need - qEasy - qNormal - qHard);
+
+      const easy = this.drawFromPool('easy', qEasy).map(c => ({ ...c, pts: 10 }));
+      const normal = this.drawFromPool('normal', qNormal).map(c => ({ ...c, pts: 20 }));
+      const hard = this.drawFromPool('hard', qHard).map(c => ({ ...c, pts: 30 }));
+      const extremeRaw = this.drawFromPool('extreme', qExtreme)
+        .map(c => ({ ...c, _cx: this.scoreComplexity(c.word) + Math.random() * 0.5 }))
+        .sort((a, b) => a._cx - b._cx)
+        .map((c, i, arr) => ({ ...c, pts: i >= Math.floor(arr.length * 0.6) ? 50 : 40 }));
+
+      const customScored = unusedCustom.map(c => {
+        const cx = this.scoreComplexity(c.word);
+        const pts = cx <= 5 ? 10 : cx <= 7 ? 20 : cx <= 9 ? 30 : 40;
+        return { ...c, pts };
+      });
+
+      cards = [...easy, ...normal, ...hard, ...extremeRaw, ...customScored];
     } else {
-      pool = [...(this.packs[diff] || this.packs.normal)];
-      if (this.customCards.length > 0) {
-        pool = pool.concat(this.customCards);
-      }
+      // Strictly pull words from the chosen difficulty tier, then rank by complexity
+      // so points vary naturally across the board (never all 20s or all 30s!)
+      const raw = [...this.drawFromPool(diff, need), ...unusedCustom]
+        .map(c => ({
+          ...c,
+          _cx: this.scoreComplexity(c.word) + Math.random() * 0.4,
+        }))
+        .sort((a, b) => a._cx - b._cx);
+
+      const tierCurves = {
+        // 16-word spreads matching GuessTaboo's crisp 10/20/30/40/50 tiers:
+        easy: [
+          [0.56, 10], // ~9 words -> 10 pts
+          [0.88, 20], // ~5 words -> 20 pts
+          [1.0, 30],  // ~2 words -> 30 pts (gold)
+        ],
+        normal: [
+          [0.19, 10], // ~3 words -> 10 pts
+          [0.81, 20], // ~10 words -> 20 pts
+          [1.0, 30],  // ~3 words -> 30 pts (gold)
+        ],
+        hard: [
+          [0.19, 20], // ~3 words -> 20 pts
+          [0.69, 30], // ~8 words -> 30 pts (gold)
+          [0.94, 40], // ~4 words -> 40 pts (gold)
+          [1.0, 50],  // ~1 word  -> 50 pts (insane)
+        ],
+        extreme: [
+          [0.19, 30], // ~3 words -> 30 pts (gold)
+          [0.69, 40], // ~8 words -> 40 pts (gold)
+          [1.0, 50],  // ~5 words -> 50 pts (insane)
+        ],
+      };
+
+      const curve = tierCurves[diff] || tierCurves.normal;
+      const n = Math.max(1, raw.length);
+      cards = raw.map((c, idx) => {
+        const frac = (idx + 1) / n;
+        let pts = curve[curve.length - 1][1];
+        for (const [cutoff, val] of curve) {
+          if (frac <= cutoff + 1e-9) {
+            pts = val;
+            break;
+          }
+        }
+        return {
+          word: c.word,
+          diff: c.diff,
+          pts,
+          solved: false,
+          typedRaw: null,
+          wasCorrected: false,
+        };
+      });
     }
 
-    let available = pool.filter(c => !this.usedKeys.has(`${c.diff}:${c.word}`));
-    if (available.length === 0) {
-      this.usedKeys.clear();
-      available = pool;
-    }
-
-    const pick = available[Math.floor(Math.random() * available.length)];
-    this.usedKeys.add(`${pick.diff}:${pick.word}`);
-    return pick;
+    return this.shuffle(
+      cards.map(c => ({
+        word: c.word,
+        diff: c.diff,
+        pts: c.pts,
+        solved: false,
+        typedRaw: null,
+        wasCorrected: false,
+      }))
+    );
   }
 };
 

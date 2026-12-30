@@ -1,6 +1,7 @@
 /**
- * BuzzWord Cipher - Complete Serial Turn Engine, Offline Handling, Two-Team & Individual Modes
- * 100% Free4Talk External App compliant (no auth, no ads, no tracking, XSS-safe rendering).
+ * BuzzWord Cipher - Fair Random-Bag Rotation (1 Round = 1 Describer),
+ * Zero-Repeat Complexity-Scored Boards, Two Teams & Individual Modes.
+ * 100% Free4Talk External App compliant.
  */
 (function () {
   const bridge = window.Free4TalkBridge();
@@ -9,27 +10,17 @@
 
   const BOARD_SIZE = 16;
   const RING_CIRC = 2 * Math.PI * 17; // 106.8
-
-  const DIFF_POINTS = {
-    easy: 10,
-    normal: 20,
-    hard: 30,
-    extreme: 40,
-    custom: 20,
-  };
-
   const REACTIONS = ['😂', '🔥', '💀', '👏', '😱', '🏆'];
 
   const normId = id => String(id === undefined || id === null ? '' : id).trim();
 
-  function getCardPoints(card) {
-    const wordLen = card && card.word ? card.word.replace(/\s+/g, '').length : 5;
-    let pts = DIFF_POINTS[(card && card.diff) || 'normal'] || 20;
-    if (state.settings.diff === 'mixed') {
-      if (wordLen >= 10 && pts < 40) pts += 10;
-      else if (wordLen <= 4 && pts > 10) pts -= 10;
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
     }
-    return pts;
+    return a;
   }
 
   function levenshtein(a, b) {
@@ -82,6 +73,11 @@
   let countdownHandle = null;
   let lastVictorySeq = -1;
 
+  // 1 Round = 1 Describer Turn!
+  // Example: 4 players, 4 rounds -> all 4 describe exactly ONCE (random order).
+  // Example: 4 players, 2 rounds -> 2 random players out of 4 describe (1 each).
+  // Example: 4 players, 6 rounds -> all 4 describe once, then 2 random get a 2nd turn.
+  // Example: 2v2 teams, 4 rounds -> T1 → T2 → T1 → T2, each player once!
   let state = {
     phase: 'lobby', // 'lobby' | 'preturn' | 'countdown' | 'playing' | 'round_end' | 'victory'
     turnSeq: 0,
@@ -97,13 +93,11 @@
     teams: {}, // { [id]: 't1' | 't2' }
     scores: {}, // { [id]: number } or { t1: number, t2: number }
     roundScores: {},
-    round: 1,
-    turnOrder: [], // deduplicated serial array of normalized participant IDs
-    turnIdx: 0,
+    describedCount: {}, // { [id]: number } — fair tracker so nobody gets skipped or hogged!
+    lastSpeakerId: '',
+    lastSpeakerTeam: '',
+    round: 1, // current round 1..totalRounds
     speakerId: '',
-    // Explicit next turn pointer (computed cleanly when entering round_end so Pass/Change/Start never drift!)
-    nextRound: 1,
-    nextTurnIdx: 0,
     nextSpeakerId: '',
     countdown: 3,
     timeLeft: 90,
@@ -113,14 +107,16 @@
     roundTotalPts: 0,
     customCount: 0,
     buzzedCount: 0,
+    usedWordsCount: 0,
   };
 
   const isOwner = () => me.role === 'OWNER';
   const myId = () => normId(me.id);
-  const onlineSet = () => new Set(participants.map(p => normId(p.id)).filter(Boolean));
-  const otherIds = () => participants.map(p => normId(p.id)).filter(id => id && id !== myId());
+  const onlineList = () => participants.map(p => p.id).filter(Boolean);
+  const onlineSet = () => new Set(onlineList());
+  const otherIds = () => onlineList().filter(id => id !== myId());
   const ownerIds = () => {
-    const owners = participants.filter(p => p.role === 'OWNER').map(p => normId(p.id));
+    const owners = participants.filter(p => p.role === 'OWNER').map(p => p.id);
     return owners.length > 0 ? owners : otherIds();
   };
 
@@ -146,12 +142,12 @@
   }
 
   function syncRoster() {
+    const online = onlineSet();
     participants.forEach((p, idx) => {
       const id = p.id;
       if (!state.teams[id]) {
-        // Assign to smaller team first
-        const t1Count = Object.entries(state.teams).filter(([k, v]) => v === 't1' && onlineSet().has(k)).length;
-        const t2Count = Object.entries(state.teams).filter(([k, v]) => v === 't2' && onlineSet().has(k)).length;
+        const t1Count = Object.entries(state.teams).filter(([k, v]) => v === 't1' && online.has(k)).length;
+        const t2Count = Object.entries(state.teams).filter(([k, v]) => v === 't2' && online.has(k)).length;
         state.teams[id] = t1Count <= t2Count ? 't1' : 't2';
         if (participants.length === 2 && idx === 1 && state.teams[participants[0].id] === 't1') {
           state.teams[id] = 't2';
@@ -160,39 +156,69 @@
       if (state.settings.mode === 'party' && state.scores[id] === undefined) {
         state.scores[id] = 0;
       }
+      if (state.describedCount[id] === undefined) {
+        state.describedCount[id] = 0;
+      }
     });
-
-    // Append late joiners to the end of turnOrder without reshuffling existing players
-    if (state.phase !== 'lobby' && Array.isArray(state.turnOrder)) {
-      participants.forEach(p => {
-        if (!state.turnOrder.includes(p.id)) {
-          state.turnOrder.push(p.id);
-        }
-      });
-    }
   }
 
-  function buildTurnOrder() {
-    const ordered = participants.map(p => p.id).filter(Boolean);
-    if (state.settings.mode !== 'team') {
-      return ordered;
+  /**
+   * Fair next-describer selector:
+   * - Individual: picks randomly among online players with the LOWEST describedCount,
+   *   excluding anyone passed/just-described when other options exist!
+   * - Two Teams: alternates opposite team from lastSpeakerTeam, then picks randomly
+   *   among that team's online players with the LOWEST describedCount!
+   */
+  function pickNextDescriber(excludeIds = []) {
+    const online = onlineList();
+    if (online.length === 0) return myId();
+
+    const excl = new Set(excludeIds.map(normId).filter(Boolean));
+    let pool = online.filter(id => !excl.has(id));
+    if (pool.length === 0) {
+      // Fall back to anyone online except the immediate last speaker if possible
+      const last = normId(state.lastSpeakerId || state.speakerId);
+      pool = online.filter(id => id !== last);
+      if (pool.length === 0) pool = online;
     }
-    // Alternate Team 1 and Team 2 strictly: T1-P1, T2-P1, T1-P2, T2-P2...
-    const t1 = ordered.filter(id => (state.teams[id] || 't1') === 't1');
-    const t2 = ordered.filter(id => state.teams[id] === 't2');
-    const interleaved = [];
-    const maxLen = Math.max(t1.length, t2.length);
-    for (let i = 0; i < maxLen; i++) {
-      if (t1[i]) interleaved.push(t1[i]);
-      if (t2[i]) interleaved.push(t2[i]);
+
+    if (state.settings.mode === 'team') {
+      const desiredTeam = state.lastSpeakerTeam === 't1' ? 't2' : 't1';
+      const teamPool = pool.filter(id => (state.teams[id] || 't1') === desiredTeam);
+      if (teamPool.length > 0) {
+        pool = teamPool;
+      } else {
+        // Fallback to any online member of desired team (even if previously excluded)
+        const anyTeam = online.filter(id => (state.teams[id] || 't1') === desiredTeam);
+        if (anyTeam.length > 0) pool = anyTeam;
+      }
     }
-    return interleaved;
+
+    // Choose ONLY among players with the fewest turns so far (fairness guarantee!)
+    const minTurns = Math.min(...pool.map(id => state.describedCount[id] || 0));
+    const fairest = pool.filter(id => (state.describedCount[id] || 0) === minTurns);
+    return shuffle(fairest)[0];
+  }
+
+  function formatRoundsExplain(nPlayers, nRounds, isTeam) {
+    if (nPlayers <= 1) return 'Solo preview · invite friends into this Free4Talk room!';
+    if (isTeam) {
+      return `${nPlayers} players · ${nRounds} ${nRounds === 1 ? 'round' : 'rounds'} → teams alternate turns fairly`;
+    }
+    if (nRounds === nPlayers) {
+      return `${nPlayers} players · ${nRounds} rounds → every player describes exactly once (random order)`;
+    }
+    if (nRounds < nPlayers) {
+      return `${nPlayers} players · ${nRounds} ${nRounds === 1 ? 'round' : 'rounds'} → ${nRounds} random ${nRounds === 1 ? 'player describes' : 'players describe'}`;
+    }
+    const lo = Math.floor(nRounds / nPlayers);
+    const hi = Math.ceil(nRounds / nPlayers);
+    return `${nPlayers} players · ${nRounds} rounds → each player describes ${lo === hi ? lo : `${lo}–${hi}`} times`;
   }
 
   function renderProfileChip(container, id, size = 28) {
     const safeId = normId(id);
     if (!container || !safeId) return;
-    // Preserve existing iframe if rendering the exact same participant at the same size
     const sig = `${safeId}:${size}`;
     if (container.dataset.profileSig === sig && container.childNodes.length > 0) return;
     container.dataset.profileSig = sig;
@@ -240,8 +266,8 @@
     if (!isActive) {
       const labels = {
         lobby: `Lobby · ${participants.length} ${participants.length === 1 ? 'player' : 'players'}`,
-        preturn: `Round ${state.round}/${state.settings.totalRounds}`,
-        countdown: 'Starting…',
+        preturn: `Round ${state.round} of ${state.settings.totalRounds}`,
+        countdown: `Round ${state.round} starting…`,
         round_end: `Round ${state.round}/${state.settings.totalRounds} done`,
         victory: 'Match complete',
       };
@@ -250,9 +276,7 @@
     }
 
     $('#hud-clock').textContent = formatClock(state.timeLeft);
-    $('#hud-round-text').textContent = `R${state.round}/${state.settings.totalRounds} · T${
-      state.turnIdx + 1
-    }/${Math.max(1, state.turnOrder.length)}`;
+    $('#hud-round-text').textContent = `Round ${state.round}/${state.settings.totalRounds}`;
     $('#hud-my-score').innerHTML = `You <strong>${getMyScore()}</strong>`;
 
     const pct = Math.max(0, Math.min(1, state.timeLeft / Math.max(1, state.settings.roundTime)));
@@ -343,11 +367,11 @@
     });
 
     const diffLabel = {
-      easy: 'Easy words score 10 points each.',
-      normal: 'Normal words score 20 points each.',
-      hard: 'Hard words score 30 points each.',
-      extreme: 'Extreme words score 40 points each.',
-      mixed: 'Mixed words score 10–40 points by complexity.',
+      easy: 'Easy words · varied 10 / 20 / 30 pts · zero repeats.',
+      normal: 'Normal words · varied 10 / 20 / 30 pts · zero repeats.',
+      hard: 'Hard words · varied 20 / 30 / 40 / 50 pts · zero repeats.',
+      extreme: 'Extreme words · varied 30 / 40 / 50 pts · zero repeats.',
+      mixed: 'All levels mixed · 10–50 pts · zero repeats.',
     };
     $('#settings-summary').textContent = diffLabel[state.settings.diff] || '';
 
@@ -358,11 +382,12 @@
     } else if (isTeam && !teamReady) {
       $('#start-helper').textContent =
         'Each team needs at least 2 players. Use Individual mode for 2–3 players.';
-    } else if (participants.length < 2) {
-      $('#start-helper').textContent =
-        'Solo preview ready — invite friends into this Free4Talk room to play together!';
     } else {
-      $('#start-helper').textContent = `${participants.length} players ready · turns go 1 → ${participants.length}`;
+      $('#start-helper').textContent = formatRoundsExplain(
+        participants.length,
+        state.settings.totalRounds,
+        isTeam
+      );
     }
   }
 
@@ -371,15 +396,13 @@
     const isTeam = state.settings.mode === 'team';
     const isOppTeam =
       isTeam && (state.teams[myId()] || 't1') !== (state.teams[normId(state.speakerId)] || 't1');
-    const turnPos = state.turnIdx + 1;
-    const turnTot = Math.max(1, state.turnOrder.length);
 
-    $('#preturn-kicker').textContent = `ROUND ${state.round}/${state.settings.totalRounds} · TURN ${turnPos}/${turnTot} · ${state.settings.roundTime} SEC`;
+    $('#preturn-kicker').textContent = `ROUND ${state.round} OF ${state.settings.totalRounds} · ${state.settings.roundTime} SEC`;
 
     if (amSpeaker) {
       $('#preturn-title').textContent = "You're describing! 🎤";
       $('#preturn-sub').textContent =
-        "When the round starts, all 16 words appear for you. Describe them without saying the word itself!";
+        "When the round starts, 16 unique words appear for you. Describe them without saying the word itself!";
     } else if (isOppTeam) {
       $('#preturn-title').textContent = 'Watch & Buzz! 🚨';
       $('#preturn-sub').textContent =
@@ -400,7 +423,9 @@
     $('#btn-begin-turn').classList.toggle('hidden', !canStart);
     $('#btn-begin-turn').textContent = amSpeaker ? 'Start my turn →' : 'Start round →';
     $('#preturn-wait').classList.toggle('hidden', canStart);
-    $('#btn-pass-preturn').classList.toggle('hidden', !isOwner() || state.turnOrder.length < 2);
+    $('#btn-pass-preturn').classList.toggle('hidden', !isOwner() || participants.length < 2);
+    const chgPre = $('#btn-change-preturn');
+    if (chgPre) chgPre.classList.toggle('hidden', !isOwner() || participants.length < 2);
   }
 
   function renderCountdown() {
@@ -413,7 +438,7 @@
     const sub = $('#countdown-sub');
     if (amSpeaker) {
       kicker.textContent = 'GET READY TO DESCRIBE 🎤';
-      sub.textContent = 'Your 16 words appear in a moment!';
+      sub.textContent = 'Your 16 unique words appear in a moment!';
     } else if (isOppTeam) {
       kicker.textContent = 'GET READY TO WATCH & BUZZ 🚨';
       sub.textContent = 'Watch the board and catch forbidden slips!';
@@ -430,7 +455,7 @@
       mode: state.settings.mode,
       scores: state.scores,
       speakerId: normId(state.speakerId),
-      turnOrder: state.turnOrder,
+      desc: state.describedCount,
       ids: participants.map(p => p.id),
     });
     if (el.dataset.hash === hash) return;
@@ -458,21 +483,25 @@
       return;
     }
 
-    const orderedIds =
-      state.turnOrder.length > 0 ? state.turnOrder : participants.map(p => p.id);
-    orderedIds.forEach((id, idx) => {
+    const sorted = [...participants].sort(
+      (a, b) => (state.scores[b.id] || 0) - (state.scores[a.id] || 0)
+    );
+    sorted.forEach(p => {
+      const id = p.id;
       const isActive = id === normId(state.speakerId);
+      const turns = state.describedCount[id] || 0;
       const row = document.createElement('div');
       row.className = `score-row ${isActive ? 'active-speaker-row' : ''}`;
       const ident = document.createElement('div');
       ident.className = 'player-ident';
-      const numTag = document.createElement('span');
-      numTag.className = 'turn-order-num sm';
-      numTag.textContent = isActive ? '🎤' : String(idx + 1);
+      const badge = document.createElement('span');
+      badge.className = 'turn-order-num sm';
+      badge.textContent = isActive ? '🎤' : `${turns}×`;
+      badge.title = isActive ? 'Describing now' : `Described ${turns} time(s)`;
       const prof = document.createElement('div');
       prof.className = 'player-ident';
       renderProfileChip(prof, id, 22);
-      ident.append(numTag, prof);
+      ident.append(badge, prof);
 
       const num = document.createElement('span');
       num.className = 'score-num';
@@ -538,7 +567,7 @@
 
     $('#guess-form').classList.toggle('hidden', !canGuess);
     $('#btn-buzzer').classList.toggle('hidden', amSpeaker);
-    $('#btn-pass-turn').classList.toggle('hidden', !isOwner() || state.turnOrder.length < 2);
+    $('#btn-pass-turn').classList.toggle('hidden', !isOwner() || participants.length < 2);
     $('#btn-end-game').classList.toggle('hidden', !isOwner());
     $('#feed-turn-label').textContent =
       state.guessFeed.length === 0
@@ -561,12 +590,13 @@
 
     state.board.forEach(card => {
       const tile = document.createElement('div');
-      const isGold = card.pts >= 30;
+      const isGold = card.pts >= 30 && card.pts < 50;
+      const isInsane = card.pts >= 50;
       if (!canSeeWords && !card.solved) {
         tile.className = 'cipher-tile mystery';
         tile.textContent = '?';
       } else {
-        tile.className = `cipher-tile ${isGold ? 'tier-gold' : ''} ${
+        tile.className = `cipher-tile ${isInsane ? 'tier-insane' : isGold ? 'tier-gold' : ''} ${
           card.solved ? 'solved' : ''
         } ${amSpeaker && !card.solved ? 'describer-tile' : ''}`;
 
@@ -586,7 +616,6 @@
           sub.textContent = card.wasCorrected ? `Fixed: ${card.typedRaw}` : `✓ +${card.pts}`;
           tile.appendChild(sub);
         } else if (amSpeaker) {
-          // Clicking ONLY highlights the word visually so the describer can focus — NEVER marks solved!
           tile.title = 'Click to highlight while explaining';
           tile.addEventListener('click', () => {
             sound.playClick();
@@ -674,41 +703,23 @@
     });
   }
 
-  function computeNextAfter(roundNum, turnIdxNum, skipOffline = false) {
-    const order = state.turnOrder.length > 0 ? state.turnOrder : participants.map(p => p.id);
-    if (order.length === 0) {
-      return { isLast: true, round: roundNum, turnIdx: 0, speakerId: myId() };
-    }
-    const online = onlineSet();
-    let r = roundNum;
-    let ti = turnIdxNum;
-    const maxSteps = Math.max(2, order.length * 2);
-
-    for (let step = 0; step < maxSteps; step++) {
-      ti += 1;
-      if (ti >= order.length) {
-        ti = 0;
-        r += 1;
-      }
-      if (r > state.settings.totalRounds) {
-        return { isLast: true, round: r, turnIdx: ti, speakerId: '' };
-      }
-      const cand = normId(order[ti]);
-      if (!skipOffline || online.size === 0 || online.has(cand)) {
-        return { isLast: false, round: r, turnIdx: ti, speakerId: cand };
-      }
-    }
-    return { isLast: true, round: state.settings.totalRounds + 1, turnIdx: 0, speakerId: '' };
-  }
-
   function enterRoundEnd() {
     clearTimers();
     state.phase = 'round_end';
-    // Record the exact next slot immediately (do NOT auto-skip offline so Host sees the red offline warning & can choose!)
-    const next = computeNextAfter(state.round, state.turnIdx, false);
-    state.nextRound = next.round;
-    state.nextTurnIdx = next.turnIdx;
-    state.nextSpeakerId = next.isLast ? '' : next.speakerId;
+    // Track who just finished describing so the next pick is ALWAYS fair!
+    const spk = normId(state.speakerId);
+    if (spk) {
+      state.describedCount[spk] = (state.describedCount[spk] || 0) + 1;
+      state.lastSpeakerId = spk;
+      state.lastSpeakerTeam = state.teams[spk] || 't1';
+    }
+
+    if (state.round >= state.settings.totalRounds) {
+      state.nextSpeakerId = '';
+    } else {
+      state.nextSpeakerId = pickNextDescriber([spk]);
+    }
+
     sound.playRoundEnd();
     broadcastEvent({ type: 'FX', fx: 'ROUND_END' });
   }
@@ -716,9 +727,7 @@
   function renderRoundEnd() {
     const found = state.board.filter(c => c.solved).length;
     const missed = state.board.length - found;
-    $('#sum-kicker').textContent = `ROUND ${state.round}/${state.settings.totalRounds} · TURN ${
-      state.turnIdx + 1
-    }/${Math.max(1, state.turnOrder.length)} COMPLETE`;
+    $('#sum-kicker').textContent = `ROUND ${state.round} OF ${state.settings.totalRounds} COMPLETE`;
     $('#sum-total-pts').textContent = `+${state.roundTotalPts}`;
     $('#sum-found-sub').textContent = `${found} of ${state.board.length} words found`;
     $('#sum-words-ratio').textContent = `${found} found · ${missed} missed`;
@@ -746,7 +755,8 @@
       pills.appendChild(p2);
     }
 
-    const isLast = !state.nextSpeakerId;
+    const isLast = !state.nextSpeakerId || state.round >= state.settings.totalRounds;
+    const nextRoundNum = state.round + 1;
     const online = onlineSet();
     const nextIsOnline = !isLast && online.has(normId(state.nextSpeakerId));
     const nextIsMe = !isLast && normId(state.nextSpeakerId) === myId();
@@ -777,10 +787,10 @@
       $('#next-turn-who').textContent = 'Final results ready!';
       statusLine.className = 'next-status-line';
       statusLine.innerHTML = '<span class="status-dot online"></span>Ready to crown the champion';
-      goBtn.textContent = 'Show winner →';
+      goBtn.textContent = 'See winner →';
       goBtn.disabled = !isOwner();
     } else if (!nextIsOnline) {
-      $('#next-turn-meta').textContent = `Up next · round ${state.nextRound} of ${state.settings.totalRounds}`;
+      $('#next-turn-meta').textContent = `Up next · round ${nextRoundNum} of ${state.settings.totalRounds}`;
       $('#next-turn-who').textContent = 'Player is offline';
       statusLine.className = 'next-status-line offline';
       statusLine.innerHTML =
@@ -788,19 +798,19 @@
       goBtn.textContent = 'Choose a new describer';
       goBtn.disabled = !isOwner();
     } else if (nextIsMe) {
-      $('#next-turn-meta').textContent = `Your turn · round ${state.nextRound} of ${state.settings.totalRounds}`;
+      $('#next-turn-meta').textContent = `Your turn · round ${nextRoundNum} of ${state.settings.totalRounds}`;
       $('#next-turn-who').textContent = 'You describe next';
       statusLine.className = 'next-status-line';
       statusLine.innerHTML = '<span class="status-dot wait"></span>Everyone is waiting for you';
-      goBtn.textContent = `Start round ${state.nextRound} →`;
+      goBtn.textContent = `Start round ${nextRoundNum} →`;
       goBtn.disabled = false;
     } else {
-      $('#next-turn-meta').textContent = `Up next · round ${state.nextRound} of ${state.settings.totalRounds}`;
+      $('#next-turn-meta').textContent = `Up next · round ${nextRoundNum} of ${state.settings.totalRounds}`;
       $('#next-turn-who').textContent = 'Describes next';
       statusLine.className = 'next-status-line';
       statusLine.innerHTML =
         '<span class="status-dot wait"></span>Waiting for describer to start';
-      goBtn.textContent = isOwner() ? `Start round ${state.nextRound} →` : 'Waiting…';
+      goBtn.textContent = isOwner() ? `Start round ${nextRoundNum} →` : 'Waiting…';
       goBtn.disabled = !isOwner();
     }
 
@@ -902,25 +912,6 @@
     }
   }
 
-  function dealBoard() {
-    const tiers = ['easy', 'normal', 'hard', 'extreme'];
-    const cards = [];
-    for (let i = 0; i < BOARD_SIZE; i++) {
-      let pickDiff = state.settings.diff;
-      if (state.settings.diff === 'mixed') pickDiff = tiers[i % tiers.length];
-      const c = deck.drawCard(pickDiff, false);
-      cards.push({
-        word: c.word,
-        diff: c.diff,
-        pts: getCardPoints(c),
-        solved: false,
-        typedRaw: null,
-        wasCorrected: false,
-      });
-    }
-    state.board = cards;
-  }
-
   function goToVictory() {
     clearTimers();
     state.victorySeq += 1;
@@ -931,15 +922,9 @@
 
   function passActiveOrPendingTurn() {
     if (state.phase === 'round_end') {
-      // Advance the NEXT slot past state.nextSpeakerId (fixing the off-by-one bug!)
-      const next = computeNextAfter(state.nextRound, state.nextTurnIdx, true);
-      if (next.isLast) {
-        goToVictory();
-        return;
-      }
-      state.nextRound = next.round;
-      state.nextTurnIdx = next.turnIdx;
-      state.nextSpeakerId = next.speakerId;
+      const skipped = normId(state.nextSpeakerId);
+      const nextId = pickNextDescriber([skipped, normId(state.lastSpeakerId)]);
+      state.nextSpeakerId = nextId;
       spawnFloatChip('⏭ Passed turn!', false);
       broadcastEvent({ type: 'TOAST', msg: '⏭ Passed turn!' });
       broadcastState();
@@ -947,24 +932,19 @@
       return;
     }
 
-    // Active turn (preturn / countdown / playing): move past current speakerId cleanly
+    // Active turn (preturn / countdown / playing): skip current speaker WITHOUT incrementing their describedCount!
     clearTimers();
-    const next = computeNextAfter(state.round, state.turnIdx, true);
-    if (next.isLast) {
-      goToVictory();
-      return;
-    }
+    const skipped = normId(state.speakerId);
+    const nextId = pickNextDescriber([skipped, normId(state.lastSpeakerId)]);
     state.turnSeq += 1;
-    state.round = next.round;
-    state.turnIdx = next.turnIdx;
-    state.speakerId = next.speakerId;
+    state.speakerId = nextId;
     state.board = [];
     state.guessFeed = [];
     state.roundScores = {};
     state.roundTotalPts = 0;
     state.phase = 'preturn';
-    spawnFloatChip('⏭ Passed turn!', false);
-    broadcastEvent({ type: 'TOAST', msg: '⏭ Passed turn!' });
+    spawnFloatChip('⏭ Switched describer!', false);
+    broadcastEvent({ type: 'TOAST', msg: '⏭ Switched describer!' });
     broadcastState();
     renderAll();
   }
@@ -974,7 +954,9 @@
     state.turnSeq += 1;
     state.phase = 'countdown';
     state.countdown = 3;
-    dealBoard();
+    // Deal 16 unique non-repeating complexity-scored words matching the chosen difficulty!
+    state.board = deck.dealBoard(state.settings.diff, BOARD_SIZE);
+    state.usedWordsCount = deck.usedWords.size;
     sound.playCountdown(3);
     broadcastEvent({ type: 'FX', fx: 'COUNTDOWN', step: 3 });
     broadcastState();
@@ -1094,7 +1076,7 @@
       state.settings.mode === 'team' &&
       (state.teams[fId] || 't1') !== (state.teams[normId(state.speakerId)] || 't1')
     ) {
-      return; // Opposing team watches & buzzes — cannot guess their own words
+      return;
     }
     const allowTypos = state.settings.typos === 'allowed';
 
@@ -1192,17 +1174,19 @@
     sound.playClick();
     deck.resetSession();
     state.round = 1;
-    state.turnIdx = 0;
     state.turnSeq += 1;
-    const ordered = buildTurnOrder();
-    state.turnOrder = ordered;
-    state.speakerId = ordered[0] || myId();
-    state.nextRound = 1;
-    state.nextTurnIdx = 0;
+    state.describedCount = {};
+    state.lastSpeakerId = '';
+    state.lastSpeakerTeam = '';
+    participants.forEach(p => (state.describedCount[p.id] = 0));
+
+    // Pick a RANDOM first describer (fairly from all online players — NOT always Host!)
+    state.speakerId = pickNextDescriber([]);
     state.nextSpeakerId = state.speakerId;
+
     state.scores = state.settings.mode === 'team' ? { t1: 0, t2: 0 } : {};
     if (state.settings.mode === 'party') {
-      ordered.forEach(id => (state.scores[id] = 0));
+      participants.forEach(p => (state.scores[p.id] = 0));
     }
     state.board = [];
     state.guessFeed = [];
@@ -1268,7 +1252,10 @@
   function openDescriberPicker() {
     const list = $('#picker-list');
     list.innerHTML = '';
-    participants.forEach(p => {
+    const sorted = [...participants].sort(
+      (a, b) => (state.describedCount[a.id] || 0) - (state.describedCount[b.id] || 0)
+    );
+    sorted.forEach(p => {
       const id = p.id;
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1278,24 +1265,28 @@
       renderProfileChip(ident, id, 26);
       const tag = document.createElement('span');
       tag.className = 'muted-small';
-      tag.textContent = 'Pick →';
+      const cnt = state.describedCount[id] || 0;
+      const teamTxt =
+        state.settings.mode === 'team' ? ` · ${(state.teams[id] || 't1') === 't1' ? 'T1' : 'T2'}` : '';
+      tag.textContent = `${cnt} ${cnt === 1 ? 'turn' : 'turns'}${teamTxt} →`;
       btn.append(ident, tag);
       btn.addEventListener('click', () => {
         $('#modal-picker').classList.add('hidden');
-        const idx = state.turnOrder.indexOf(id);
-        state.turnSeq += 1;
-        state.nextSpeakerId = id;
-        if (idx >= 0) state.nextTurnIdx = idx;
-        state.speakerId = id;
-        state.turnIdx = idx >= 0 ? idx : state.turnIdx;
-        state.round = state.nextRound;
-        state.board = [];
-        state.guessFeed = [];
-        state.roundScores = {};
-        state.roundTotalPts = 0;
-        state.phase = 'preturn';
-        broadcastState();
-        renderAll();
+        if (state.phase === 'round_end') {
+          state.nextSpeakerId = id;
+          broadcastState();
+          renderRoundEnd();
+        } else {
+          state.turnSeq += 1;
+          state.speakerId = id;
+          state.board = [];
+          state.guessFeed = [];
+          state.roundScores = {};
+          state.roundTotalPts = 0;
+          state.phase = 'preturn';
+          broadcastState();
+          renderAll();
+        }
       });
       list.appendChild(btn);
     });
@@ -1306,6 +1297,13 @@
     if (!isOwner()) return;
     openDescriberPicker();
   });
+  const chgPreBtn = $('#btn-change-preturn');
+  if (chgPreBtn) {
+    chgPreBtn.addEventListener('click', () => {
+      if (!isOwner()) return;
+      openDescriberPicker();
+    });
+  }
   $('#btn-close-picker').addEventListener('click', () => {
     $('#modal-picker').classList.add('hidden');
   });
@@ -1321,7 +1319,7 @@
 
   $('#btn-next-turn').addEventListener('click', () => {
     sound.playClick();
-    const isLast = !state.nextSpeakerId;
+    const isLast = !state.nextSpeakerId || state.round >= state.settings.totalRounds;
     const online = onlineSet();
     if (isOwner()) {
       if (isLast) {
@@ -1332,8 +1330,7 @@
         openDescriberPicker();
         return;
       }
-      state.round = state.nextRound;
-      state.turnIdx = state.nextTurnIdx;
+      state.round += 1;
       state.speakerId = normId(state.nextSpeakerId);
       startCountdownAndPlay();
     } else if (!isLast && normId(state.nextSpeakerId) === myId()) {
@@ -1454,15 +1451,22 @@
         startCountdownAndPlay();
       }
       if (data.action === 'START_NEXT') {
-        if (state.nextSpeakerId && fId === normId(state.nextSpeakerId)) {
-          state.round = state.nextRound;
-          state.turnIdx = state.nextTurnIdx;
+        if (
+          state.round < state.settings.totalRounds &&
+          state.nextSpeakerId &&
+          fId === normId(state.nextSpeakerId)
+        ) {
+          state.round += 1;
           state.speakerId = normId(state.nextSpeakerId);
           startCountdownAndPlay();
         }
       }
       if (data.action === 'PASS_TURN') {
-        if (state.nextSpeakerId && fId === normId(state.nextSpeakerId)) {
+        if (
+          state.round < state.settings.totalRounds &&
+          state.nextSpeakerId &&
+          fId === normId(state.nextSpeakerId)
+        ) {
           passActiveOrPendingTurn();
         }
       }
