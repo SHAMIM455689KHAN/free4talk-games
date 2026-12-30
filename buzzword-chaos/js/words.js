@@ -2410,6 +2410,8 @@ window.WordDeck = class WordDeck {
         }
         return {
           word: c.word,
+          category: c.category || '',
+          forbidden: Array.isArray(c.forbidden) ? c.forbidden : [],
           diff: c.diff,
           pts,
           solved: false,
@@ -2422,6 +2424,8 @@ window.WordDeck = class WordDeck {
     return this.shuffle(
       cards.map(c => ({
         word: c.word,
+        category: c.category || '',
+        forbidden: Array.isArray(c.forbidden) ? c.forbidden : [],
         diff: c.diff,
         pts: c.pts,
         solved: false,

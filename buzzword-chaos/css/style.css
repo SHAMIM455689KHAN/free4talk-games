@@ -1660,3 +1660,69 @@ body {
   60% { transform: translateX(-5px); }
   80% { transform: translateX(5px); }
 }
+
+/* ================= v3.2 16-WORD CIPHER + AUTO ROTATION ================= */
+.forbidden-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  font-size: 12px;
+}
+
+.forb-strip-word {
+  font-weight: 800;
+  color: #fde68a;
+  margin-right: 2px;
+}
+
+.forb-strip-label {
+  font-weight: 700;
+  color: #fca5a5;
+}
+
+.forb-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.forb-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  color: #fecaca;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.score-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.is-offline {
+  opacity: 0.62;
+}
+
+.q-chip.offline {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.offline-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
