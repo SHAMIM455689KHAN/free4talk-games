@@ -1726,3 +1726,30 @@ body {
   color: #fca5a5;
   border: 1px solid rgba(239, 68, 68, 0.4);
 }
+
+/* ================= v3.3 MOBILE TAP + READY STATE ================= */
+.next-status-line.ready-me {
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.guess-input {
+  font-size: 16px; /* prevents iOS zoom on focus */
+  min-height: 48px;
+}
+
+.btn-guess {
+  min-height: 48px;
+  min-width: 84px;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.btn-cta,
+.btn-pass-turn,
+.btn-ghost-sm,
+.btn-buzzer-side {
+  touch-action: manipulation;
+}
