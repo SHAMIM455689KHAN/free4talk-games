@@ -1770,6 +1770,431 @@ body {
   touch-action: manipulation;
 }
 
+/* ================= v3.5 ZERO-SCROLL FIT + FEED NAMES + TEAM POLISH ================= */
+.app-shell.compact-play {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+.topbar {
+  height: 44px;
+  padding: 0 14px;
+}
+
+.brand-title {
+  font-size: 14.5px;
+}
+
+.main-stage {
+  padding: 10px 14px 12px;
+  max-width: 1200px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.app-shell.compact-play .main-stage {
+  padding: 8px 12px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell.compact-play .screen.active {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Compact Lobby so Settings + Players fit on ONE screen */
+.lobby-title {
+  font-size: clamp(22px, 3vw, 30px);
+  margin-bottom: 4px;
+}
+
+.lobby-sub {
+  font-size: 12.5px;
+  margin-bottom: 10px;
+}
+
+.deck-badge {
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  font-size: 11px;
+}
+
+.settings-card {
+  padding: 13px 14px;
+  gap: 7px;
+}
+
+.setting-row {
+  padding: 6px 10px;
+}
+
+.setting-label,
+.setting-select {
+  font-size: 12.5px;
+}
+
+.player-row {
+  padding: 6px 10px;
+}
+
+.btn-cta {
+  min-height: 40px;
+  padding: 8px 18px;
+  font-size: 13.5px;
+}
+
+/* Team active state & auto-balance */
+.btn-team-join.active-team-btn {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.65);
+  color: #6ee7b7;
+}
+
+.btn-auto-bal {
+  padding: 3px 10px;
+  font-size: 11px;
+}
+
+/* Compact Gameplay: ALL 16 words + feed + Guess bar fit with ZERO page scroll! */
+.game-layout {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: 1fr 206px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.board-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.board-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.turn-queue-strip {
+  margin-bottom: 0;
+  gap: 4px;
+}
+
+.q-chip {
+  padding: 2px 6px;
+  font-size: 10px;
+}
+
+.q-av {
+  width: 16px;
+  height: 16px;
+}
+
+.role-banner {
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+.forbidden-strip {
+  padding: 5px 10px;
+  margin-bottom: 6px;
+  gap: 5px;
+  font-size: 11px;
+  border-radius: 10px;
+}
+
+.forb-chip {
+  padding: 1px 7px;
+  font-size: 10.5px;
+}
+
+.word-board {
+  gap: 7px;
+  margin-bottom: 7px;
+  flex-shrink: 0;
+}
+
+.cipher-tile {
+  min-height: clamp(48px, 8.8dvh, 66px);
+  padding: 6px 6px;
+  border-radius: 10px;
+}
+
+.tile-pts {
+  top: 4px;
+  right: 6px;
+  font-size: 9.5px;
+}
+
+.tile-word {
+  font-size: clamp(10.5px, 1.35vw, 12.5px);
+  line-height: 1.15;
+}
+
+.tile-sub-who {
+  margin-top: 2px;
+  height: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 9.5px;
+  color: #6ee7b7;
+}
+
+.feed-section {
+  flex: 1;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 7px;
+}
+
+.feed-meta {
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.guess-feed {
+  flex: 1;
+  min-height: 44px;
+  max-height: 130px;
+  gap: 4px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.feed-row {
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.feed-row.pending {
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+}
+
+.feed-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.feed-who-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.feed-av {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.feed-nm {
+  height: 15px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.feed-msg {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feed-pending-dot {
+  color: var(--cyan);
+  font-weight: 800;
+}
+
+.guess-bar {
+  flex-shrink: 0;
+  gap: 7px;
+}
+
+.guess-input {
+  height: 42px;
+  min-height: 42px;
+  font-size: 16px;
+  padding: 0 11px;
+  border-radius: 10px;
+}
+
+.btn-guess {
+  height: 42px;
+  min-height: 42px;
+  min-width: 78px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+
+.scores-col {
+  padding: 10px;
+  gap: 7px;
+  overflow-y: auto;
+  max-height: 100%;
+}
+
+.side-scores {
+  max-height: none;
+  gap: 5px;
+}
+
+.btn-buzzer-side {
+  height: 36px;
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.btn-pass-side {
+  height: 32px;
+  font-size: 11.5px;
+}
+
+.react-btn {
+  width: 29px;
+  height: 29px;
+  font-size: 15px;
+}
+
+/* Compact Turn End so 16-word summary + Start my turn + Leaderboard fit on ONE screen */
+.summary-layout {
+  gap: 16px;
+}
+
+.sum-pts {
+  font-size: 36px;
+}
+
+.sum-word {
+  font-size: 22px;
+}
+
+.sum-pills {
+  margin: 8px 0 10px;
+}
+
+.next-turn-card {
+  padding: 11px 12px;
+  gap: 8px;
+}
+
+.sum-words-grid {
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+
+.sum-word-tile {
+  padding: 7px 5px;
+}
+
+.sum-word-tile .w {
+  font-size: 10.5px;
+}
+
+.lb-row {
+  padding: 6px 10px;
+}
+
+.picker-skip {
+  border-color: rgba(245, 158, 11, 0.5) !important;
+  color: #fde68a !important;
+  font-weight: 700;
+  justify-content: center !important;
+}
+
+.preturn-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Mobile / narrow Free4Talk split-pane fit */
+@media (max-width: 780px) {
+  .app-shell.compact-play {
+    height: 100dvh;
+  }
+  .game-layout {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .scores-col {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .scores-title {
+    display: none;
+  }
+  .side-scores {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+  .score-row {
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .react-bar {
+    display: none;
+  }
+  .btn-buzzer-side {
+    height: 32px;
+    padding: 0 10px;
+    margin-top: 0;
+    font-size: 11.5px;
+  }
+  .word-board {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .cipher-tile {
+    min-height: clamp(44px, 7.8dvh, 56px);
+    padding: 4px 3px;
+  }
+  .tile-word {
+    font-size: 9.5px;
+  }
+  .guess-feed {
+    max-height: 82px;
+  }
+  .sum-words-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+}
+
     </style>
   </head>
   <body>
@@ -1845,13 +2270,14 @@ body {
                   <div id="team-2-list" class="players-list compact"></div>
                   <button type="button" id="btn-join-t2" class="btn-team-join t2">Join Team 2</button>
                 </div>
+                <button type="button" id="btn-auto-balance" class="btn-ghost-sm btn-auto-bal hidden" style="grid-column: 1 / -1; justify-self: center;">⇄ Auto-split teams evenly</button>
               </div>
             </div>
 
             <div class="settings-card">
               <div class="settings-head">
                 <h2>Settings</h2>
-                <span id="host-badge-note" class="muted-small">Host · v3.4</span>
+                <span id="host-badge-note" class="muted-small">Host · v3.5</span>
               </div>
 
               <div class="setting-row">
@@ -1928,15 +2354,19 @@ body {
           </div>
         </section>
 
-        <!-- COUNTDOWN (Automatic 3-2-1 before every turn) -->
+        <!-- PRE-TURN / COUNTDOWN -->
         <section id="screen-countdown" class="screen">
           <div class="center-hero">
             <div id="countdown-kicker" class="hero-kicker">GET READY</div>
             <div id="countdown-speaker-chip" class="preturn-speaker hidden"></div>
-            <div class="countdown-ring">
+            <div id="countdown-ring-wrap" class="countdown-ring">
               <span id="countdown-num">3</span>
             </div>
             <p id="countdown-sub" class="hero-sub">Starting in a moment…</p>
+            <div id="preturn-actions" class="preturn-actions hidden">
+              <button type="button" id="btn-preturn-start" class="btn-cta narrow hidden">Start my turn →</button>
+              <button type="button" id="btn-preturn-change" class="btn-ghost-sm hidden">Change describer</button>
+            </div>
           </div>
         </section>
 
@@ -1944,9 +2374,8 @@ body {
         <section id="screen-game" class="screen">
           <div class="game-layout">
             <div class="board-col">
-              <div id="turn-order-strip" class="turn-queue-strip"></div>
-              <div class="board-head">
-                <span id="board-role-label" class="board-role-label">16-word board</span>
+              <div class="board-top-row">
+                <div id="turn-order-strip" class="turn-queue-strip"></div>
                 <span id="board-right-stat" class="board-right-stat">0/16 found</span>
               </div>
               <div id="role-banner" class="role-banner speaker"></div>
@@ -7511,23 +7940,26 @@ window.WordDeck = class WordDeck {
     <script>
 /* === game.js === */
 /**
- * BuzzWord Cipher v3.3 — 16-Word Board + "Start my turn" Button + Host Plays + Mobile Submit Fix
+ * BuzzWord Cipher v3.5 — Blazing-Fast Delta Sync, Real Guesser Names, Unbreakable Turn Queue & Zero-Scroll Fit
  *
- * Key updates in v3.3:
- * - Next describer clicks "Start my turn →" -> 3-2-1 countdown -> describe 16 words!
- *   (Everyone else sees "Waiting for them to click Start my turn…"; offline players auto-skip.)
- * - Host (OWNER) is ALWAYS included as a regular player in turn order & starts Turn 1,
- *   even if Free4Talk omits OWNER from PARTICIPANT_LIST!
- * - Mobile Guess submit fixed: pointerdown + click + submit + Enter/Send/keyCode 13,
- *   16px input (no iOS zoom), touch-action: manipulation, and cached DOM grids so 1s timer ticks
- *   never swallow taps under your finger!
- * - 100% Free4Talk compliant (no auth, no ads, no tracking, profile iframes, mute when MINIMIZED).
+ * Key upgrades in v3.5:
+ * 1. Smooth & responsive: 1s timer ticks send tiny ~30-byte TICK packets (not 4.5KB STATE_SYNC!),
+ *    guesses send tiny ~120-byte GUESS_EVENT deltas with instant local optimistic feedback,
+ *    and board/feed/lobby DOM nodes update in-place with zero iframe thrashing.
+ * 2. Real player names & avatars (cached official Free4Talk external-app-client.html iframes)
+ *    on EVERY guess row, hit row, solved 4x4 tile, and summary tile.
+ * 3. Fair randomized starting order (Host doesn't always start Turn #1, still always plays!).
+ * 4. Unbreakable `remainingThisRound` queue: Host passing/changing/skipping ANY describer NEVER
+ *    breaks automatic turn rotation!
+ * 5. Team mode polished: instant team switching with cached DOM, active team highlight,
+ *    Host Auto-split button, reliable interleaving (T1↔T2), fast delta guessing & buzzer.
+ * 6. 100% Free4Talk compliant (4,618 unique words, no auth/ads/tracking, mute when MINIMIZED).
  */
 (function () {
-  const APP_VERSION = 'v3.4';
+  const APP_VERSION = 'v3.5';
   const BOARD_SIZE = 16;
   const COUNTDOWN_SECONDS = 3;
-  const FINAL_VICTORY_WAIT = 5; // gentle auto-advance ONLY after the very last round
+  const FINAL_VICTORY_WAIT = 5;
   const RING_CIRC = 2 * Math.PI * 17; // 106.8
   const REACTIONS = ['😂', '🔥', '💀', '👏', '😱', '🏆'];
 
@@ -7572,6 +8004,15 @@ window.WordDeck = class WordDeck {
     return { matched: false, corrected: false };
   }
 
+  function shuffleArr(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
   function formatClock(sec) {
     const s = Math.max(0, Math.floor(sec));
     const m = Math.floor(s / 60);
@@ -7584,6 +8025,10 @@ window.WordDeck = class WordDeck {
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
     const target = $(`#screen-${name}`);
     if (target) target.classList.add('active');
+    const shell = $('#app');
+    if (shell) {
+      shell.classList.toggle('compact-play', name === 'game' || name === 'turn-end' || name === 'countdown');
+    }
   };
 
   let me = { id: '', role: 'GUEST' };
@@ -7593,30 +8038,40 @@ window.WordDeck = class WordDeck {
   let lastVictorySeq = -1;
   let focusedIdx = -1;
   let showAllGuesses = false;
+  let guessSeq = 0;
+  let pendingLocalGuesses = []; // optimistic local bubbles until server echoes back
+  let menuOpen = false;
+
+  // Lightweight cached DOM trackers to guarantee ZERO iframe thrash during live play
+  let renderedBoardKey = '';
+  let renderedBoardElems = [];
+  let renderedFeedElMap = new Map();
 
   let state = {
-    phase: 'lobby', // 'lobby' | 'countdown' | 'playing' | 'turn_end' | 'victory'
+    phase: 'lobby', // 'lobby' | 'pre_turn' | 'countdown' | 'playing' | 'turn_end' | 'victory'
     turnSeq: 0,
     victorySeq: 0,
+    matchSeq: 0,
     settings: {
-      totalRounds: 3, // full rounds: EVERY player (including Host!) describes once per round
+      totalRounds: 3,
       turnTime: 90,
-      mode: 'party', // 'party' (Individual) | 'team' (Two teams)
+      mode: 'party', // 'party' | 'team'
       diff: 'normal', // easy | normal | hard | extreme | mixed
-      typos: 'allowed', // allowed | exact
-      descPts: 'half', // half | off
+      typos: 'allowed',
+      descPts: 'half',
     },
-    teams: {}, // { [id]: 't1' | 't2' }
-    scores: {}, // { [id]: number } or { t1: number, t2: number }
+    teams: {},
+    scores: {},
     roundDeltas: {},
-    playerOrder: [], // ALWAYS includes Host + every player!
-    onlineSnapshot: [], // AUTHORITATIVE online list from OWNER
+    playerOrder: [], // Base round order (shuffled fairly each match; includes Host!)
+    remainingThisRound: [], // Unbreakable queue of player IDs left in current round
+    onlineSnapshot: [],
     round: 1,
-    turnInRound: 0,
+    turnInRound: 0, // 0-indexed count of turns taken/skipped in this round
     speakerId: '',
     nextSpeakerId: '',
     nextRound: 1,
-    nextTurnInRound: 0,
+    nextRemaining: [], // Queue AFTER nextSpeakerId starts
     isFinalTurnDone: false,
     countdown: COUNTDOWN_SECONDS,
     finalTimer: FINAL_VICTORY_WAIT,
@@ -7631,10 +8086,6 @@ window.WordDeck = class WordDeck {
   const isOwner = () => normRole(me.role) === 'OWNER';
   const myId = () => normId(me.id);
 
-  /**
-   * Always includes `me` when `myId()` is known, so Host (and any client) can NEVER
-   * accidentally vanish from the roster or lose their turn even if Free4Talk omits them!
-   */
   function getEffectiveParticipants() {
     const seen = new Set();
     const out = [];
@@ -7667,14 +8118,28 @@ window.WordDeck = class WordDeck {
     return otherIds();
   };
 
+  // Full state sync (ONLY on phase changes, lobby changes, turn start/end, or late joiner!)
   function broadcastState() {
     if (!isOwner()) return;
     state.onlineSnapshot = localOnlineList();
     bridge.sendTcp(otherIds(), { type: 'STATE_SYNC', state });
   }
 
-  function broadcastEvent(payload) {
-    bridge.sendTcp(otherIds(), payload);
+  // Tiny ~30-byte timer tick (keeps Free4Talk super smooth & lag-free!)
+  function broadcastTick() {
+    if (!isOwner()) return;
+    bridge.sendUdp(otherIds(), {
+      type: 'TICK',
+      phase: state.phase,
+      timeLeft: state.timeLeft,
+      countdown: state.countdown,
+      finalTimer: state.finalTimer,
+    });
+  }
+
+  function broadcastEvent(payload, useUdp = false) {
+    if (useUdp) bridge.sendUdp(otherIds(), payload);
+    else bridge.sendTcp(otherIds(), payload);
   }
 
   function dedupeParticipants(list) {
@@ -7687,6 +8152,68 @@ window.WordDeck = class WordDeck {
       out.push({ id, role: normRole(p && p.role) });
     });
     return out;
+  }
+
+  function autoBalanceTeams() {
+    const list = localOnlineList();
+    const shuffled = shuffleArr(list);
+    shuffled.forEach((id, idx) => {
+      state.teams[id] = idx % 2 === 0 ? 't1' : 't2';
+    });
+  }
+
+  /**
+   * Builds a fair, randomized player order that ALWAYS includes Host as a regular player!
+   * In Team mode, strictly interleaves Team 1 and Team 2 with a random starting team.
+   */
+  function buildFairOrder(ids, mode) {
+    const unique = [...new Set((ids || []).map(normId).filter(Boolean))];
+    if (mode !== 'team') {
+      return shuffleArr(unique);
+    }
+    const t1 = shuffleArr(unique.filter(id => (state.teams[id] || 't1') === 't1'));
+    const t2 = shuffleArr(unique.filter(id => state.teams[id] === 't2'));
+    const flip = Math.random() < 0.5;
+    const first = flip ? t2 : t1;
+    const second = flip ? t1 : t2;
+    const out = [];
+    const maxLen = Math.max(first.length, second.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (first[i]) out.push(first[i]);
+      if (second[i]) out.push(second[i]);
+    }
+    return out;
+  }
+
+  /**
+   * Computes the next online speaker cleanly using `remainingThisRound`.
+   * NEVER breaks when Host passes, skips, or replaces a player!
+   */
+  function computeNextSlot(currentRound, remainingQueue) {
+    const online = new Set(localOnlineList());
+    let round = currentRound;
+    let queue = (Array.isArray(remainingQueue) ? remainingQueue : []).filter(id => online.size === 0 || online.has(normId(id)));
+
+    while (queue.length === 0) {
+      if (round >= state.settings.totalRounds) {
+        return { isDone: true, nextRound: round, nextSpeakerId: '', nextRemaining: [] };
+      }
+      round += 1;
+      const base = (state.playerOrder || []).filter(id => online.size === 0 || online.has(normId(id)));
+      const extras = localOnlineList().filter(id => !base.includes(id));
+      queue = [...base, ...extras];
+      if (queue.length === 0) {
+        return { isDone: true, nextRound: round, nextSpeakerId: '', nextRemaining: [] };
+      }
+    }
+
+    const [nextSpeakerId, ...nextRemaining] = queue;
+    return {
+      isDone: false,
+      nextRound: round,
+      nextSpeakerId: normId(nextSpeakerId),
+      nextRemaining,
+    };
   }
 
   function syncRoster() {
@@ -7708,25 +8235,32 @@ window.WordDeck = class WordDeck {
       }
       if (state.phase !== 'lobby' && !state.playerOrder.includes(p.id)) {
         state.playerOrder.push(p.id);
+        if (state.phase === 'turn_end' || state.phase === 'pre_turn') {
+          if (!state.nextRemaining.includes(p.id) && p.id !== state.nextSpeakerId) {
+            state.nextRemaining.push(p.id);
+          }
+        } else if (!state.remainingThisRound.includes(p.id) && p.id !== state.speakerId) {
+          state.remainingThisRound.push(p.id);
+        }
       }
     });
 
     if (isOwner()) {
       state.onlineSnapshot = localOnlineList();
-      // If we are waiting on turn_end and the queued next describer just disconnected,
-      // auto-advance the queue pointer to the next online player so nobody gets stuck!
-      if (state.phase === 'turn_end' && !state.isFinalTurnDone) {
+      if ((state.phase === 'turn_end' || state.phase === 'pre_turn') && !state.isFinalTurnDone) {
         const nxt = normId(state.nextSpeakerId);
         if (nxt && online.size > 0 && !online.has(nxt)) {
-          const fallback = findNextOnlineSlot(state.nextRound, state.nextTurnInRound);
-          if (fallback.isDone) {
+          const slot = computeNextSlot(state.nextRound, state.nextRemaining);
+          if (slot.isDone) {
             state.isFinalTurnDone = true;
             state.nextSpeakerId = '';
+            state.nextRemaining = [];
             state.finalTimer = FINAL_VICTORY_WAIT;
+            beginLoop();
           } else {
-            state.nextRound = fallback.nextRound;
-            state.nextTurnInRound = fallback.nextIdx;
-            state.nextSpeakerId = fallback.nextSpeakerId;
+            state.nextRound = slot.nextRound;
+            state.nextSpeakerId = slot.nextSpeakerId;
+            state.nextRemaining = slot.nextRemaining;
             spawnFloatChip('⏭ Auto-skipped offline player', false);
             broadcastEvent({ type: 'TOAST', msg: '⏭ Auto-skipped offline player' });
           }
@@ -7735,35 +8269,24 @@ window.WordDeck = class WordDeck {
     }
   }
 
-  /**
-   * Builds the strict serial turn order — Host (OWNER) is ALWAYS included as a regular player
-   * and placed at #1 so Turn 1 starts smoothly when Host clicks "Start game →"!
-   */
-  function buildPlayerOrder() {
-    const ids = localOnlineList();
-    const hId = myId();
-    // Place Host at index 0 for Turn 1; everyone else follows in strict serial order!
-    const ordered = hId && ids.includes(hId) ? [hId, ...ids.filter(id => id !== hId)] : [...ids];
-
-    if (state.settings.mode !== 'team') return ordered;
-
-    const hostTeam = state.teams[hId] || 't1';
-    const otherTeam = hostTeam === 't1' ? 't2' : 't1';
-    const first = ordered.filter(id => (state.teams[id] || 't1') === hostTeam);
-    const second = ordered.filter(id => (state.teams[id] || 't1') === otherTeam);
-    const out = [];
-    const maxLen = Math.max(first.length, second.length);
-    for (let i = 0; i < maxLen; i++) {
-      if (first[i]) out.push(first[i]);
-      if (second[i]) out.push(second[i]);
-    }
-    return out;
+  // ================= PROFILE IFRAMES (CACHED & TINY) =================
+  function makeNameIframe(id, opts = {}) {
+    return bridge.createClientIframe('name', normId(id), {
+      fontSize: opts.fontSize || '12px',
+      fontWeight: opts.fontWeight || '700',
+      color: opts.color || '#f8fafc',
+      width: opts.width || '96px',
+      height: opts.height || '16px',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+    });
   }
 
-  function renderProfileChip(container, id, size = 28) {
+  function renderProfileChip(container, id, size = 26, nameWidth = '110px') {
     const safeId = normId(id);
     if (!container || !safeId) return;
-    const sig = `${safeId}:${size}`;
+    const sig = `${safeId}:${size}:${nameWidth}`;
     if (container.dataset.profileSig === sig && container.childNodes.length > 0) return;
     container.dataset.profileSig = sig;
     container.innerHTML = '';
@@ -7778,19 +8301,7 @@ window.WordDeck = class WordDeck {
 
     const nm = document.createElement('div');
     nm.className = 'name-wrap';
-    nm.appendChild(
-      bridge.createClientIframe('name', safeId, {
-        fontSize: '13px',
-        fontWeight: '700',
-        color: '#f8fafc',
-        width: '120px',
-        height: '18px',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        whiteSpace: 'nowrap',
-      })
-    );
-
+    nm.appendChild(makeNameIframe(safeId, { width: nameWidth, height: '17px', fontSize: '12.5px' }));
     container.append(av, nm);
   }
 
@@ -7814,16 +8325,17 @@ window.WordDeck = class WordDeck {
   }
 
   function renderDebugInfo() {
+    if (!menuOpen) return;
     const dbg = $('#debug-info');
     if (!dbg) return;
     const info = bridge.getDebugInfo();
     const { found, total } = getBoardTotals();
     dbg.textContent = [
       `Build: ${APP_VERSION} (${info.isIframe ? 'Free4Talk iframe' : 'Standalone preview'})`,
-      `Role: ${me.role} | My ID: ${myId() || '(none)'}`,
+      `Role: ${me.role} | My ID: ${myId() || '(none)'} | Team: ${state.teams[myId()] || '-'}`,
       `Mode: ${state.settings.mode} | Online (${onlineList().length}): ${onlineList().join(', ') || '(empty)'}`,
-      `Raw PARTICIPANT_LIST (${rawParticipants.length}): ${rawParticipants.map(p => `${p.id}[${p.role[0]}]`).join(', ') || '(empty)'}`,
       `Order: [${(state.playerOrder || []).join(' → ')}]`,
+      `RemThisRound: [${(state.remainingThisRound || []).join(', ')}] | NextRem: [${(state.nextRemaining || []).join(', ')}]`,
       `Phase: ${state.phase} | R${state.round}/${state.settings.totalRounds} T${state.turnInRound + 1}/${Math.max(1, state.playerOrder.length)} | Board: ${found}/${total} | Seen: ${deck.getSeenCount()}/${deck.getTotalCount()}`,
       `Describer: ${state.speakerId || '-'} | Next: ${state.nextSpeakerId || '-'}`,
       `Origin: ${info.lastEventOrigin || info.parentOrigin} | LastCmd: ${info.lastCmd || '-'} | Msg S/R: ${info.sentMsgs}/${info.recvMsgs}`,
@@ -7839,9 +8351,10 @@ window.WordDeck = class WordDeck {
       const list = getEffectiveParticipants();
       const labels = {
         lobby: `Lobby · ${list.length} ${list.length === 1 ? 'player' : 'players'}`,
+        pre_turn: `Round ${state.nextRound}/${state.settings.totalRounds} · Ready?`,
         countdown: `Round ${state.round}/${state.settings.totalRounds} · Turn ${state.turnInRound + 1}`,
         turn_end: state.isFinalTurnDone
-          ? `Final round done · Results in ${state.finalTimer}s`
+          ? `Final done · Results in ${state.finalTimer}s`
           : `Round ${state.round}/${state.settings.totalRounds} · Turn done`,
         victory: 'Match complete',
       };
@@ -7860,22 +8373,14 @@ window.WordDeck = class WordDeck {
     $('#ring-timer').classList.toggle('urgent', state.timeLeft <= 10);
   }
 
-  function renderLobby() {
-    const list = getEffectiveParticipants();
-    // Show Host first in the lobby order so Turn Order matches exactly what plays!
-    const hId = ownerIds()[0] || (isOwner() ? myId() : '');
-    const displayList = hId
-      ? [...list.filter(p => p.id === hId), ...list.filter(p => p.id !== hId)]
-      : list;
+  function renderLobbyListInto(container, list) {
+    if (!container) return;
+    const hash = JSON.stringify(list.map(p => [p.id, p.role, p.id === myId()]));
+    if (container.dataset.hash === hash) return;
+    container.dataset.hash = hash;
+    container.innerHTML = '';
 
-    const isTeam = state.settings.mode === 'team';
-    $('#player-count-pill').textContent = `${displayList.length}/16`;
-    $('#lobby-solo-box').classList.toggle('hidden', isTeam);
-    $('#lobby-teams-box').classList.toggle('hidden', !isTeam);
-    $('#host-badge-note').textContent = isOwner() ? `Host · ${APP_VERSION}` : `Guest · ${APP_VERSION}`;
-    $('#deck-stats').textContent = `${deck.getTotalCount().toLocaleString()}+ unique words · 16-word board · zero repeats`;
-
-    const buildRow = (p, idx) => {
+    list.forEach((p, idx) => {
       const row = document.createElement('div');
       row.className = 'player-row';
       const ident = document.createElement('div');
@@ -7885,13 +8390,13 @@ window.WordDeck = class WordDeck {
       num.textContent = String(idx + 1);
       const prof = document.createElement('div');
       prof.className = 'player-ident';
-      renderProfileChip(prof, p.id, 30);
+      renderProfileChip(prof, p.id, 26, '115px');
       ident.append(num, prof);
       row.appendChild(ident);
 
       const tags = document.createElement('div');
       tags.style.display = 'flex';
-      tags.style.gap = '6px';
+      tags.style.gap = '5px';
       if (p.role === 'OWNER') {
         const b = document.createElement('span');
         b.className = 'host-tag';
@@ -7905,25 +8410,39 @@ window.WordDeck = class WordDeck {
         tags.appendChild(y);
       }
       row.appendChild(tags);
-      return row;
-    };
+      container.appendChild(row);
+    });
+  }
+
+  function renderLobby() {
+    const displayList = getEffectiveParticipants();
+    const isTeam = state.settings.mode === 'team';
+    $('#player-count-pill').textContent = `${displayList.length}/16`;
+    $('#lobby-solo-box').classList.toggle('hidden', isTeam);
+    $('#lobby-teams-box').classList.toggle('hidden', !isTeam);
+    $('#host-badge-note').textContent = isOwner() ? `Host · ${APP_VERSION}` : `Guest · ${APP_VERSION}`;
+    $('#deck-stats').textContent = `${deck.getTotalCount().toLocaleString()}+ unique words · zero repeats`;
+
+    const autoBal = $('#btn-auto-balance');
+    if (autoBal) autoBal.classList.toggle('hidden', !isTeam || !isOwner() || displayList.length < 2);
 
     let teamReady = true;
     if (!isTeam) {
-      const listEl = $('#lobby-players');
-      listEl.innerHTML = '';
-      displayList.forEach((p, idx) => listEl.appendChild(buildRow(p, idx)));
+      renderLobbyListInto($('#lobby-players'), displayList);
     } else {
       const t1 = displayList.filter(p => (state.teams[p.id] || 't1') === 't1');
       const t2 = displayList.filter(p => state.teams[p.id] === 't2');
       $('#t1-count').textContent = `${t1.length}/8`;
       $('#t2-count').textContent = `${t2.length}/8`;
-      const l1 = $('#team-1-list');
-      const l2 = $('#team-2-list');
-      l1.innerHTML = '';
-      l2.innerHTML = '';
-      t1.forEach((p, idx) => l1.appendChild(buildRow(p, idx)));
-      t2.forEach((p, idx) => l2.appendChild(buildRow(p, idx)));
+      renderLobbyListInto($('#team-1-list'), t1);
+      renderLobbyListInto($('#team-2-list'), t2);
+
+      const myTeam = state.teams[myId()] || 't1';
+      $('#btn-join-t1').textContent = myTeam === 't1' ? '✓ Your team (Team 1)' : 'Join Team 1';
+      $('#btn-join-t2').textContent = myTeam === 't2' ? '✓ Your team (Team 2)' : 'Join Team 2';
+      $('#btn-join-t1').classList.toggle('active-team-btn', myTeam === 't1');
+      $('#btn-join-t2').classList.toggle('active-team-btn', myTeam === 't2');
+
       teamReady = t1.length >= 2 && t2.length >= 2;
     }
 
@@ -7947,16 +8466,16 @@ window.WordDeck = class WordDeck {
     $('#settings-summary').textContent =
       n <= 1
         ? 'Invite 1+ friends into this Free4Talk room to play together.'
-        : `${state.settings.totalRounds} full ${state.settings.totalRounds === 1 ? 'round' : 'rounds'} × ${n} players (incl. Host!) = ${totalTurns} turns!`;
+        : `${state.settings.totalRounds} full ${state.settings.totalRounds === 1 ? 'round' : 'rounds'} × ${n} players (random fair order!) = ${totalTurns} turns`;
 
     const canStart = isOwner() && n >= 1 && (!isTeam || teamReady);
     $('#btn-start-game').disabled = !canStart;
     if (!isOwner()) {
       $('#start-helper').textContent = 'Waiting for the host to start…';
     } else if (isTeam && !teamReady) {
-      $('#start-helper').textContent = 'Each team needs at least 2 players (use Individual for 2–3 players).';
+      $('#start-helper').textContent = 'Need 2+ per team (tap Auto-split or use Individual for 2–3 players).';
     } else {
-      $('#start-helper').textContent = 'Host plays Turn #1 — then every player clicks "Start my turn" in order!';
+      $('#start-helper').textContent = 'Random fair starting order — every player clicks "Start my turn"!';
     }
   }
 
@@ -7967,7 +8486,7 @@ window.WordDeck = class WordDeck {
     const hash = JSON.stringify({
       order: state.playerOrder,
       online: [...online],
-      turnInRound: state.turnInRound,
+      rem: state.remainingThisRound,
       speakerId: state.speakerId,
       round: state.round,
       phase: state.phase,
@@ -7976,42 +8495,66 @@ window.WordDeck = class WordDeck {
     strip.dataset.hash = hash;
     strip.innerHTML = '';
 
+    const remSet = new Set(state.remainingThisRound || []);
     state.playerOrder.forEach((id, idx) => {
       const isOff = online.size > 0 && !online.has(id);
-      const done = idx < state.turnInRound || (state.phase === 'turn_end' && idx <= state.turnInRound);
-      const now = id === normId(state.speakerId) && state.phase !== 'turn_end';
+      const now = id === normId(state.speakerId) && state.phase === 'playing';
+      const done = !now && !remSet.has(id) && state.phase !== 'pre_turn';
       const chip = document.createElement('div');
       chip.className = `q-chip ${now ? 'now' : ''} ${done ? 'done' : ''} ${isOff ? 'offline' : ''}`;
       const lbl = document.createElement('span');
-      lbl.textContent = now ? `🎤 #${idx + 1}` : isOff ? `• #${idx + 1}` : `#${idx + 1}`;
+      lbl.textContent = now ? `🎤` : isOff ? `•` : `${idx + 1}`;
       const av = document.createElement('div');
       av.className = 'q-av';
-      av.appendChild(bridge.createClientIframe('avatar', id, { width: '18px', height: '18px' }));
+      av.appendChild(bridge.createClientIframe('avatar', id, { width: '16px', height: '16px' }));
       chip.append(lbl, av);
       strip.appendChild(chip);
     });
   }
 
-  function renderCountdown() {
-    const amSpeaker = Boolean(myId() && myId() === normId(state.speakerId));
+  function renderPreTurnOrCountdown() {
+    const isPre = state.phase === 'pre_turn';
+    const targetId = isPre ? state.nextSpeakerId : state.speakerId;
+    const amTarget = Boolean(myId() && myId() === normId(targetId));
     const isTeam = state.settings.mode === 'team';
     const isOppTeam =
-      isTeam && (state.teams[myId()] || 't1') !== (state.teams[normId(state.speakerId)] || 't1');
+      isTeam && (state.teams[myId()] || 't1') !== (state.teams[normId(targetId)] || 't1');
 
-    if (amSpeaker) {
+    $('#countdown-ring-wrap').classList.toggle('hidden', isPre);
+    $('#preturn-actions').classList.toggle('hidden', !isPre);
+
+    const spk = $('#countdown-speaker-chip');
+    spk.classList.toggle('hidden', !targetId);
+    if (targetId) renderProfileChip(spk, targetId, 28, '120px');
+
+    if (isPre) {
+      if (amTarget) {
+        $('#countdown-kicker').textContent = `🎤 ROUND ${state.nextRound} · YOUR TURN FIRST!`;
+        $('#countdown-sub').textContent = 'Tap Start my turn when you are ready for the 3-2-1 countdown!';
+      } else if (isOppTeam) {
+        $('#countdown-kicker').textContent = `🚨 ROUND ${state.nextRound} · OTHER TEAM STARTS`;
+        $('#countdown-sub').textContent = 'Waiting for them to tap Start my turn… get ready to watch & buzz!';
+      } else {
+        $('#countdown-kicker').textContent = `👂 ROUND ${state.nextRound} · FIRST DESCRIBER`;
+        $('#countdown-sub').textContent = 'Waiting for them to tap Start my turn…';
+      }
+      $('#btn-preturn-start').classList.toggle('hidden', !amTarget);
+      $('#btn-preturn-start').disabled = !amTarget;
+      $('#btn-preturn-change').classList.toggle('hidden', !isOwner() || localOnlineList().length < 2);
+      return;
+    }
+
+    if (amTarget) {
       $('#countdown-kicker').textContent = '🎤 YOUR TURN — GET READY TO DESCRIBE';
-      $('#countdown-sub').textContent = 'Your 16-word board appears in a moment! Describe in any order.';
+      $('#countdown-sub').textContent = 'Your 16-word board appears in a moment!';
     } else if (isOppTeam) {
       $('#countdown-kicker').textContent = '🚨 OTHER TEAM — WATCH & BUZZ';
       $('#countdown-sub').textContent = 'Watch their 16 words & hit Buzzer (−5s) on any forbidden word!';
     } else {
       $('#countdown-kicker').textContent = '👂 GET READY TO GUESS';
-      $('#countdown-sub').textContent = 'Listen on voice chat & guess words from the 16-word board in any order!';
+      $('#countdown-sub').textContent = 'Listen on voice chat & guess any of the 16 words!';
     }
     $('#countdown-num').textContent = String(Math.max(1, state.countdown));
-    const spk = $('#countdown-speaker-chip');
-    spk.classList.toggle('hidden', !state.speakerId);
-    if (state.speakerId) renderProfileChip(spk, state.speakerId, 28);
   }
 
   function renderSideScores() {
@@ -8061,7 +8604,7 @@ window.WordDeck = class WordDeck {
       badge.textContent = isActive ? '🎤' : String(idx + 1);
       const prof = document.createElement('div');
       prof.className = 'player-ident';
-      renderProfileChip(prof, id, 22);
+      renderProfileChip(prof, id, 20, '88px');
       ident.append(badge, prof);
 
       const right = document.createElement('div');
@@ -8124,129 +8667,216 @@ window.WordDeck = class WordDeck {
     });
   }
 
-  // Cached by hash so 1s timer ticks NEVER destroy DOM nodes or swallow mobile taps!
+  function fillTileElement(tile, card, idx, canSeeBoard) {
+    const isFocused = canSeeBoard && !card.solved && idx === focusedIdx;
+    const tierClass = card.pts >= 50 ? 'tier-insane' : card.pts >= 30 ? 'tier-gold' : '';
+    const sig = `${canSeeBoard ? 1 : 0}:${card.word}:${card.pts}:${card.solved ? 1 : 0}:${card.byId || ''}:${isFocused ? 1 : 0}`;
+    if (tile.dataset.tileSig === sig) return;
+    tile.dataset.tileSig = sig;
+    tile.innerHTML = '';
+
+    if (card.solved) {
+      tile.className = 'cipher-tile solved';
+      const pts = document.createElement('span');
+      pts.className = 'tile-pts';
+      pts.textContent = `+${card.pts}`;
+      const word = document.createElement('span');
+      word.className = 'tile-word';
+      word.textContent = card.word;
+      const sub = document.createElement('div');
+      sub.className = 'tile-sub-who';
+      if (card.byId) {
+        sub.appendChild(
+          makeNameIframe(card.byId, {
+            fontSize: '10px',
+            fontWeight: '700',
+            color: '#6ee7b7',
+            width: '74px',
+            height: '13px',
+            textAlign: 'center',
+          })
+        );
+      } else {
+        sub.textContent = '✓ found';
+      }
+      tile.append(pts, word, sub);
+    } else if (canSeeBoard) {
+      tile.className = `cipher-tile describer-tile ${tierClass} ${isFocused ? 'focus-highlight' : ''}`;
+      const pts = document.createElement('span');
+      pts.className = 'tile-pts';
+      pts.textContent = String(card.pts);
+      const word = document.createElement('span');
+      word.className = 'tile-word';
+      word.textContent = card.word;
+      tile.append(pts, word);
+    } else {
+      tile.className = `cipher-tile mystery ${tierClass}`;
+      const pts = document.createElement('span');
+      pts.className = 'tile-pts';
+      pts.textContent = String(card.pts);
+      const q = document.createElement('span');
+      q.textContent = '?';
+      tile.append(pts, q);
+    }
+  }
+
+  // In-place tile updater: only touches the ONE tile that changed (zero flicker, zero iframe thrash!)
   function renderBoard(canSeeBoard) {
     const grid = $('#word-board');
     if (!grid) return;
+    const board = state.board || [];
+    const boardKey = `${state.turnSeq}:${canSeeBoard ? 1 : 0}:${board.length}`;
 
-    const hash = JSON.stringify({
-      canSeeBoard,
-      focusedIdx: canSeeBoard ? focusedIdx : -1,
-      board: (state.board || []).map(c => [c.word, c.pts, c.solved, c.wasCorrected, c.typedRaw]),
-    });
-    if (grid.dataset.hash === hash) return;
-    grid.dataset.hash = hash;
-    grid.innerHTML = '';
-
-    (state.board || []).forEach((card, idx) => {
-      const tile = document.createElement('div');
-      const isFocused = canSeeBoard && !card.solved && idx === focusedIdx;
-      const tierClass = card.pts >= 50 ? 'tier-insane' : card.pts >= 30 ? 'tier-gold' : '';
-
-      if (card.solved) {
-        tile.className = 'cipher-tile solved';
-        const pts = document.createElement('span');
-        pts.className = 'tile-pts';
-        pts.textContent = `+${card.pts}`;
-        const word = document.createElement('span');
-        word.className = 'tile-word';
-        word.textContent = card.word;
-        const sub = document.createElement('span');
-        sub.className = 'tile-sub';
-        sub.textContent = card.wasCorrected ? `✓ fixed "${card.typedRaw}"` : '✓ found';
-        tile.append(pts, word, sub);
-      } else if (canSeeBoard) {
-        tile.className = `cipher-tile describer-tile ${tierClass} ${isFocused ? 'focus-highlight' : ''}`;
-        const pts = document.createElement('span');
-        pts.className = 'tile-pts';
-        pts.textContent = String(card.pts);
-        const word = document.createElement('span');
-        word.className = 'tile-word';
-        word.textContent = card.word;
-        tile.append(pts, word);
+    if (renderedBoardKey !== boardKey || renderedBoardElems.length !== board.length) {
+      renderedBoardKey = boardKey;
+      renderedBoardElems = [];
+      grid.innerHTML = '';
+      board.forEach((card, idx) => {
+        const tile = document.createElement('div');
         tile.addEventListener('click', () => {
+          if (!canSeeBoard || !state.board[idx] || state.board[idx].solved) return;
           focusedIdx = idx;
           renderBoard(true);
           renderForbiddenStrip(true);
         });
-      } else {
-        tile.className = `cipher-tile mystery ${tierClass}`;
-        const pts = document.createElement('span');
-        pts.className = 'tile-pts';
-        pts.textContent = String(card.pts);
-        const q = document.createElement('span');
-        q.textContent = '?';
-        tile.append(pts, q);
-      }
+        fillTileElement(tile, card, idx, canSeeBoard);
+        renderedBoardElems.push(tile);
+        grid.appendChild(tile);
+      });
+      return;
+    }
 
-      grid.appendChild(tile);
+    board.forEach((card, idx) => {
+      fillTileElement(renderedBoardElems[idx], card, idx, canSeeBoard);
     });
   }
 
-  function renderGuessFeed(targetEl = $('#guess-feed')) {
+  // Append-only live feed with REAL Free4Talk avatar + name iframes (never reloads old rows!)
+  function createFeedRow(item, isPending = false) {
+    const row = document.createElement('div');
+    row.className = `feed-row ${item.hit ? 'hit' : isPending ? 'pending' : 'miss'}`;
+
+    const whoWrap = document.createElement('div');
+    whoWrap.className = 'feed-who-wrap';
+    const uid = normId(item.whoId);
+    if (uid) {
+      const av = document.createElement('div');
+      av.className = 'feed-av';
+      av.appendChild(bridge.createClientIframe('avatar', uid, { width: '18px', height: '18px' }));
+      const nm = document.createElement('div');
+      nm.className = 'feed-nm';
+      nm.appendChild(
+        makeNameIframe(uid, {
+          fontSize: '11.5px',
+          fontWeight: '700',
+          color: item.hit ? '#a7f3d0' : '#38bdf8',
+          width: '68px',
+          height: '15px',
+        })
+      );
+      whoWrap.append(av, nm);
+    }
+
+    const txt = document.createElement('span');
+    txt.className = 'feed-msg';
+    txt.textContent = String(item.text || '');
+
+    const left = document.createElement('div');
+    left.className = 'feed-left';
+    left.append(whoWrap, txt);
+    row.appendChild(left);
+
+    if (item.hit) {
+      const right = document.createElement('span');
+      right.className = 'feed-pts';
+      right.textContent = item.descBonus > 0 ? `+${item.pts} · D+${item.descBonus}` : `+${item.pts}`;
+      row.appendChild(right);
+    } else if (isPending) {
+      const right = document.createElement('span');
+      right.className = 'feed-pending-dot';
+      right.textContent = '…';
+      row.appendChild(right);
+    }
+    return row;
+  }
+
+  function renderGuessFeed(targetEl = $('#guess-feed'), includePending = true) {
     if (!targetEl) return;
-    const feed = Array.isArray(state.guessFeed) ? state.guessFeed : [];
-    const hash = JSON.stringify(feed);
+    const feed = Array.isArray(state.guessFeed) ? state.guessFeed.slice(-18) : [];
+    const pending = includePending ? pendingLocalGuesses : [];
+
+    // Fast path for live feed: append-only keyed rows so iframes NEVER reload!
+    if (targetEl.id === 'guess-feed') {
+      const activeKeys = new Set();
+      // Remove stale pending nodes before appending real ones
+      targetEl.querySelectorAll('.feed-row.pending').forEach(el => el.remove());
+
+      feed.forEach((item, idx) => {
+        const key = item.id || `${idx}:${item.whoId}:${item.text}`;
+        activeKeys.add(key);
+        if (!renderedFeedElMap.has(key)) {
+          const row = createFeedRow(item, false);
+          row.dataset.key = key;
+          renderedFeedElMap.set(key, row);
+          targetEl.appendChild(row);
+        }
+      });
+
+      // Prune rows that aged out (turn reset or >18 items)
+      for (const [key, row] of renderedFeedElMap.entries()) {
+        if (!activeKeys.has(key)) {
+          row.remove();
+          renderedFeedElMap.delete(key);
+        }
+      }
+
+      pending.forEach(p => {
+        targetEl.appendChild(createFeedRow({ whoId: myId(), text: p.text, hit: false }, true));
+      });
+
+      targetEl.scrollTop = targetEl.scrollHeight;
+      return;
+    }
+
+    // Static summary feed
+    const hash = JSON.stringify(feed.map(f => f.id || f.text));
     if (targetEl.dataset.hash === hash) return;
     targetEl.dataset.hash = hash;
     targetEl.innerHTML = '';
-
-    feed.slice(-18).forEach(item => {
-      const row = document.createElement('div');
-      row.className = `feed-row ${item.hit ? 'hit' : 'miss'}`;
-      const left = document.createElement('span');
-      if (item.hit) {
-        left.textContent = String(item.text || '');
-      } else {
-        const who = document.createElement('span');
-        who.className = 'feed-who';
-        who.textContent = normId(item.whoId) === myId() ? 'You' : 'Guess';
-        left.append(who, document.createTextNode(String(item.text || '')));
-      }
-      row.appendChild(left);
-
-      if (item.hit) {
-        const right = document.createElement('span');
-        right.className = 'feed-pts';
-        right.textContent =
-          item.descBonus > 0 ? `+${item.pts} · Desc +${item.descBonus}` : `+${item.pts}`;
-        row.appendChild(right);
-      }
-      targetEl.appendChild(row);
-    });
-    targetEl.scrollTop = targetEl.scrollHeight;
+    feed.forEach(item => targetEl.appendChild(createFeedRow(item, false)));
   }
 
   function renderGame() {
     const amSpeaker = Boolean(myId() && myId() === normId(state.speakerId));
     const isTeam = state.settings.mode === 'team';
-    const isOppTeam =
-      isTeam && (state.teams[myId()] || 't1') !== (state.teams[normId(state.speakerId)] || 't1');
+    const myTeam = state.teams[myId()] || 't1';
+    const spkTeam = state.teams[normId(state.speakerId)] || 't1';
+    const isOppTeam = isTeam && myTeam !== spkTeam;
     const canSeeBoard = amSpeaker || isOppTeam;
     const canGuess = !amSpeaker && !isOppTeam;
     const { found, total } = getBoardTotals();
 
     $('#role-banner').className = `role-banner ${amSpeaker ? 'speaker' : 'guesser'}`;
     $('#role-banner').textContent = amSpeaker
-      ? '🎤 YOU ARE DESCRIBING — Explain any of the 16 words in any order! Tap a word to view its forbidden list.'
+      ? '🎤 DESCRIBING — Explain any word (tap tile for forbidden list)'
       : isOppTeam
-      ? '🚨 WATCH & BUZZ — Hit Buzzer (−5s) if the other team says any forbidden word!'
-      : '👂 YOU ARE GUESSING — Listen on voice chat & type any word on the board (typos OK)!';
+      ? '🚨 WATCH & BUZZ — Hit Buzzer (−5s) on any forbidden word!'
+      : '👂 GUESSING — Type any word on the board (typos OK)!';
 
     $('#board-right-stat').textContent =
       state.buzzedCount > 0
-        ? `${found}/${total} found · 🚨 ${state.buzzedCount}×`
+        ? `${found}/${total} · 🚨${state.buzzedCount}×`
         : `${found}/${total} found`;
 
     renderTurnStrip();
     renderForbiddenStrip(canSeeBoard);
     renderBoard(canSeeBoard);
     renderSideScores();
-    renderGuessFeed($('#guess-feed'));
+    renderGuessFeed($('#guess-feed'), true);
 
     $('#guess-form').classList.toggle('hidden', !canGuess);
     $('#btn-buzzer').classList.toggle('hidden', amSpeaker);
-    $('#btn-change-live').classList.toggle('hidden', !isOwner() || onlineList().length < 2);
+    $('#btn-change-live').classList.toggle('hidden', !isOwner() || localOnlineList().length < 2);
     $('#btn-end-game').classList.toggle('hidden', !isOwner());
   }
 
@@ -8315,7 +8945,7 @@ window.WordDeck = class WordDeck {
       rank.textContent = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : String(idx + 1);
       const prof = document.createElement('div');
       prof.className = 'player-ident';
-      renderProfileChip(prof, id, 24);
+      renderProfileChip(prof, id, 22, '104px');
       left.append(rank, prof);
       if (isOff) {
         const tag = document.createElement('span');
@@ -8347,7 +8977,7 @@ window.WordDeck = class WordDeck {
     const missed = Math.max(0, total - found);
     const pctFound = total > 0 ? Math.round((found / total) * 100) : 0;
 
-    $('#turn-end-kicker').textContent = `ROUND ${state.round} OF ${state.settings.totalRounds} · TURN ${state.turnInRound + 1} OF ${Math.max(1, state.playerOrder.length)} COMPLETE`;
+    $('#turn-end-kicker').textContent = `ROUND ${state.round}/${state.settings.totalRounds} · TURN ${state.turnInRound + 1}/${Math.max(1, state.playerOrder.length)} DONE`;
     $('#sum-round-pts').textContent = `+${roundPts}`;
     $('#sum-found-meta').textContent = `${found} of ${total} words found`;
     $('#sum-found-bar').style.width = `${pctFound}%`;
@@ -8382,15 +9012,14 @@ window.WordDeck = class WordDeck {
       if (state.buzzedCount > 0) {
         const pb = document.createElement('span');
         pb.className = 'sum-pill';
-        pb.textContent = `🚨 ${state.buzzedCount}× buzzer`;
+        pb.textContent = `🚨 ${state.buzzedCount}×`;
         pills.appendChild(pb);
       }
     }
 
-    // Cached 4x4 WORDS THIS ROUND grid
     $('#sum-words-meta').textContent = `${found} found · ${missed} missed`;
     const grid = $('#sum-words-grid');
-    const gridHash = JSON.stringify((state.board || []).map(c => [c.word, c.pts, c.solved]));
+    const gridHash = JSON.stringify((state.board || []).map(c => [c.word, c.pts, c.solved, c.byId || '']));
     if (grid.dataset.hash !== gridHash) {
       grid.dataset.hash = gridHash;
       grid.innerHTML = '';
@@ -8402,7 +9031,27 @@ window.WordDeck = class WordDeck {
         w.textContent = c.word;
         const m = document.createElement('div');
         m.className = 'm';
-        m.textContent = c.solved ? `✓ +${c.pts}` : `missed · ${c.pts}`;
+        if (c.solved && c.byId) {
+          m.style.display = 'flex';
+          m.style.alignItems = 'center';
+          m.style.justifyContent = 'center';
+          m.style.gap = '3px';
+          m.appendChild(
+            makeNameIframe(c.byId, {
+              fontSize: '9.5px',
+              fontWeight: '700',
+              color: '#6ee7b7',
+              width: '58px',
+              height: '13px',
+              textAlign: 'center',
+            })
+          );
+          const p = document.createElement('span');
+          p.textContent = `+${c.pts}`;
+          m.appendChild(p);
+        } else {
+          m.textContent = c.solved ? `✓ +${c.pts}` : `miss · ${c.pts}`;
+        }
         tile.append(w, m);
         grid.appendChild(tile);
       });
@@ -8411,16 +9060,15 @@ window.WordDeck = class WordDeck {
     const guessCount = (state.guessFeed || []).length;
     $('#btn-toggle-guesses').textContent = showAllGuesses
       ? `Hide guesses (${guessCount})`
-      : `Show everyone's guesses (${guessCount})`;
+      : `Show guesses (${guessCount})`;
     $('#sum-all-guesses').classList.toggle('hidden', !showAllGuesses);
-    if (showAllGuesses) renderGuessFeed($('#sum-all-guesses'));
+    if (showAllGuesses) renderGuessFeed($('#sum-all-guesses'), false);
 
-    // Next-up Ready Card: WAITS for next describer to click "Start my turn →" -> 3-2-1 countdown!
     const isDone = Boolean(state.isFinalTurnDone);
     const nextAv = $('#next-turn-avatar');
     if (!isDone && state.nextSpeakerId) {
       nextAv.classList.remove('hidden');
-      renderProfileChip(nextAv, state.nextSpeakerId, 30);
+      renderProfileChip(nextAv, state.nextSpeakerId, 28, '110px');
     } else {
       nextAv.classList.add('hidden');
       nextAv.innerHTML = '';
@@ -8445,15 +9093,15 @@ window.WordDeck = class WordDeck {
       $('#btn-next-now').disabled = !isOwner();
       $('#btn-next-now').textContent = 'Show winner now →';
     } else if (nextIsMe) {
-      $('#next-turn-meta').textContent = `Your turn · Round ${state.nextRound} of ${state.settings.totalRounds}`;
+      $('#next-turn-meta').textContent = `Your turn · Round ${state.nextRound}/${state.settings.totalRounds}`;
       $('#next-turn-who').textContent = 'You describe next';
       $('#next-status-line').className = 'next-status-line ready-me';
-      $('#next-status-line').innerHTML = '<span class="status-dot online"></span>Everyone is waiting for you — tap to start 3-2-1!';
+      $('#next-status-line').innerHTML = '<span class="status-dot online"></span>Tap to start your 3-2-1 countdown!';
       $('#btn-next-now').classList.remove('hidden');
       $('#btn-next-now').disabled = false;
       $('#btn-next-now').textContent = 'Start my turn →';
     } else {
-      $('#next-turn-meta').textContent = `Up next · Round ${state.nextRound} of ${state.settings.totalRounds}`;
+      $('#next-turn-meta').textContent = `Up next · Round ${state.nextRound}/${state.settings.totalRounds}`;
       $('#next-turn-who').textContent = 'Describes next';
       $('#next-status-line').className = 'next-status-line';
       $('#next-status-line').innerHTML = '<span class="status-dot wait"></span>Waiting for them to click Start my turn…';
@@ -8489,9 +9137,9 @@ window.WordDeck = class WordDeck {
     if (state.phase === 'lobby') {
       showScreen('lobby');
       renderLobby();
-    } else if (state.phase === 'countdown') {
+    } else if (state.phase === 'pre_turn' || state.phase === 'countdown') {
       showScreen('countdown');
-      renderCountdown();
+      renderPreTurnOrCountdown();
     } else if (state.phase === 'playing') {
       showScreen('game');
       renderGame();
@@ -8512,7 +9160,7 @@ window.WordDeck = class WordDeck {
     chip.textContent = msg;
     if (isEmoji) chip.style.marginLeft = `${Math.round((Math.random() - 0.5) * 140)}px`;
     layer.appendChild(chip);
-    setTimeout(() => chip.remove(), 1450);
+    setTimeout(() => chip.remove(), 1400);
   }
 
   function stopLoop() {
@@ -8520,32 +9168,6 @@ window.WordDeck = class WordDeck {
       clearInterval(loopHandle);
       loopHandle = null;
     }
-  }
-
-  function findNextOnlineSlot(startRound, startTurnIdx) {
-    const order = state.playerOrder.length > 0 ? state.playerOrder : localOnlineList();
-    const online = new Set(localOnlineList());
-    if (order.length === 0) return { isDone: true };
-
-    let r = startRound;
-    let ti = startTurnIdx;
-    const maxSteps = Math.max(2, order.length * state.settings.totalRounds + 2);
-
-    for (let s = 0; s < maxSteps; s++) {
-      ti += 1;
-      if (ti >= order.length) {
-        ti = 0;
-        r += 1;
-      }
-      if (r > state.settings.totalRounds) {
-        return { isDone: true, nextRound: r, nextIdx: ti, nextSpeakerId: '' };
-      }
-      const cand = normId(order[ti]);
-      if (online.size === 0 || online.has(cand)) {
-        return { isDone: false, nextRound: r, nextIdx: ti, nextSpeakerId: cand };
-      }
-    }
-    return { isDone: true, nextRound: r, nextIdx: ti, nextSpeakerId: '' };
   }
 
   function goToVictory() {
@@ -8567,8 +9189,9 @@ window.WordDeck = class WordDeck {
         if (state.countdown > 0) {
           sound.playCountdown(state.countdown);
           broadcastEvent({ type: 'FX', fx: 'COUNTDOWN', step: state.countdown });
-          broadcastState();
-          renderAll();
+          broadcastTick();
+          renderTopBar();
+          renderPreTurnOrCountdown();
         } else {
           sound.playCountdown(0);
           broadcastEvent({ type: 'FX', fx: 'COUNTDOWN', step: 0 });
@@ -8585,27 +9208,39 @@ window.WordDeck = class WordDeck {
           state.streak = 0;
           enterTurnEnd();
           broadcastEvent({ type: 'FX', fx: 'ROUND_END' });
+          broadcastState();
+          renderAll();
+        } else {
+          // Tiny ~30-byte TICK instead of 4.5KB STATE_SYNC every second!
+          broadcastTick();
+          renderTopBar();
         }
-        broadcastState();
-        renderAll();
       } else if (state.phase === 'turn_end' && state.isFinalTurnDone) {
-        // Only auto-advance to Victory screen after the final round!
-        // Normal turns WAIT for the next describer to click "Start my turn →"!
         state.finalTimer -= 1;
         if (state.finalTimer <= 0) {
           goToVictory();
         } else {
-          broadcastState();
-          renderAll();
+          broadcastTick();
+          renderTopBar();
+          $('#next-status-line').innerHTML = `<span class="status-dot online"></span>Showing winner in <strong>${state.finalTimer}s</strong>…`;
+          const fill = $('#auto-progress-fill');
+          if (fill) {
+            fill.style.width = `${Math.max(0, Math.min(100, (state.finalTimer / FINAL_VICTORY_WAIT) * 100))}%`;
+          }
         }
       }
     }, 1000);
   }
 
-  function startTurnCountdown(roundNum, turnIdxNum, speakerId) {
+  function startTurnCountdown(roundNum, speakerId, remainingAfter) {
     state.turnSeq += 1;
+    // Track how many turns are left in this round cleanly!
+    const isNewRound = roundNum !== state.round;
     state.round = roundNum;
-    state.turnInRound = turnIdxNum;
+    state.remainingThisRound = Array.isArray(remainingAfter) ? [...remainingAfter] : [];
+    const totalInRound = Math.max(1, state.playerOrder.length);
+    state.turnInRound = Math.max(0, Math.min(totalInRound - 1, totalInRound - state.remainingThisRound.length - 1));
+    if (isNewRound) state.turnInRound = Math.max(0, totalInRound - state.remainingThisRound.length - 1);
     state.speakerId = normId(speakerId);
     state.board = deck.dealBoard(state.settings.diff, BOARD_SIZE).map(c => ({
       word: c.word,
@@ -8620,6 +9255,11 @@ window.WordDeck = class WordDeck {
     }));
     state.roundDeltas = {};
     state.guessFeed = [];
+    pendingLocalGuesses = [];
+    renderedFeedElMap.clear();
+    const gf = $('#guess-feed');
+    if (gf) gf.innerHTML = '';
+    renderedBoardKey = '';
     state.buzzedCount = 0;
     state.countdown = COUNTDOWN_SECONDS;
     state.phase = 'countdown';
@@ -8640,32 +9280,61 @@ window.WordDeck = class WordDeck {
     }
     const online = new Set(localOnlineList());
     if (online.size > 0 && !online.has(normId(state.nextSpeakerId))) {
-      const fallback = findNextOnlineSlot(state.nextRound, state.nextTurnInRound);
-      if (fallback.isDone) {
+      const slot = computeNextSlot(state.nextRound, state.nextRemaining);
+      if (slot.isDone) {
         goToVictory();
         return;
       }
-      state.nextRound = fallback.nextRound;
-      state.nextTurnInRound = fallback.nextIdx;
-      state.nextSpeakerId = fallback.nextSpeakerId;
+      state.nextRound = slot.nextRound;
+      state.nextSpeakerId = slot.nextSpeakerId;
+      state.nextRemaining = slot.nextRemaining;
       spawnFloatChip('⏭ Auto-skipped offline player', false);
       broadcastEvent({ type: 'TOAST', msg: '⏭ Auto-skipped offline player' });
     }
-    startTurnCountdown(state.nextRound, state.nextTurnInRound, state.nextSpeakerId);
+    startTurnCountdown(state.nextRound, state.nextSpeakerId, state.nextRemaining);
   }
 
   function enterTurnEnd() {
-    const next = findNextOnlineSlot(state.round, state.turnInRound);
-    state.isFinalTurnDone = next.isDone;
-    state.nextRound = next.nextRound || state.round;
-    state.nextTurnInRound = next.nextIdx || 0;
-    state.nextSpeakerId = next.nextSpeakerId || '';
+    const slot = computeNextSlot(state.round, state.remainingThisRound);
+    state.isFinalTurnDone = slot.isDone;
+    state.nextRound = slot.nextRound;
+    state.nextSpeakerId = slot.nextSpeakerId;
+    state.nextRemaining = slot.nextRemaining;
     state.finalTimer = FINAL_VICTORY_WAIT;
     state.phase = 'turn_end';
     showAllGuesses = false;
+    pendingLocalGuesses = [];
     sound.playRoundEnd();
     if (state.isFinalTurnDone) beginLoop();
-    else stopLoop(); // WAIT calmly for the next describer to click "Start my turn →"!
+    else stopLoop();
+  }
+
+  function applyGuessDelta(data) {
+    if (!data || !data.entry) return;
+    if (!Array.isArray(state.guessFeed)) state.guessFeed = [];
+    // Clear matching optimistic local bubble when server echo arrives
+    if (normId(data.entry.whoId) === myId()) {
+      const normRaw = String(data.raw || '').trim().toLowerCase();
+      const pi = pendingLocalGuesses.findIndex(p => p.text.trim().toLowerCase() === normRaw);
+      if (pi >= 0) pendingLocalGuesses.splice(pi, 1);
+      else pendingLocalGuesses.shift();
+    }
+    state.guessFeed.push(data.entry);
+    if (state.guessFeed.length > 40) state.guessFeed = state.guessFeed.slice(-40);
+    if (data.scores) state.scores = data.scores;
+    if (data.roundDeltas) state.roundDeltas = data.roundDeltas;
+    if (typeof data.streak === 'number') state.streak = data.streak;
+
+    if (typeof data.solvedIdx === 'number' && state.board && state.board[data.solvedIdx] && data.solvedPatch) {
+      Object.assign(state.board[data.solvedIdx], data.solvedPatch);
+      sound.playHit(state.streak || 1);
+      if (data.toast) spawnFloatChip(data.toast, false);
+    } else {
+      sound.playMiss();
+    }
+
+    renderTopBar();
+    renderGame();
   }
 
   function handleTypedGuess(fromId, rawText) {
@@ -8679,6 +9348,8 @@ window.WordDeck = class WordDeck {
       return;
     }
 
+    const cleanRaw = String(rawText || '').trim();
+    if (!cleanRaw) return;
     const allowTypos = state.settings.typos === 'allowed';
     let bestIdx = -1;
     let bestCorrected = false;
@@ -8686,7 +9357,7 @@ window.WordDeck = class WordDeck {
     for (let i = 0; i < state.board.length; i++) {
       const c = state.board[i];
       if (c.solved) continue;
-      const { matched, corrected } = checkGuessMatch(rawText, c.word, allowTypos);
+      const { matched, corrected } = checkGuessMatch(cleanRaw, c.word, allowTypos);
       if (matched) {
         bestIdx = i;
         bestCorrected = corrected;
@@ -8694,12 +9365,18 @@ window.WordDeck = class WordDeck {
       }
     }
 
+    guessSeq += 1;
+    const entryId = `${state.turnSeq}-${guessSeq}-${fId}`;
+
     if (bestIdx >= 0) {
       const card = state.board[bestIdx];
-      card.solved = true;
-      card.byId = fId;
-      card.typedRaw = rawText.trim();
-      card.wasCorrected = bestCorrected;
+      const solvedPatch = {
+        solved: true,
+        byId: fId,
+        typedRaw: cleanRaw,
+        wasCorrected: bestCorrected,
+      };
+      Object.assign(card, solvedPatch);
 
       const pts = card.pts;
       const descBonus = state.settings.descPts === 'half' ? Math.round(pts * 0.5) : 0;
@@ -8718,48 +9395,79 @@ window.WordDeck = class WordDeck {
       }
 
       state.streak += 1;
-      sound.playHit(state.streak);
-      state.guessFeed.push({
+      const entry = {
+        id: entryId,
         whoId: fId,
-        text: bestCorrected
-          ? `✓ ${card.word} (fixed "${rawText.trim()}")`
-          : `✓ ${card.word}!`,
+        text: bestCorrected ? `✓ ${card.word} (fixed "${cleanRaw}")` : `✓ ${card.word}!`,
         hit: true,
         word: card.word,
         pts,
         descBonus,
-      });
-
-      const chipMsg = bestCorrected
-        ? `🎉 "${rawText.trim()}" → ${card.word} (+${pts})`
+      };
+      const toast = bestCorrected
+        ? `🎉 "${cleanRaw}" → ${card.word} (+${pts})`
         : `✓ ${card.word} (+${pts})`;
-      spawnFloatChip(chipMsg, false);
-      broadcastEvent({ type: 'TOAST', msg: chipMsg });
-      broadcastEvent({ type: 'FX', fx: 'HIT', streak: state.streak });
+
+      // Clear local pending if Host guessed
+      if (fId === myId()) {
+        const pi = pendingLocalGuesses.findIndex(p => p.text.trim().toLowerCase() === cleanRaw.toLowerCase());
+        if (pi >= 0) pendingLocalGuesses.splice(pi, 1);
+      }
+
+      state.guessFeed.push(entry);
+      if (state.guessFeed.length > 40) state.guessFeed = state.guessFeed.slice(-40);
+      sound.playHit(state.streak);
+      spawnFloatChip(toast, false);
+
+      // Tiny ~150-byte delta packet instead of 4.5KB STATE_SYNC + FX + TOAST!
+      broadcastEvent({
+        type: 'GUESS_EVENT',
+        entry,
+        raw: cleanRaw,
+        solvedIdx: bestIdx,
+        solvedPatch,
+        scores: state.scores,
+        roundDeltas: state.roundDeltas,
+        streak: state.streak,
+        toast,
+      });
 
       if (state.board.every(c => c.solved)) {
         window.AwardsEngine.launchConfetti(1800);
         enterTurnEnd();
+        broadcastState();
+        renderAll();
+      } else {
+        renderTopBar();
+        renderGame();
       }
-      broadcastState();
-      renderAll();
       return;
     }
 
-    sound.playMiss();
     state.streak = 0;
-    state.guessFeed.push({
+    const entry = {
+      id: entryId,
       whoId: fId,
-      text: rawText.trim(),
+      text: cleanRaw,
       hit: false,
       word: '',
       pts: 0,
       descBonus: 0,
-    });
+    };
+    if (fId === myId()) {
+      const pi = pendingLocalGuesses.findIndex(p => p.text.trim().toLowerCase() === cleanRaw.toLowerCase());
+      if (pi >= 0) pendingLocalGuesses.splice(pi, 1);
+    }
+    state.guessFeed.push(entry);
     if (state.guessFeed.length > 40) state.guessFeed = state.guessFeed.slice(-40);
-    broadcastEvent({ type: 'FX', fx: 'MISS' });
-    broadcastState();
-    renderAll();
+    sound.playMiss();
+    broadcastEvent({
+      type: 'GUESS_EVENT',
+      entry,
+      raw: cleanRaw,
+      streak: 0,
+    });
+    renderGame();
   }
 
   function handleBuzzer() {
@@ -8774,26 +9482,41 @@ window.WordDeck = class WordDeck {
       boardEl.classList.add('shake');
     }
     spawnFloatChip('🚨 −5s BUZZER!', false);
-    broadcastEvent({ type: 'FX', fx: 'BUZZER' });
 
     if (state.timeLeft <= 0) {
       state.streak = 0;
       enterTurnEnd();
+      broadcastEvent({ type: 'FX', fx: 'BUZZER' });
+      broadcastState();
+      renderAll();
+    } else {
+      broadcastEvent({
+        type: 'BUZZ_EVENT',
+        buzzedCount: state.buzzedCount,
+        timeLeft: state.timeLeft,
+      });
+      renderTopBar();
+      renderGame();
     }
-    broadcastState();
-    renderAll();
   }
 
-  // Mobile-safe single submit: clearing input.value immediately prevents double-send across
-  // pointerdown + click + submit on Android/iOS/Free4Talk APK!
   function submitGuess(keepFocus = true) {
     const input = $('#guess-input');
     if (!input) return;
     const text = String(input.value || '').trim();
     if (!text) return;
-    input.value = '';
-    if (isOwner()) handleTypedGuess(myId(), text);
-    else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'GUESS', text });
+    input.value = ''; // prevents duplicate fire on pointerdown + click + submit
+
+    if (isOwner()) {
+      handleTypedGuess(myId(), text);
+    } else {
+      // Instant optimistic feedback so tapping feels 0ms responsive!
+      pendingLocalGuesses.push({ text, at: Date.now() });
+      if (pendingLocalGuesses.length > 3) pendingLocalGuesses.shift();
+      sound.playClick();
+      renderGuessFeed($('#guess-feed'), true);
+      bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'GUESS', text });
+    }
     if (keepFocus && input.focus) {
       try { input.focus(); } catch {}
     }
@@ -8807,6 +9530,7 @@ window.WordDeck = class WordDeck {
       state.settings[key] = num ? Number(e.target.value) : e.target.value;
       if (key === 'mode') {
         state.scores = state.settings.mode === 'team' ? { t1: 0, t2: 0 } : {};
+        if (state.settings.mode === 'team') autoBalanceTeams();
         syncRoster();
       }
       broadcastState();
@@ -8827,34 +9551,60 @@ window.WordDeck = class WordDeck {
       broadcastState();
       renderLobby();
     } else {
+      state.teams[myId()] = team; // instant local highlight
+      renderLobby();
       bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'JOIN_TEAM', team });
     }
   };
   $('#btn-join-t1').addEventListener('click', () => joinTeam('t1'));
   $('#btn-join-t2').addEventListener('click', () => joinTeam('t2'));
+  $('#btn-auto-balance').addEventListener('click', () => {
+    if (!isOwner()) return;
+    sound.playClick();
+    autoBalanceTeams();
+    broadcastState();
+    renderLobby();
+  });
 
   $('#btn-start-game').addEventListener('click', () => {
     if (!isOwner()) return;
     sound.ensureCtx();
     sound.playClick();
     deck.resetSession();
-    state.playerOrder = buildPlayerOrder();
+    state.matchSeq += 1;
+    state.playerOrder = buildFairOrder(localOnlineList(), state.settings.mode);
     state.scores = state.settings.mode === 'team' ? { t1: 0, t2: 0 } : {};
     if (state.settings.mode === 'party') {
       state.playerOrder.forEach(id => (state.scores[id] = 0));
     }
     state.streak = 0;
     state.isFinalTurnDone = false;
-    startTurnCountdown(1, 0, state.playerOrder[0] || myId());
+    const [firstId, ...rest] = state.playerOrder;
+
+    // Fair random starting order: if Host is #1 -> go straight into 3-2-1;
+    // if a Guest is #1 -> let that Guest click "Start my turn →" so they're ready!
+    if (normId(firstId) === myId()) {
+      startTurnCountdown(1, firstId, rest);
+    } else {
+      state.round = 1;
+      state.turnInRound = 0;
+      state.speakerId = '';
+      state.remainingThisRound = [...rest];
+      state.nextRound = 1;
+      state.nextSpeakerId = normId(firstId);
+      state.nextRemaining = [...rest];
+      state.phase = 'pre_turn';
+      stopLoop();
+      broadcastState();
+      renderAll();
+    }
   });
 
-  // Rock-solid mobile + desktop guess submit bindings
   $('#guess-form').addEventListener('submit', e => {
     e.preventDefault();
     submitGuess(true);
   });
   $('#btn-guess').addEventListener('pointerdown', e => {
-    // Prevent input blur / virtual keyboard collapse from swallowing the tap on phones!
     e.preventDefault();
     submitGuess(true);
   });
@@ -8880,7 +9630,7 @@ window.WordDeck = class WordDeck {
       btn.addEventListener('click', () => {
         sound.playClick();
         spawnFloatChip(em, true);
-        broadcastEvent({ type: 'REACT', emoji: em });
+        broadcastEvent({ type: 'REACT', emoji: em }, true);
       });
       reactBar.appendChild(btn);
     });
@@ -8903,8 +9653,7 @@ window.WordDeck = class WordDeck {
     goToVictory();
   });
 
-  // "Start my turn →" button clicked by the next describer (triggers 3-2-1 countdown!)
-  $('#btn-next-now').addEventListener('click', () => {
+  const triggerMyTurn = () => {
     sound.ensureCtx();
     sound.playClick();
     if (state.isFinalTurnDone) {
@@ -8915,54 +9664,111 @@ window.WordDeck = class WordDeck {
     if (!nextIsMe) return;
     if (isOwner()) launchQueuedTurn();
     else bridge.sendTcp(ownerIds(), { type: 'ACTION', action: 'START_MY_TURN' });
-  });
+  };
+  $('#btn-next-now').addEventListener('click', triggerMyTurn);
+  $('#btn-preturn-start').addEventListener('click', triggerMyTurn);
+
+  /**
+   * Unbreakable Describer Picker:
+   * - Picking ANY player X removes X from `nextRemaining` / `remainingThisRound` so X won't go twice,
+   *   and drops the skipped player for this round so auto-rotation continues seamlessly!
+   * - Also provides a 1-click "Skip to next player" option!
+   */
+  function pickDescriberCleanly(pickedId) {
+    const target = normId(pickedId);
+    if (!target) return;
+
+    if (state.phase === 'turn_end' || state.phase === 'pre_turn') {
+      const cleaned = (state.nextRemaining || []).filter(id => normId(id) !== target);
+      state.nextSpeakerId = target;
+      state.nextRemaining = cleaned;
+      broadcastState();
+      renderAll();
+    } else {
+      const cleaned = (state.remainingThisRound || []).filter(id => normId(id) !== target);
+      startTurnCountdown(state.round, target, cleaned);
+    }
+  }
+
+  function skipCurrentOrNext() {
+    if (state.phase === 'turn_end' || state.phase === 'pre_turn') {
+      const slot = computeNextSlot(state.nextRound, state.nextRemaining);
+      if (slot.isDone) {
+        state.isFinalTurnDone = true;
+        state.nextSpeakerId = '';
+        state.nextRemaining = [];
+        state.finalTimer = FINAL_VICTORY_WAIT;
+        broadcastState();
+        renderAll();
+        beginLoop();
+      } else {
+        state.nextRound = slot.nextRound;
+        state.nextSpeakerId = slot.nextSpeakerId;
+        state.nextRemaining = slot.nextRemaining;
+        spawnFloatChip('⏭ Skipped to next player', false);
+        broadcastEvent({ type: 'TOAST', msg: '⏭ Skipped to next player' });
+        broadcastState();
+        renderAll();
+      }
+    } else {
+      const slot = computeNextSlot(state.round, state.remainingThisRound);
+      if (slot.isDone) {
+        goToVictory();
+      } else {
+        startTurnCountdown(slot.nextRound, slot.nextSpeakerId, slot.nextRemaining);
+      }
+    }
+  }
 
   function openDescriberPicker() {
     const list = $('#picker-list');
     list.innerHTML = '';
+
+    const skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.className = 'picker-row picker-skip';
+    skipBtn.textContent = '⏭ Skip to next player in auto order';
+    skipBtn.addEventListener('click', () => {
+      $('#modal-picker').classList.add('hidden');
+      skipCurrentOrNext();
+    });
+    list.appendChild(skipBtn);
+
     localOnlineList().forEach(id => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'picker-row';
       const ident = document.createElement('div');
       ident.className = 'player-ident';
-      renderProfileChip(ident, id, 26);
+      renderProfileChip(ident, id, 24, '120px');
       const tag = document.createElement('span');
       tag.className = 'muted-small';
-      tag.textContent = 'Pick →';
+      tag.textContent = state.settings.mode === 'team' ? (state.teams[id] === 't2' ? 'T2 · Pick →' : 'T1 · Pick →') : 'Pick →';
       btn.append(ident, tag);
       btn.addEventListener('click', () => {
         $('#modal-picker').classList.add('hidden');
-        if (state.phase === 'turn_end') {
-          state.nextSpeakerId = id;
-          broadcastState();
-          renderTurnEnd();
-        } else {
-          startTurnCountdown(state.round, state.turnInRound, id);
-        }
+        pickDescriberCleanly(id);
       });
       list.appendChild(btn);
     });
     $('#modal-picker').classList.remove('hidden');
   }
 
-  $('#btn-change-describer').addEventListener('click', () => {
-    if (!isOwner()) return;
-    openDescriberPicker();
-  });
-  $('#btn-change-live').addEventListener('click', () => {
-    if (!isOwner()) return;
-    openDescriberPicker();
-  });
-  $('#btn-close-picker').addEventListener('click', () => {
-    $('#modal-picker').classList.add('hidden');
-  });
+  $('#btn-change-describer').addEventListener('click', () => { if (isOwner()) openDescriberPicker(); });
+  $('#btn-change-live').addEventListener('click', () => { if (isOwner()) openDescriberPicker(); });
+  $('#btn-preturn-change').addEventListener('click', () => { if (isOwner()) openDescriberPicker(); });
+  $('#btn-close-picker').addEventListener('click', () => $('#modal-picker').classList.add('hidden'));
 
   $('#btn-play-again').addEventListener('click', () => {
     if (!isOwner()) return;
     sound.playClick();
     stopLoop();
     state.phase = 'lobby';
+    pendingLocalGuesses = [];
+    renderedFeedElMap.clear();
+    const gf = $('#guess-feed');
+    if (gf) gf.innerHTML = '';
+    renderedBoardKey = '';
     broadcastState();
     renderAll();
   });
@@ -8973,14 +9779,19 @@ window.WordDeck = class WordDeck {
     if (!muted) sound.playClick();
   });
   $('#btn-menu').addEventListener('click', () => {
+    menuOpen = true;
     renderDebugInfo();
     $('#modal-menu').classList.remove('hidden');
   });
-  $('#btn-close-menu').addEventListener('click', () => $('#modal-menu').classList.add('hidden'));
+  $('#btn-close-menu').addEventListener('click', () => {
+    menuOpen = false;
+    $('#modal-menu').classList.add('hidden');
+  });
   $('#btn-back-lobby').addEventListener('click', () => {
     if (!isOwner()) return;
     stopLoop();
     state.phase = 'lobby';
+    menuOpen = false;
     $('#modal-menu').classList.add('hidden');
     broadcastState();
     renderAll();
@@ -9054,8 +9865,46 @@ window.WordDeck = class WordDeck {
 
     if (data.type === 'STATE_SYNC' && !isOwner()) {
       if (fId) knownOwnerId = fId;
+      const prevTurn = state.turnSeq;
       state = data.state;
+      if (state.turnSeq !== prevTurn) {
+        pendingLocalGuesses = [];
+        renderedFeedElMap.clear();
+        const gf = $('#guess-feed');
+        if (gf) gf.innerHTML = '';
+        renderedBoardKey = '';
+      }
       renderAll();
+    } else if (data.type === 'TICK' && !isOwner()) {
+      if (data.phase === state.phase) {
+        state.timeLeft = data.timeLeft;
+        state.countdown = data.countdown;
+        state.finalTimer = data.finalTimer;
+        renderTopBar();
+        if (state.phase === 'countdown') renderPreTurnOrCountdown();
+        if (state.phase === 'turn_end' && state.isFinalTurnDone) {
+          $('#next-status-line').innerHTML = `<span class="status-dot online"></span>Showing winner in <strong>${state.finalTimer}s</strong>…`;
+          const fill = $('#auto-progress-fill');
+          if (fill) {
+            fill.style.width = `${Math.max(0, Math.min(100, (state.finalTimer / FINAL_VICTORY_WAIT) * 100))}%`;
+          }
+        }
+      }
+    } else if (data.type === 'GUESS_EVENT' && !isOwner()) {
+      applyGuessDelta(data);
+    } else if (data.type === 'BUZZ_EVENT' && !isOwner()) {
+      state.buzzedCount = data.buzzedCount;
+      state.timeLeft = data.timeLeft;
+      sound.playBuzzer();
+      const boardEl = $('#word-board');
+      if (boardEl) {
+        boardEl.classList.remove('shake');
+        void boardEl.offsetWidth;
+        boardEl.classList.add('shake');
+      }
+      spawnFloatChip('🚨 −5s BUZZER!', false);
+      renderTopBar();
+      renderGame();
     } else if (data.type === 'SYNC_REQ' && isOwner()) {
       broadcastState();
     } else if (data.type === 'FX') {
@@ -9065,12 +9914,6 @@ window.WordDeck = class WordDeck {
       if (data.fx === 'ROUND_END') sound.playRoundEnd();
       if (data.fx === 'BUZZER') {
         sound.playBuzzer();
-        const boardEl = $('#word-board');
-        if (boardEl) {
-          boardEl.classList.remove('shake');
-          void boardEl.offsetWidth;
-          boardEl.classList.add('shake');
-        }
         spawnFloatChip('🚨 −5s BUZZER!', false);
       }
     } else if (data.type === 'TOAST' && data.msg) {
@@ -9080,7 +9923,7 @@ window.WordDeck = class WordDeck {
     } else if (data.type === 'ACTION' && isOwner()) {
       if (
         (data.action === 'START_MY_TURN' || data.action === 'START_NOW') &&
-        state.phase === 'turn_end' &&
+        (state.phase === 'turn_end' || state.phase === 'pre_turn') &&
         fId === normId(state.nextSpeakerId)
       ) {
         launchQueuedTurn();
